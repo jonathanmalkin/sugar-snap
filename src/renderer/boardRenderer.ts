@@ -497,11 +497,14 @@ export class BoardRenderer {
 
     if (rows > 0) ctx.drawImage(this.ensureStatic(grid), 0, 0, L.viewW, L.viewH);
 
-    // Exit chutes.
+    // Exit chutes & Teleporter Portals.
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
-        if (cell.playable && cell.isExit) this.drawExit(ctx, r, c, t, frame.reducedMotion);
+        if (!cell.playable) continue;
+        if (cell.isExit) this.drawExit(ctx, r, c, t, frame.reducedMotion);
+        if (cell.portalOut !== undefined) this.drawPortal(ctx, r, c, cell.portalOut, 'out', t, frame.reducedMotion);
+        if (cell.portalIn !== undefined) this.drawPortal(ctx, r, c, cell.portalIn, 'in', t, frame.reducedMotion);
       }
     }
 
@@ -705,7 +708,7 @@ export class BoardRenderer {
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = Math.max(0, Math.min(1, v.alpha));
     }
-    if (colorblind && !v.candy.ingredient && v.candy.special !== 'color-bomb' && v.candy.color !== 'none') {
+    if (colorblind && !v.candy.ingredient && !v.candy.licorice && v.candy.special !== 'color-bomb' && v.candy.color !== 'none') {
       ctx.drawImage(this.atlas.getColorblindBadge(v.candy.color), -cs / 2, -cs / 2, cs, cs);
     }
     ctx.restore();
@@ -790,6 +793,83 @@ export class BoardRenderer {
     ctx.stroke();
     ctx.lineWidth = cs * 0.04;
     ctx.strokeStyle = '#ffd966';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Glowing curved portal slit hugged cleanly to the bottom (out) or top (in) edge of a tile. */
+  private drawPortal(
+    ctx: Ctx,
+    r: number,
+    c: number,
+    channel: 0 | 1 | 2,
+    side: 'out' | 'in',
+    t: number,
+    reduced: boolean,
+  ): void {
+    const { cellSize: cs, originX: ox, originY: oy } = this.layout;
+    const cx = ox + (c + 0.5) * cs;
+    const edgeY = side === 'out' ? oy + (r + 1) * cs : oy + r * cs;
+    const palettes = [
+      { core: '#40f0ff', mid: '#00a8e8', rim: '#055e8a', light: '#d6fcff' }, // 0: Aqua Cyan
+      { core: '#ff66e0', mid: '#d628b8', rim: '#780f68', light: '#ffe0fa' }, // 1: Berry Magenta
+      { core: '#ffe066', mid: '#f5a500', rim: '#8a5300', light: '#fff9d6' }, // 2: Amber Gold
+    ] as const;
+    const pal = palettes[channel] ?? palettes[0];
+    const pulse = reduced ? 0.85 : 0.72 + 0.28 * Math.sin(t * 4.2 + channel * 1.9);
+    const w = cs * 0.84;
+    const h = cs * 0.16;
+
+    ctx.save();
+    // Soft luminous beam bleeding into the cell interior.
+    const beamH = cs * 0.32;
+    const g = side === 'out'
+      ? ctx.createLinearGradient(0, edgeY - beamH, 0, edgeY)
+      : ctx.createLinearGradient(0, edgeY, 0, edgeY + beamH);
+    if (side === 'out') {
+      g.addColorStop(0, withAlpha(pal.core, 0));
+      g.addColorStop(1, withAlpha(pal.core, 0.34 * pulse));
+    } else {
+      g.addColorStop(0, withAlpha(pal.core, 0.34 * pulse));
+      g.addColorStop(1, withAlpha(pal.core, 0));
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - w * 0.48, side === 'out' ? edgeY - beamH : edgeY, w * 0.96, beamH);
+
+    // Metallic rim + glowing plasma capsule right on the portal edge.
+    const ry = edgeY + (side === 'out' ? cs * 0.04 : -cs * 0.04);
+    ctx.shadowColor = pal.core;
+    ctx.shadowBlur = cs * 0.14 * this.layout.dpr * pulse;
+    ctx.fillStyle = pal.rim;
+    ctx.beginPath();
+    ctx.ellipse(cx, ry, w * 0.5, h * 0.65, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.mid;
+    ctx.beginPath();
+    ctx.ellipse(cx, ry, w * 0.44, h * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.light;
+    ctx.beginPath();
+    ctx.ellipse(cx, ry, w * 0.3, h * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp miniature downward chevron showing warp direction.
+    ctx.shadowBlur = 0;
+    const dirBob = reduced ? 0 : Math.sin(t * 5 + channel) * cs * 0.015;
+    const ay = side === 'out' ? edgeY + cs * 0.14 + dirBob : edgeY - cs * 0.14 + dirBob;
+    ctx.beginPath();
+    ctx.moveTo(cx - cs * 0.1, ay - cs * 0.035);
+    ctx.lineTo(cx, ay + cs * 0.04);
+    ctx.lineTo(cx + cs * 0.1, ay - cs * 0.035);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = cs * 0.048;
+    ctx.strokeStyle = pal.rim;
+    ctx.stroke();
+    ctx.lineWidth = cs * 0.028;
+    ctx.strokeStyle = pal.light;
     ctx.stroke();
     ctx.restore();
   }

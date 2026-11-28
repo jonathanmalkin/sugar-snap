@@ -238,12 +238,14 @@ function drawGlow(ctx: Ctx, S: number, color: string): void {
 export type BlockerSpriteKind = 'frosting-1' | 'frosting-2' | 'frosting-3' | 'locked' | 'locked-1' | 'locked-2' | 'locked-3' | 'chocolate';
 
 export function candySpriteKey(candy: Candy): string {
+  if (candy.licorice) return 'licorice';
   if (candy.ingredient) return `ing:${candy.ingredient}`;
   if (candy.special === 'color-bomb') return 'bomb';
   return `${candy.color}:${candy.special}`;
 }
 
 function candySpec(candy: Candy): PbrSpriteSpec {
+  if (candy.licorice) return { kind: 'chocolate' };
   if (candy.ingredient) return { kind: candy.ingredient };
   if (candy.special === 'color-bomb') return { kind: 'bomb' };
   return { kind: 'candy', color: candy.color, special: candy.special };
@@ -312,6 +314,7 @@ const SPRITE_FILES: Record<string, string> = {
   'blue:seeker': 'fish-blue.png',
   'purple:seeker': 'fish-purple.png',
   bomb: 'color-bomb.png',
+  licorice: 'licorice.png',
   'ing:cherry': 'donut.png',
   'ing:hazelnut': 'donut.png',
   'blk:frosting-1': 'frosting-1.png',
@@ -481,6 +484,7 @@ export class CandySpriteAtlas {
     add('blk:frosting-3', blockerSpec('frosting-3'));
     add('blk:chocolate', blockerSpec('chocolate'));
     add('blk:locked', blockerSpec('locked'));
+    add('licorice', { kind: 'chocolate' });
     add('ing:cherry', { kind: 'cherry' });
     for (const color of colors) {
       for (const special of ['striped-h', 'striped-v', 'wrapped'] as const) add(`${color}:${special}`, { kind: 'candy', color, special });

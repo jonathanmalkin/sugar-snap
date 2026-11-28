@@ -284,6 +284,10 @@ export class GameController {
     this.particles.setReducedMotion(opts.reducedMotion);
   }
 
+  getState(): GameState {
+    return this.state;
+  }
+
   /** Pauses board input (e.g. when Settings or a modal opens) and clears any queued gesture. */
   setInputPaused(paused: boolean): void {
     this.inputPaused = paused;
@@ -693,11 +697,16 @@ export class GameController {
     if (targetState.level.mode !== 'zen' || !this.opts.onZenSnapshot) return;
     try {
       this.opts.onZenSnapshot({
+        ...(targetState.level.zenStage !== undefined ? { stage: targetState.level.zenStage } : {}),
         grid: cloneGrid(targetState.grid),
         score: targetState.score,
         maxCascade: targetState.maxCascade,
         totalMovesMade: targetState.totalMovesMade,
         nextCandyId: targetState.nextCandyId,
+        collectedOrders: { ...targetState.collectedOrders },
+        collectedIngredients: { ...targetState.collectedIngredients },
+        collectedCombos: { ...(targetState.collectedCombos ?? {}) },
+        ingredientsRemainingToSpawn: [...targetState.ingredientsRemainingToSpawn],
       });
     } catch (err) {
       console.error('[GameController] onZenSnapshot threw', err);
@@ -1028,12 +1037,22 @@ export class GameController {
                 const r = e.origin.row + lane;
                 if (r < 0 || r >= rows) continue;
                 const y = this.renderer.cellCenter(r, 0).y;
-                this.particles.laser(o.x, y, L.originX - cs * 0.35, y, L.originX + L.boardW + cs * 0.35, y, color, cs * (lane === 0 ? 0.34 : 0.26));
+                const laneCells = e.affected.filter((p) => p.row === r);
+                const minC = laneCells.length ? Math.min(...laneCells.map((p) => p.col)) : 0;
+                const maxC = laneCells.length ? Math.max(...laneCells.map((p) => p.col)) : cols - 1;
+                const ax = minC === 0 ? L.originX - cs * 0.35 : this.renderer.cellCenter(r, minC).x;
+                const bx = maxC === cols - 1 ? L.originX + L.boardW + cs * 0.35 : this.renderer.cellCenter(r, maxC).x;
+                this.particles.laser(o.x, y, ax, y, bx, y, color, cs * (lane === 0 ? 0.34 : 0.26));
               } else {
                 const c = e.origin.col + lane;
                 if (c < 0 || c >= cols) continue;
                 const x = this.renderer.cellCenter(0, c).x;
-                this.particles.laser(x, o.y, x, L.originY - cs * 0.35, x, L.originY + L.boardH + cs * 0.35, color, cs * (lane === 0 ? 0.34 : 0.26));
+                const laneCells = e.affected.filter((p) => p.col === c);
+                const minR = laneCells.length ? Math.min(...laneCells.map((p) => p.row)) : 0;
+                const maxR = laneCells.length ? Math.max(...laneCells.map((p) => p.row)) : rows - 1;
+                const ay = minR === 0 ? L.originY - cs * 0.35 : this.renderer.cellCenter(minR, c).y;
+                const by = maxR === rows - 1 ? L.originY + L.boardH + cs * 0.35 : this.renderer.cellCenter(maxR, c).y;
+                this.particles.laser(x, o.y, x, ay, x, by, color, cs * (lane === 0 ? 0.34 : 0.26));
               }
             }
             this.sound.playStripedBlast(width === 3);
@@ -1151,6 +1170,10 @@ export class GameController {
                 this.particles.jellyBurst(c.x, c.y, '#8ce8ff', 11, 1.15, cs);
                 this.particles.sparkle(c.x, c.y, 6, '#ffffff', cs * 0.45, cs);
               }
+            } else if (e.blocker === 'licorice') {
+              this.crunch();
+              this.particles.jellyBurst(c.x, c.y, '#2d1c2e', 11, 1.05, cs);
+              this.particles.sparkle(c.x, c.y, 6, '#c78fd9', cs * 0.42, cs);
             } else {
               if (cell) cell.chocolate = e.remaining > 0;
               this.crunch();
@@ -1381,6 +1404,17 @@ export class GameController {
           v.x = sx;
           v.y = sy;
         }
+      } else if (m.warped) {
+        // Warped through a Teleporter Portal: emerge cleanly from the top of the destination column.
+        const exitCenter = this.renderer.cellCenter(m.from.row, m.from.col);
+        const entryCenter = this.renderer.cellCenter(m.to.row, m.to.col);
+        const cs = this.renderer.cellSize;
+        this.particles.sparkle(exitCenter.x, exitCenter.y + cs * 0.42, 4, '#66f3ff', cs * 0.3, cs * 0.9);
+        this.particles.sparkle(entryCenter.x, entryCenter.y - cs * 0.42, 5, '#ffd4f7', cs * 0.3, cs * 0.9);
+        sx = m.to.col;
+        sy = m.to.row - 0.72;
+        v.x = sx;
+        v.y = sy;
       } else {
         sx = v.x;
         sy = v.y;

@@ -4,7 +4,7 @@ import type { CandyColor, Cell, GridPos, MatchGroup, SpecialType } from './types
 export function matchableColor(cell: Cell | null | undefined): CandyColor | null {
   if (!cell || !cell.playable || cell.frosting > 0 || cell.chocolate || !cell.candy) return null;
   const candy = cell.candy;
-  if (candy.ingredient || candy.special === 'color-bomb' || candy.color === 'none') return null;
+  if (candy.ingredient || candy.licorice || candy.special === 'color-bomb' || candy.color === 'none') return null;
   return candy.color;
 }
 

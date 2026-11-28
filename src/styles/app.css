@@ -1841,9 +1841,9 @@ svg {
     grid-area: studio;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     min-height: 0;
-    padding: 14px;
+    padding: 12px;
     border-radius: var(--r-xl);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 246, 238, 0.82));
@@ -1862,16 +1862,16 @@ svg {
 
   .game-nav {
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
   .game-nav .icon-btn {
     flex: 1;
     flex-direction: column;
     gap: 2px;
-    min-height: 58px;
+    min-height: 50px;
     border-radius: var(--r-md);
-    padding: 6px 4px;
+    padding: 5px 4px;
   }
 
   .game-nav .icon-btn:last-child {
@@ -1880,14 +1880,14 @@ svg {
 
   .icon-btn__label {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .hud {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 10px;
     padding: 0;
     background: none;
     box-shadow: none;
@@ -1899,12 +1899,12 @@ svg {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    row-gap: 2px;
-    padding: 12px 12px 14px;
+    row-gap: 1px;
+    padding: 9px 10px 10px;
     border-radius: var(--r-lg);
     background: linear-gradient(180deg, #fff, var(--blush));
     box-shadow: var(--inset-gloss), 0 3px 0 rgba(139, 90, 60, 0.14);
-    border-top: 6px solid var(--ch-accent);
+    border-top: 5px solid var(--ch-accent);
   }
 
   .hud__chapter {
@@ -1912,7 +1912,7 @@ svg {
   }
 
   .hud__level {
-    font-size: 28px;
+    font-size: 24px;
     line-height: 1.1;
   }
 
@@ -1922,43 +1922,44 @@ svg {
 
   .moves-dial {
     align-self: center;
-    width: clamp(118px, 17vh, 148px);
-    height: clamp(118px, 17vh, 148px);
+    width: clamp(96px, 13vh, 120px);
+    height: clamp(96px, 13vh, 120px);
   }
 
   .moves-dial__core {
-    inset: 16px;
+    inset: 13px;
   }
 
   .moves-dial__value {
-    font-size: clamp(40px, 6vh, 52px);
+    font-size: clamp(32px, 4.8vh, 42px);
   }
 
   .moves-dial__label {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .hud__objectives .hud__heading {
     display: block;
-    margin: 0 4px 8px;
+    margin: 0 4px 5px;
   }
 
   .objective-list {
     flex-direction: column;
     flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .objective-pill {
     border-radius: var(--r-md);
-    padding: 8px 12px 8px 8px;
-    min-height: 58px;
+    padding: 6px 10px 6px 7px;
+    min-height: 48px;
     background: #fff;
     box-shadow: var(--inset-gloss), 0 2px 0 rgba(139, 90, 60, 0.12), var(--shadow-1);
   }
 
   .objective-pill__icon {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     background: var(--blush);
   }
 
@@ -1967,7 +1968,7 @@ svg {
   }
 
   .objective-pill__count {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .objective-pill.is-done {
@@ -1977,8 +1978,8 @@ svg {
   .hud__score {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
-    padding: 12px 14px 14px;
+    gap: 4px;
+    padding: 9px 12px 10px;
     border-radius: var(--r-md);
     background: #fff;
     box-shadow: var(--inset-gloss), 0 2px 0 rgba(139, 90, 60, 0.12), var(--shadow-1);
@@ -1991,7 +1992,7 @@ svg {
   }
 
   .hud__score-value {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .star-meter {
@@ -2004,14 +2005,14 @@ svg {
 
   .booster-dock__row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 7px;
   }
 
   .booster {
     justify-content: flex-start;
-    gap: 12px;
-    min-height: 62px;
-    padding: 8px 16px 8px 12px;
+    gap: 10px;
+    min-height: 50px;
+    padding: 6px 14px 6px 10px;
   }
 
   .booster__hint {
@@ -4249,4 +4250,173 @@ button.sugar-crush-banner:active {
   font-weight: 600;
   color: var(--caramel);
   opacity: 0.78;
+}
+
+/* ============ Combo objective dual-icon ============ */
+
+.combo-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.combo-icon__a {
+  position: relative;
+  z-index: 1;
+  transform: translateX(-3px);
+  display: inline-flex;
+}
+
+.combo-icon__b {
+  position: relative;
+  z-index: 2;
+  margin-left: -10px;
+  transform: translateX(3px);
+  display: inline-flex;
+}
+
+.combo-icon__plus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe27a, #f5a500);
+  color: #4f2700;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(60, 26, 0, 0.35), 0 0 0 1.5px #fff;
+}
+
+/* ============ Sugar Skip (Zen tier jump) ============ */
+
+.icon-btn--sugar-skip {
+  background: linear-gradient(180deg, #fff5dc 0%, #ffe2a4 100%);
+  color: #7c3f00;
+}
+
+.modal__header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.sugar-skip-modal {
+  max-width: 520px;
+  width: min(520px, calc(100vw - 32px));
+}
+
+.sugar-skip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  list-style: none;
+  margin: 12px 0 4px;
+  padding: 0;
+}
+
+.sugar-skip-tier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 2px solid rgba(139, 90, 60, 0.16);
+  background: linear-gradient(180deg, #fffefd 0%, #fff4ec 100%);
+  box-shadow: var(--inset-gloss), 0 3px 0 rgba(139, 90, 60, 0.16);
+  text-align: left;
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1), box-shadow var(--dur-1);
+}
+
+.sugar-skip-tier:active {
+  transform: translateY(2px);
+}
+
+.sugar-skip-tier.is-current {
+  border-color: var(--tier-accent, var(--berry));
+  background: linear-gradient(180deg, #fffcf6 0%, #fff0e2 100%);
+  box-shadow: var(--inset-gloss), 0 0 0 2px color-mix(in srgb, var(--tier-accent, var(--berry)) 22%, transparent);
+}
+
+.sugar-skip-tier__swatch {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--tier-accent, var(--berry));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(60, 20, 40, 0.22);
+}
+
+.sugar-skip-tier__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sugar-skip-tier__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sugar-skip-tier__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cocoa);
+}
+
+.sugar-skip-tier__badge {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--tier-accent, var(--berry)) 14%, #fff);
+  color: var(--tier-accent, var(--berry));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sugar-skip-tier__desc {
+  font-size: 13px;
+  color: var(--cocoa-2);
+  line-height: 1.25;
+}
+
+.sugar-skip-tier__stage {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(139, 90, 60, 0.1);
+  color: var(--cocoa);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sugar-skip-tier.is-current .sugar-skip-tier__stage {
+  background: var(--tier-accent, var(--berry));
+  color: #fff;
 }

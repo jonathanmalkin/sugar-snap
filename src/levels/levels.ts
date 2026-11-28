@@ -1,35 +1,58 @@
 import { ALL_CANDY_COLORS } from '../engine/types'
 import type {
-  CandyColor, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, SpecialType,
+  CandyColor, ComboKind, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, PortalPair, SpecialType,
 } from '../engine/types'
 
-type LevelOptions = Pick<LevelDef, 'ingredientSpawns' | 'tutorialHint'>
+type LevelOptions = Pick<LevelDef, 'ingredientSpawns' | 'portals' | 'tutorialHint'>
+
+function countLayoutJelly(layout: string[]): number {
+  let n = 0
+  for (const row of layout) {
+    for (const ch of row) {
+      if (ch === 'j' || ch === 'e' || ch === 's') n += 1
+      else if (ch === 'J') n += 2
+    }
+  }
+  return n
+}
 
 function level(
   id: number, name: string, subtitle: string, colorCount: number, moves: number,
   starThresholds: LevelDef['starThresholds'], objectives: ObjectiveTarget[], layout: string[],
   options: LevelOptions = {},
 ): LevelDef {
+  const resolvedObjectives = objectives.map((o) =>
+    o.kind === 'jelly' && o.target === 0 ? { ...o, target: countLayoutJelly(layout) } : o,
+  )
   return {
     id, chapterId: Math.ceil(id / 5), name, subtitle, rows: layout.length, cols: layout[0].length,
-    colors: ALL_CANDY_COLORS.slice(0, colorCount), moves, starThresholds, objectives, layout, ...options,
+    colors: ALL_CANDY_COLORS.slice(0, colorCount), moves, starThresholds, objectives: resolvedObjectives, layout, ...options,
   }
 }
 
 const score = (target: number): ObjectiveTarget => ({ id: 'score', kind: 'score', label: 'Score', target })
-const jelly = (target: number): ObjectiveTarget => ({ id: 'jelly', kind: 'jelly', label: 'Jelly', target })
+const jelly = (target = 0): ObjectiveTarget => ({ id: 'jelly', kind: 'jelly', label: 'Jelly', target })
 const colorOrder = (color: CandyColor, target: number): ObjectiveTarget => ({
   id: color, kind: 'order', color, target, label: color[0].toUpperCase() + color.slice(1),
 })
 const specialOrder = (special: SpecialType, label: string, target: number): ObjectiveTarget => ({
   id: special, kind: 'order', special, label, target,
 })
+const licoriceOrder = (target: number): ObjectiveTarget => ({
+  id: 'licorice', kind: 'order', licorice: true, label: 'Licorice Swirls', target,
+})
+const comboOrder = (combo: ComboKind, label: string, target: number): ObjectiveTarget => ({
+  id: `combo-${combo}`, kind: 'combo', combo, label, target,
+})
 const ingredients = (ingredient: IngredientType, target: number): ObjectiveTarget => ({
   id: ingredient, kind: 'ingredients', ingredient, target,
   label: target === 1 ? 'Donut' : 'Donuts',
 })
-const spawn = (type: IngredientType, count: number, spawnCols: number[]): IngredientSpawnRule => ({
-  type, count, spawnCols, maxOnBoard: 1,
+const spawn = (type: IngredientType, count: number, spawnCols: number[], maxOnBoard = 1): IngredientSpawnRule => ({
+  type, count, spawnCols, maxOnBoard,
+})
+const portal = (channel: 0 | 1 | 2, fromRow: number, fromCol: number, toRow: number, toCol: number): PortalPair => ({
+  channel, from: { row: fromRow, col: fromCol }, to: { row: toRow, col: toCol },
 })
 
 export const LEVELS: LevelDef[] = [
@@ -322,6 +345,350 @@ export const LEVELS: LevelDef[] = [
       '.jj...jj.',
       'EEeEEEeEE',
     ], { ingredientSpawns: [spawn('cherry', 2, [2, 6])] }),
+
+  // Chapter 6: Licorice Spire (Levels 26–30) — Licorice Swirls & Combo Orders
+  level(26, 'Swirl Gate', 'Licorice swirls stop striped beams', 5, 24, [3200, 7200, 13000],
+    [jelly(), licoriceOrder(8)], [
+      '.........',
+      '.........',
+      '.S.S.S.S.',
+      '..jjjjj..',
+      '.SjjjjjS.',
+      '..jjjjj..',
+      '.S.S.S.S.',
+      '..jjjjj..',
+      '.........',
+    ], { tutorialHint: 'Licorice Swirls stop Striped lasers in their tracks! Clear them with neighboring matches, Wrapped blasts, or Fish.' }),
+  level(27, 'Obsidian Weave', 'Through the hourglass waist', 5, 24, [3500, 7800, 14000],
+    [jelly(), licoriceOrder(10)], [
+      '.........',
+      '.S.....S.',
+      '#..jjj..#',
+      '##jSMsj##',
+      '###sMs###',
+      '##jSMsj##',
+      '#..jjj..#',
+      '.S.1.1.S.',
+      '.........',
+    ]),
+  level(28, 'Twin Spiral', 'Donuts threaded between licorice pillars', 5, 25, [3800, 8400, 15000],
+    [ingredients('cherry', 2), jelly()], [
+      '.........',
+      '.........',
+      '..#S.S#..',
+      '.j#jjj#j.',
+      '.S#jMj#S.',
+      '.j#jjj#j.',
+      '..#S.S#..',
+      '.jj...jj.',
+      'EEeEEEeEE',
+    ], { ingredientSpawns: [spawn('cherry', 2, [1, 4, 7], 2)] }),
+  level(29, 'Striped Snare', 'Swap two striped candies together', 5, 25, [4000, 8800, 15800],
+    [comboOrder('striped-striped', 'Striped + Striped', 2), jelly()], [
+      '#.......#',
+      '.........',
+      '..2S.S2..',
+      '..jjjjj..',
+      '.Sj1K1jS.',
+      '..jjjjj..',
+      '..2S.S2..',
+      '.........',
+      '#.......#',
+    ], { tutorialHint: 'Combo Order! Swap two Striped candies directly with each other to clear a cross and score the combo.' }),
+  level(30, 'Spire Keep', 'Padlocks & swirls guard the vault', 5, 26, [4400, 9600, 17000],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
+      '##.....##',
+      '##.....##',
+      '..S.M.S..',
+      '.j2jjj2j.',
+      '.jSKjKSj.',
+      '.j2jjj2j.',
+      '..S.M.S..',
+      '##.jjj.##',
+      '##.....##',
+    ]),
+
+  // Chapter 7: Portal Terrace (Levels 31–35) — Split Islands & Teleporter Portals
+  level(31, 'Split Stream', 'Candies & donuts warp across the gap', 5, 25, [4200, 9200, 16400],
+    [ingredients('cherry', 2), jelly()], [
+      '.........',
+      '.........',
+      '..1...1..',
+      '.........',
+      '#########',
+      '..jjjjj..',
+      '.jj.M.jj.',
+      '..jjjjj..',
+      'EEeEEEeEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 2, [1, 4, 7], 2)],
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
+      tutorialHint: 'Glowing Teleporter Portals warp falling candies and Donuts across the gap between islands!',
+    }),
+  level(32, 'Crisscross Falls', 'Two upper wings feeding one vault', 5, 25, [4500, 9800, 17500],
+    [ingredients('cherry', 3), jelly()], [
+      '...###...',
+      '...###...',
+      '.S.###.S.',
+      '...###...',
+      '#########',
+      '#..jjj..#',
+      '#jS2K2Sj#',
+      '#.jjjjj.#',
+      '#EEeEeEE#',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [0, 2, 8], 2)],
+      portals: [portal(0, 3, 0, 5, 3), portal(1, 3, 2, 5, 4), portal(2, 3, 8, 5, 5)],
+    }),
+  level(33, 'Twin Towers', 'Two spires bridged by a single lane', 5, 24, [4700, 10200, 18200],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+      '....#....',
+      '.S..#..S.',
+      '.jj.#.jj.',
+      '....#....',
+      '..2.K.2..',
+      '.jj.#.jj.',
+      '.jM.#.Mj.',
+      '.jj.#.jj.',
+      '....#....',
+    ], {
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 7, 5, 1)],
+    }),
+  level(34, 'Mirror Chutes', 'Three terraces chained by portals', 5, 26, [5000, 11000, 19500],
+    [ingredients('cherry', 3), jelly()], [
+      '#.......#',
+      '#..S.S..#',
+      '#.......#',
+      '#########',
+      '.C.jjj.C.',
+      '..2jjj2..',
+      '#########',
+      '#.jjMjj.#',
+      '#EEeEeEE#',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [2, 4, 6], 2)],
+      portals: [portal(0, 2, 2, 4, 6), portal(1, 2, 6, 4, 2), portal(2, 5, 4, 7, 4)],
+    }),
+  level(35, 'Grand Concourse', 'Swedish Fish & stripes across the moat', 5, 26, [5400, 11800, 21000],
+    [comboOrder('seeker-striped', 'Fish + Striped', 2), jelly()], [
+      '.........',
+      '....#....',
+      '..#S.S#..',
+      '.........',
+      '###jKj###',
+      '.jj...jj.',
+      '..#2j2#..',
+      '.jj.#.jj.',
+      '...jjj...',
+    ], {
+      portals: [portal(0, 3, 0, 5, 8), portal(1, 3, 8, 5, 0)],
+    }),
+
+  // Chapter 8: Velvet Vault (Levels 36–40) — Six-Flavor Craft & Tactical Combos
+  level(36, 'Six-Flavor Parlor', 'All six candies enter the parlor', 6, 26, [5500, 12000, 21500],
+    [comboOrder('striped-striped', 'Striped + Striped', 2), jelly()], [
+      '#.......#',
+      '.........',
+      '..S.M.S..',
+      '.j2jjj2j.',
+      '.jjjKjjj.',
+      '.j2jjj2j.',
+      '..S.M.S..',
+      '.........',
+      '#.......#',
+    ]),
+  level(37, 'Ganache Fortress', 'Chocolate & biscuits choke the waist', 5, 24, [5800, 12600, 22400],
+    [jelly(), licoriceOrder(10)], [
+      '.........',
+      '.S..3..S.',
+      '#C.jjj.C#',
+      '##sMKMs##',
+      '###sjs###',
+      '##sMKMs##',
+      '#C.jjj.C#',
+      '.S.2.2.S.',
+      '.........',
+    ]),
+  level(38, 'Wrapped Symphony', 'Double-wrapped blasts through the maze', 5, 25, [6000, 13000, 23000],
+    [comboOrder('wrapped-wrapped', 'Wrapped + Wrapped', 2), jelly()], [
+      '.........',
+      '..S...S..',
+      '.#j.#.j#.',
+      '.jj3.3jj.',
+      '..#jKj#..',
+      '.jj3.3jj.',
+      '.#j.#.j#.',
+      '..S.M.S..',
+      '.........',
+    ]),
+  level(39, 'Caramel Conduit', 'Six colors warping donuts across the rift', 6, 27, [6400, 13800, 24500],
+    [ingredients('cherry', 3), jelly()], [
+      '.........',
+      '..S...S..',
+      '.C.2.2.C.',
+      '.........',
+      '#########',
+      '.jSjjjSj.',
+      '.jjM.Mjj.',
+      '..jjKjj..',
+      'EEeEEEeEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
+    }),
+  level(40, 'The Velvet Lock', 'Unleash a Color Bomb with a Stripe', 5, 26, [6800, 14600, 26000],
+    [comboOrder('bomb-striped', 'Bomb + Striped', 1), jelly()], [
+      '##.....##',
+      '#.......#',
+      '.C.SKS.C.',
+      '.jj3j3jj.',
+      '.jSKjKSj.',
+      '.jj3j3jj.',
+      '.C.SKS.C.',
+      '#..jjj..#',
+      '##.....##',
+    ]),
+
+  // Chapter 9: Obsidian Citadel (Levels 41–45) — Master 1,500+ Fortresses
+  level(41, 'Midnight Moat', 'Six colors behind licorice curtains', 6, 26, [7000, 15200, 27000],
+    [jelly(), licoriceOrder(10)], [
+      '.........',
+      '.S.....S.',
+      '..#3K3#..',
+      '.j#sjs#j.',
+      '.S#jMj#S.',
+      '.j#sjs#j.',
+      '..#3C3#..',
+      '.jj.S.jj.',
+      '.........',
+    ]),
+  level(42, 'Portal Cascade', 'Four donuts across three chained terraces', 5, 25, [7400, 16000, 28500],
+    [ingredients('cherry', 4), jelly()], [
+      '#.......#',
+      '#.S.2.S.#',
+      '#.......#',
+      '#########',
+      '.C.sKs.C.',
+      '.3.jjj.3.',
+      '#########',
+      '#.jSKSj.#',
+      '#EEeEeEE#',
+    ], {
+      ingredientSpawns: [spawn('cherry', 4, [2, 4, 6], 2)],
+      portals: [portal(0, 2, 2, 4, 6), portal(1, 2, 6, 4, 2), portal(2, 5, 4, 7, 4)],
+    }),
+  level(43, 'Double Helix', 'Six colors woven between twin towers', 6, 26, [7800, 16800, 29800],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+      '....#....',
+      '.S..#..S.',
+      '.j3.#.3j.',
+      '....#....',
+      '.C2.K.2C.',
+      '.jM.#.Mj.',
+      '.sK.#.Ks.',
+      '.jj.#.jj.',
+      '....#....',
+    ], {
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 7, 5, 1)],
+    }),
+  level(44, 'Truffle Labyrinth', 'Color Bomb + Wrapped deep in the maze', 5, 25, [8200, 17600, 31200],
+    [comboOrder('bomb-wrapped', 'Bomb + Wrapped', 1), jelly()], [
+      '.........',
+      '.C..S..C.',
+      '.#3.#.3#.',
+      '.jsjKjSj.',
+      '..#C.C#..',
+      '.jsjKjSj.',
+      '.#3.#.3#.',
+      '.jj.M.jj.',
+      '.........',
+    ]),
+  level(45, 'Citadel Crown', 'Portal wings & gold padlocks in six hues', 6, 27, [8600, 18500, 33000],
+    [ingredients('cherry', 3), jelly()], [
+      '.........',
+      '....#....',
+      '..#SKS#..',
+      '.........',
+      '###3j3###',
+      '.jC...Cj.',
+      '..#sKs#..',
+      '.jj.#.jj.',
+      'EEeEEEeEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 3, 5, 7], 2)],
+      portals: [portal(0, 3, 0, 5, 8), portal(1, 3, 8, 5, 0)],
+    }),
+
+  // Chapter 10: Royal Patisserie (Levels 46–50) — Grandmaster 3,000+ Finale
+  level(46, 'Crown Jewel', 'Gold padlock diamond in six colors', 6, 26, [9000, 19400, 34500],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+      '##.....##',
+      '##.S.S.##',
+      '.C.3K3.C.',
+      '.jsjMjSj.',
+      '.3KjjjK3.',
+      '.jsjMjSj.',
+      '.C.3K3.C.',
+      '##.jjj.##',
+      '##.....##',
+    ]),
+  level(47, 'Gilded Cataract', 'Four donuts plunging through twin wings', 6, 27, [9400, 20200, 36000],
+    [ingredients('cherry', 4), jelly()], [
+      '...###...',
+      '.S.###.S.',
+      '.2.###.2.',
+      '...###...',
+      '#########',
+      '#C.sKs.C#',
+      '#j3jMj3j#',
+      '#.jsKsj.#',
+      '#EEeEeEE#',
+    ], {
+      ingredientSpawns: [spawn('cherry', 4, [0, 2, 8], 2)],
+      portals: [portal(0, 3, 0, 5, 3), portal(1, 3, 2, 5, 4), portal(2, 3, 8, 5, 5)],
+    }),
+  level(48, 'Sovereign Spiral', 'Hourglass licorice fortress in six colors', 6, 26, [9800, 21200, 37800],
+    [comboOrder('bomb-striped', 'Bomb + Striped', 1), jelly(), licoriceOrder(10)], [
+      '.........',
+      '.S.3.3.S.',
+      '#CsjjjsC#',
+      '##jKMKj##',
+      '###sKs###',
+      '##jKMKj##',
+      '#CsjjjsC#',
+      '.S.3.3.S.',
+      '.........',
+    ]),
+  level(49, 'Triple Terrace', 'Three portal tiers & double-wrapped fury', 6, 27, [10400, 22400, 40000],
+    [ingredients('cherry', 3), comboOrder('wrapped-wrapped', 'Wrapped + Wrapped', 1), jelly()], [
+      '#.......#',
+      '#.S3.3S.#',
+      '#.......#',
+      '#########',
+      '.C.sKs.C.',
+      '.3jM.Mj3.',
+      '#########',
+      '#.jSKSj.#',
+      '#EEeEeEE#',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [2, 4, 6], 2)],
+      portals: [portal(0, 2, 2, 4, 6), portal(1, 2, 6, 4, 2), portal(2, 5, 4, 7, 4)],
+    }),
+  level(50, 'Grandmaster Finale', 'The ultimate six-flavor portal cathedral', 6, 28, [12000, 25000, 45000],
+    [ingredients('cherry', 3), comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+      '.........',
+      '.C.S.S.C.',
+      '..3.K.3..',
+      '.........',
+      '#########',
+      '.jS3K3Sj.',
+      '.jCsjsCj.',
+      '.jjM.Mjj.',
+      'EEeEEEeEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
+    }),
 ]
 
 export function getLevelById(id: number): LevelDef {

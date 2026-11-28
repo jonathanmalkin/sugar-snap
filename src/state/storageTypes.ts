@@ -1,5 +1,5 @@
 import type { MusicSelection } from '../audio/soundTypes';
-import type { BoosterType, Cell } from '../engine/types';
+import type { BoosterType, Cell, IngredientType } from '../engine/types';
 
 export interface LevelProgress {
   completed: boolean;
@@ -18,11 +18,17 @@ export interface UserSettings {
 }
 
 export interface ZenSaveState {
+  /** Stage number in Endless Zen (undefined for legacy 8×8 sandbox saves). */
+  stage?: number;
   grid: Cell[][];
   score: number;
   maxCascade: number;
   totalMovesMade: number;
   nextCandyId: number;
+  collectedOrders?: Record<string, number>;
+  collectedIngredients?: Record<string, number>;
+  collectedCombos?: Record<string, number>;
+  ingredientsRemainingToSpawn?: IngredientType[];
 }
 
 export interface PlayerSave {
@@ -31,6 +37,9 @@ export interface PlayerSave {
   boosters: Record<BoosterType, number>;
   totalStarsClaimedForBoosters: number;
   winStreak: number;
+  /** Current stage number in Endless Zen (starts at 1; jumps via Sugar Skip). */
+  zenStage: number;
+  zenStagesCleared: number;
   zenBestScore: number;
   zenBestCascade: number;
   zenState: ZenSaveState | null;

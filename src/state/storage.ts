@@ -1,8 +1,8 @@
 import type { MusicSelection } from '../audio/soundTypes'
 import { ALL_CANDY_COLORS } from '../engine/types'
-import type { BoosterType, Cell, SpecialType } from '../engine/types'
+import type { BoosterType, Cell, IngredientType, SpecialType } from '../engine/types'
 import { LEVELS } from '../levels/levels'
-import { ZEN_LEVEL } from '../levels/zen'
+import { ZEN_LEVEL, getZenStageLevel } from '../levels/zen'
 import type { LevelProgress, PlayerSave, UserSettings, ZenSaveState } from './storageTypes'
 
 export const STORAGE_KEY = 'sugarsnap_save_v1'
@@ -27,6 +27,8 @@ export function createDefaultSave(): PlayerSave {
     boosters: { hammer: 2, 'free-switch': 2, shuffle: 2 },
     totalStarsClaimedForBoosters: 0,
     winStreak: 0,
+    zenStage: 1,
+    zenStagesCleared: 0,
     zenBestScore: 0,
     zenBestCascade: 0,
     zenState: null,
@@ -83,6 +85,25 @@ function mergeSettings(value: unknown, base: UserSettings): UserSettings {
 
 const SPECIALS: readonly SpecialType[] = ['none', 'striped-h', 'striped-v', 'wrapped', 'color-bomb', 'seeker']
 
+function parseCounterRecord(value: unknown): Record<string, number> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    const n = nonnegativeInteger(v, -1)
+    if (n >= 0) out[k] = n
+  }
+  return out
+}
+
+function parseIngredientsList(value: unknown): IngredientType[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const out: IngredientType[] = []
+  for (const item of value) {
+    if (item === 'cherry' || item === 'hazelnut') out.push(item)
+  }
+  return out
+}
+
 function isZenCell(value: unknown, row: number, col: number): value is Cell {
   const cell = asRecord(value)
   if (cell.row !== row || cell.col !== col
@@ -95,18 +116,23 @@ function isZenCell(value: unknown, row: number, col: number): value is Cell {
     && (candy.color === 'none' || ALL_CANDY_COLORS.some((color) => color === candy.color))
     && SPECIALS.some((special) => special === candy.special)
     && (candy.ingredient === undefined || candy.ingredient === 'cherry' || candy.ingredient === 'hazelnut')
+    && (candy.licorice === undefined || typeof candy.licorice === 'boolean')
 }
 
 function parseZenState(value: unknown): ZenSaveState | null {
   const zen = asRecord(value)
   const grid: unknown = zen.grid
-  if (!Array.isArray(grid) || grid.length !== ZEN_LEVEL.rows) return null
+  const stageNum = typeof zen.stage === 'number' && Number.isFinite(zen.stage) && zen.stage >= 1
+    ? Math.floor(zen.stage)
+    : undefined
+  const expected = stageNum !== undefined ? getZenStageLevel(stageNum) : ZEN_LEVEL
+  if (!Array.isArray(grid) || grid.length !== expected.rows) return null
 
   const cells: Cell[][] = []
   const ids = new Set<number>()
   let maxId = 0
   for (const [rowIndex, row] of grid.entries()) {
-    if (!Array.isArray(row) || row.length !== ZEN_LEVEL.cols) return null
+    if (!Array.isArray(row) || row.length !== expected.cols) return null
     const validated: Cell[] = []
     for (const [colIndex, cell] of row.entries()) {
       if (!isZenCell(cell, rowIndex, colIndex)) return null
@@ -122,12 +148,21 @@ function parseZenState(value: unknown): ZenSaveState | null {
 
   const nextCandyId = nonnegativeInteger(zen.nextCandyId)
   if (nextCandyId <= maxId) return null
+  const collectedOrders = parseCounterRecord(zen.collectedOrders)
+  const collectedIngredients = parseCounterRecord(zen.collectedIngredients)
+  const collectedCombos = parseCounterRecord(zen.collectedCombos)
+  const ingredientsRemainingToSpawn = parseIngredientsList(zen.ingredientsRemainingToSpawn)
   return {
+    ...(stageNum !== undefined ? { stage: stageNum } : {}),
     grid: cells,
     score: nonnegativeInteger(zen.score),
     maxCascade: nonnegativeInteger(zen.maxCascade),
     totalMovesMade: nonnegativeInteger(zen.totalMovesMade),
     nextCandyId,
+    ...(collectedOrders ? { collectedOrders } : {}),
+    ...(collectedIngredients ? { collectedIngredients } : {}),
+    ...(collectedCombos ? { collectedCombos } : {}),
+    ...(ingredientsRemainingToSpawn ? { ingredientsRemainingToSpawn } : {}),
   }
 }
 
@@ -159,6 +194,8 @@ export function loadSave(): PlayerSave {
     const claims = Math.floor(nonnegativeInteger(data.totalStarsClaimedForBoosters) / STARS_PER_BOOSTER)
     save.totalStarsClaimedForBoosters = Math.min(maximumClaims, claims) * STARS_PER_BOOSTER
     save.winStreak = nonnegativeInteger(data.winStreak)
+    save.zenStage = Math.max(1, nonnegativeInteger(data.zenStage, 1))
+    save.zenStagesCleared = nonnegativeInteger(data.zenStagesCleared)
     save.zenBestScore = nonnegativeInteger(data.zenBestScore)
     save.zenBestCascade = nonnegativeInteger(data.zenBestCascade)
     save.zenState = parseZenState(data.zenState)
@@ -244,6 +281,22 @@ export function saveZenSession(save: PlayerSave, zen: ZenSaveState): PlayerSave 
 
 export function clearZenSession(save: PlayerSave): PlayerSave {
   return { ...save, zenState: null }
+}
+
+export function setZenStage(save: PlayerSave, stage: number): PlayerSave {
+  const nextStage = Math.max(1, Math.floor(stage))
+  return { ...save, zenStage: nextStage, zenState: null }
+}
+
+export function recordZenStageClear(save: PlayerSave, score: number, maxCascade: number): PlayerSave {
+  return {
+    ...save,
+    zenStage: save.zenStage + 1,
+    zenStagesCleared: save.zenStagesCleared + 1,
+    zenBestScore: Math.max(save.zenBestScore, nonnegativeInteger(score)),
+    zenBestCascade: Math.max(save.zenBestCascade, nonnegativeInteger(maxCascade)),
+    zenState: null,
+  }
 }
 
 export function consumeBooster(save: PlayerSave, booster: BoosterType): PlayerSave {

@@ -4,12 +4,12 @@ import { createGameState, createSeededRng, findValidMoves } from '../board';
 import { findMatches } from '../matcher';
 import { executeSwap } from '../resolver';
 
-describe('25-level Saga integration with engine', () => {
-  it('has 5 chapters covering all 25 unique levels', () => {
-    expect(CHAPTERS).toHaveLength(5);
-    expect(LEVELS).toHaveLength(25);
+describe('50-level Saga integration with engine', () => {
+  it('has 10 chapters covering all 50 unique levels', () => {
+    expect(CHAPTERS).toHaveLength(10);
+    expect(LEVELS).toHaveLength(50);
     const ids = LEVELS.map((l) => l.id);
-    expect(ids).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
+    expect(ids).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
   });
 
   for (const level of LEVELS) {
@@ -46,6 +46,17 @@ describe('25-level Saga integration with engine', () => {
         for (const cell of bottomRow) {
           if (cell.playable) expect(cell.isExit).toBe(true);
         }
+      }
+
+      // Every portal pair connects two distinct playable cells and never targets an exit or forms a 1-step cycle
+      for (const portal of level.portals ?? []) {
+        const fromCell = state.grid[portal.from.row]?.[portal.from.col];
+        const toCell = state.grid[portal.to.row]?.[portal.to.col];
+        expect(fromCell?.playable).toBe(true);
+        expect(toCell?.playable).toBe(true);
+        expect(fromCell?.portalOut).toBe(portal.channel);
+        expect(toCell?.portalIn).toBe(portal.channel);
+        expect(fromCell?.isExit).toBe(false);
       }
 
       // Executing the first suggested valid move succeeds and updates state cleanly

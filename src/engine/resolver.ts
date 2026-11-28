@@ -4,6 +4,7 @@ import type {
   Candy,
   CandyColor,
   Cell,
+  ComboKind,
   GameState,
   GridPos,
   MatchGroup,
@@ -68,16 +69,42 @@ export function isAdjacent(a: GridPos, b: GridPos): boolean {
 }
 
 function isSpecial(c: Candy | null | undefined): c is Candy {
-  return !!c && !c.ingredient && c.special !== 'none';
+  return !!c && !c.ingredient && !c.licorice && c.special !== 'none';
 }
 
 const isStriped = (s: SpecialType) => s === 'striped-h' || s === 'striped-v';
 
-/** Two specials, or a colour bomb with any non-ingredient candy. */
+/** Two specials, or a colour bomb with any non-ingredient, non-licorice candy. */
 export function isSpecialComboPair(a: Candy | null | undefined, b: Candy | null | undefined): boolean {
-  if (!a || !b || a.ingredient || b.ingredient) return false;
+  if (!a || !b || a.ingredient || b.ingredient || a.licorice || b.licorice) return false;
   if (isSpecial(a) && isSpecial(b)) return true;
   return a.special === 'color-bomb' || b.special === 'color-bomb';
+}
+
+/** Classifies a player-initiated special-candy swap for Combo Objectives. */
+export function classifyCombo(a: Candy, b: Candy): ComboKind | null {
+  if (!isSpecialComboPair(a, b)) return null;
+  const bombA = a.special === 'color-bomb';
+  const bombB = b.special === 'color-bomb';
+  if (bombA && bombB) return 'bomb-bomb';
+  if (bombA || bombB) {
+    const other = bombA ? b : a;
+    if (isStriped(other.special)) return 'bomb-striped';
+    if (other.special === 'wrapped') return 'bomb-wrapped';
+    if (other.special === 'seeker') return 'bomb-seeker';
+    return 'bomb-color';
+  }
+  if (a.special === 'seeker' || b.special === 'seeker') {
+    const other = a.special === 'seeker' ? b : a;
+    if (other.special === 'seeker') return 'seeker-seeker';
+    if (isStriped(other.special)) return 'seeker-striped';
+    if (other.special === 'wrapped') return 'seeker-wrapped';
+    return null;
+  }
+  if (isStriped(a.special) && isStriped(b.special)) return 'striped-striped';
+  if (isStriped(a.special) || isStriped(b.special)) return 'striped-wrapped';
+  if (a.special === 'wrapped' && b.special === 'wrapped') return 'wrapped-wrapped';
+  return null;
 }
 
 export function canSwap(grid: Cell[][], from: GridPos, to: GridPos): boolean {
@@ -115,7 +142,14 @@ export function createResolveContext(state: GameState, rng: Rng): ResolveContext
 }
 
 function refreshObjectives(s: GameState): void {
-  s.objectives = computeObjectivesProgress(s.level, s.grid, s.score, s.collectedOrders, s.collectedIngredients);
+  s.objectives = computeObjectivesProgress(
+    s.level,
+    s.grid,
+    s.score,
+    s.collectedOrders,
+    s.collectedIngredients,
+    s.collectedCombos,
+  );
 }
 
 export function pushPhase(ctx: ResolveContext, kind: PhaseKind, events: AnimationEvent[]): void {
@@ -148,6 +182,15 @@ function newCandy(ctx: ResolveContext, color: CandyColor | 'none', special: Spec
 function recordCleared(ctx: ResolveContext, candy: Candy): void {
   for (const obj of ctx.s.level.objectives)
     if (candyMatchesOrder(obj, candy)) ctx.s.collectedOrders[obj.id] = (ctx.s.collectedOrders[obj.id] ?? 0) + 1;
+}
+
+function recordCombo(ctx: ResolveContext, kind: ComboKind | null): void {
+  if (!kind) return;
+  for (const obj of ctx.s.level.objectives) {
+    if (obj.kind === 'combo' && obj.combo === kind) {
+      ctx.s.collectedCombos[obj.id] = (ctx.s.collectedCombos[obj.id] ?? 0) + 1;
+    }
+  }
 }
 
 function reduceJelly(ctx: ResolveContext, wave: Wave, cell: Cell): void {
@@ -207,6 +250,16 @@ export function damageCell(ctx: ResolveContext, wave: Wave, pos: GridPos, source
     return;
   }
   if (candy.ingredient) return;
+  if (candy.licorice) {
+    if (source === 'match') return;
+    ctx.s.score += SCORE_VALUES.blockerHit;
+    recordCleared(ctx, candy);
+    reduceJelly(ctx, wave, cell);
+    cell.candy = null;
+    wave.blockerHit.add(k);
+    wave.events.push({ type: 'blocker-hit', pos: { ...pos }, blocker: 'licorice', remaining: 0 });
+    return;
+  }
   if (source !== 'match') ctx.s.score += SCORE_VALUES.blastCandy;
   recordCleared(ctx, candy);
   reduceJelly(ctx, wave, cell);
@@ -222,10 +275,53 @@ export function damageCell(ctx: ResolveContext, wave: Wave, pos: GridPos, source
   cell.candy = null;
 }
 
-function lineCells(grid: Cell[][], orientation: 'h' | 'v', index: number): GridPos[] {
+/**
+ * Trace one Striped laser lane outward from `origin` in both directions.
+ * Licorice Swirls absorb the hit and STOP the laser from traveling past them!
+ */
+function traceLaserLane(grid: Cell[][], origin: GridPos, orientation: 'h' | 'v', laneIndex: number): GridPos[] {
+  const rows = grid.length;
+  const cols = rows ? grid[0].length : 0;
   const out: GridPos[] = [];
-  if (orientation === 'h') grid[index]?.forEach((cell) => cell.playable && out.push({ row: cell.row, col: cell.col }));
-  else for (const row of grid) if (row[index]?.playable) out.push({ row: row[index].row, col: index });
+  if (orientation === 'h') {
+    if (laneIndex < 0 || laneIndex >= rows) return out;
+    const centerCol = Math.max(0, Math.min(cols - 1, origin.col));
+    const centerCell = grid[laneIndex]?.[centerCol];
+    if (centerCell?.playable) out.push({ row: laneIndex, col: centerCol });
+    const centerStops = laneIndex !== origin.row && !!centerCell?.candy?.licorice;
+    if (centerStops) return out;
+    for (let c = centerCol - 1; c >= 0; c--) {
+      const cell = grid[laneIndex][c];
+      if (!cell.playable) continue;
+      out.push({ row: laneIndex, col: c });
+      if (cell.candy?.licorice) break;
+    }
+    for (let c = centerCol + 1; c < cols; c++) {
+      const cell = grid[laneIndex][c];
+      if (!cell.playable) continue;
+      out.push({ row: laneIndex, col: c });
+      if (cell.candy?.licorice) break;
+    }
+  } else {
+    if (laneIndex < 0 || laneIndex >= cols) return out;
+    const centerRow = Math.max(0, Math.min(rows - 1, origin.row));
+    const centerCell = grid[centerRow]?.[laneIndex];
+    if (centerCell?.playable) out.push({ row: centerRow, col: laneIndex });
+    const centerStops = laneIndex !== origin.col && !!centerCell?.candy?.licorice;
+    if (centerStops) return out;
+    for (let r = centerRow - 1; r >= 0; r--) {
+      const cell = grid[r]?.[laneIndex];
+      if (!cell?.playable) continue;
+      out.push({ row: r, col: laneIndex });
+      if (cell.candy?.licorice) break;
+    }
+    for (let r = centerRow + 1; r < rows; r++) {
+      const cell = grid[r]?.[laneIndex];
+      if (!cell?.playable) continue;
+      out.push({ row: r, col: laneIndex });
+      if (cell.candy?.licorice) break;
+    }
+  }
   return out;
 }
 
@@ -275,7 +371,7 @@ export function pickSeekerTarget(
       if (cell.jelly === 2) priority = 6;
       else if (cell.jelly === 1) priority = 5;
       else if (grid[cell.row - 1]?.[cell.col]?.candy?.ingredient) priority = 4;
-      else if (cell.chocolate || cell.frosting > 0 || cell.locked) priority = 3;
+      else if (cell.chocolate || cell.frosting > 0 || cell.locked || cell.candy?.licorice) priority = 3;
       else if (cell.candy && cell.candy.color !== 'none' && orderColors.has(cell.candy.color)) priority = 2;
       else if (cell.candy) priority = 1;
       else continue;
@@ -319,7 +415,7 @@ function launchSeeker(
 }
 
 function fireStripe(ctx: ResolveContext, wave: Wave, pos: GridPos, color: Candy['color'], orientation: 'h' | 'v'): void {
-  const affected = lineCells(ctx.s.grid, orientation, orientation === 'h' ? pos.row : pos.col);
+  const affected = traceLaserLane(ctx.s.grid, pos, orientation, orientation === 'h' ? pos.row : pos.col);
   wave.events.push({ type: 'laser', origin: { ...pos }, orientation, color, affected, width: 1 });
   affected.forEach((p) => damageCell(ctx, wave, p, 'blast'));
 }
@@ -389,7 +485,9 @@ function processMatchStep(ctx: ResolveContext, groups: MatchGroup[], cascade: nu
     for (const p of g.cells)
       for (const [dr, dc] of ORTHO) {
         const n = getCell(grid, { row: p.row + dr, col: p.col + dc });
-        if (n && n.playable && (n.frosting > 0 || n.chocolate)) hitBlocker(ctx, wave, n);
+        if (!n || !n.playable) continue;
+        if (n.frosting > 0 || n.chocolate) hitBlocker(ctx, wave, n);
+        else if (n.candy?.licorice) damageCell(ctx, wave, { row: n.row, col: n.col }, 'blast');
       }
   runActivationQueue(ctx, wave);
   for (const g of groups) {
@@ -451,6 +549,7 @@ function executeCombo(ctx: ResolveContext, from: GridPos, to: GridPos): void {
   const fromCell = getCell(grid, from)!;
   const a = toCell.candy!; // the candy the player dragged
   const b = fromCell.candy!;
+  recordCombo(ctx, classifyCombo(a, b));
   const bombA = a.special === 'color-bomb';
   const bombB = b.special === 'color-bomb';
   const bombPartner = bombA ? b : bombB ? a : null;
@@ -534,14 +633,14 @@ function executeCombo(ctx: ResolveContext, from: GridPos, to: GridPos): void {
     }
   } else if (isStriped(a.special) && isStriped(b.special)) {
     for (const orientation of ['h', 'v'] as const) {
-      const affected = lineCells(grid, orientation, orientation === 'h' ? to.row : to.col);
+      const affected = traceLaserLane(grid, to, orientation, orientation === 'h' ? to.row : to.col);
       events.push({ type: 'laser', origin: { ...to }, orientation, color: a.color, affected, width: 1 });
       affected.forEach((p) => damageCell(ctx, wave, p, 'blast'));
     }
   } else if (isStriped(a.special) || isStriped(b.special)) {
     for (const orientation of ['h', 'v'] as const) {
       const centre = orientation === 'h' ? to.row : to.col;
-      const affected = [centre - 1, centre, centre + 1].flatMap((i) => lineCells(grid, orientation, i));
+      const affected = [centre - 1, centre, centre + 1].flatMap((i) => traceLaserLane(grid, to, orientation, i));
       events.push({ type: 'laser', origin: { ...to }, orientation, color: a.color, affected, width: 3 });
       affected.forEach((p) => damageCell(ctx, wave, p, 'blast'));
     }
@@ -590,6 +689,7 @@ interface GravityMove {
   from: GridPos;
   to: GridPos;
   isNew: boolean;
+  warped?: boolean;
   candy: Candy;
 }
 
@@ -621,15 +721,30 @@ function applyGravity(ctx: ResolveContext): GravityMove[] {
   const cols = grid[0]?.length ?? 0;
   const moves = new Map<number, GravityMove>();
   const spawned = new Array<number>(cols).fill(0);
+  const portalSourceByTarget = new Map<string, GridPos>();
+  for (const p of ctx.s.level.portals ?? []) {
+    portalSourceByTarget.set(posKey(p.to), p.from);
+  }
   const isEmpty = (cell: Cell | undefined): cell is Cell => canHoldCandy(cell) && !cell.candy;
   const isMovable = (cell: Cell | undefined): cell is Cell => canHoldCandy(cell) && !!cell.candy && !cell.locked;
-  const relocate = (from: Cell, to: Cell) => {
+  const relocate = (from: Cell, to: Cell, warped = false) => {
     const candy = from.candy!;
     from.candy = null;
     to.candy = candy;
     const rec = moves.get(candy.id);
-    if (rec) rec.to = { row: to.row, col: to.col };
-    else moves.set(candy.id, { candyId: candy.id, from: { row: from.row, col: from.col }, to: { row: to.row, col: to.col }, isNew: false, candy });
+    if (rec) {
+      rec.to = { row: to.row, col: to.col };
+      if (warped) rec.warped = true;
+    } else {
+      moves.set(candy.id, {
+        candyId: candy.id,
+        from: { row: from.row, col: from.col },
+        to: { row: to.row, col: to.col },
+        isNew: false,
+        ...(warped ? { warped: true } : {}),
+        candy,
+      });
+    }
   };
 
   for (let guard = 0; guard < rows * cols * 50 + 10; guard++) {
@@ -638,14 +753,30 @@ function applyGravity(ctx: ResolveContext): GravityMove[] {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
         if (!isEmpty(cell)) continue;
+        const portalSrcPos = portalSourceByTarget.get(posKey(cell));
+        if (portalSrcPos) {
+          const src = grid[portalSrcPos.row]?.[portalSrcPos.col];
+          if (isMovable(src)) {
+            relocate(src, cell, true);
+            changed = true;
+          }
+          continue;
+        }
         let rr = r - 1;
-        while (rr >= 0 && !grid[rr][c].playable) rr--;
+        let crossedHole = false;
+        while (rr >= 0 && !grid[rr][c].playable) {
+          crossedHole = true;
+          rr--;
+        }
         if (rr < 0) {
           const candy = spawnCandy(ctx, c, cell);
           cell.candy = candy;
           spawned[c]++;
           moves.set(candy.id, { candyId: candy.id, from: { row: r - spawned[c], col: c }, to: { row: r, col: c }, isNew: true, candy });
           changed = true;
+        } else if (crossedHole && grid[rr][c].portalOut !== undefined) {
+          // Do not steal candies across a hole when the cell above routes out through a portal.
+          continue;
         } else if (isMovable(grid[rr][c])) {
           relocate(grid[rr][c], cell);
           changed = true;
@@ -659,7 +790,7 @@ function applyGravity(ctx: ResolveContext): GravityMove[] {
         if (!isEmpty(cell)) continue;
         for (const dc of [-1, 1]) {
           const src = grid[r - 1][c + dc];
-          if (isMovable(src)) {
+          if (isMovable(src) && src.portalOut === undefined) {
             relocate(src, cell);
             slid = true;
             break outer;
@@ -713,10 +844,10 @@ export function finishTurn(ctx: ResolveContext): StepResult {
   let didShuffle = false;
   const allDone = s.objectives.length > 0 && s.objectives.every((o) => o.completed);
   const zen = s.level.mode === 'zen';
-  if (zen) s.status = 'playing';
+  if (zen) s.status = s.level.zenStage !== undefined && allDone ? 'won' : 'playing';
   if (!zen && allDone) s.status = s.movesLeft > 0 ? 'sugar-crush' : 'won';
   else if (!zen && s.movesLeft <= 0) s.status = 'lost';
-  else if (findValidMoves(s.grid).length === 0) {
+  else if (s.status === 'playing' && findValidMoves(s.grid).length === 0) {
     const { grid, mappings } = shuffleBoard(s, ctx.rng);
     s.grid = grid;
     const playable = findValidMoves(grid).length > 0;

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import type { ISoundEngine } from '../audio/soundTypes';
 import type { BoosterType, ChapterDef, LevelDef, ObjectiveProgress, ObjectiveTarget } from '../engine/types';
-import { BOOSTER_ICON, CandyIcon, objectiveIcon } from './CandyIcon';
+import type { ZenTierDef } from '../levels';
+import { BOOSTER_ICON, CandyIcon, ObjectiveIconView } from './CandyIcon';
 import { formatScore } from './HudPanel';
 
 /* ---------- shared shell ---------- */
@@ -53,18 +54,15 @@ export function ModalShell({ label, children, className, onEscape, variant = 'ca
 function ObjectivePreview({ objectives }: { objectives: ObjectiveTarget[] }): ReactElement {
   return (
     <ul className="goal-preview">
-      {objectives.map((o) => {
-        const icon = objectiveIcon(o);
-        return (
-          <li key={o.id} className="goal-preview__item">
-            <span className="goal-preview__icon">
-              <CandyIcon kind={icon.kind} tint={icon.tint} size={40} />
-            </span>
-            <span className="goal-preview__target">{o.kind === 'score' ? formatScore(o.target) : `×${o.target}`}</span>
-            <span className="goal-preview__label">{o.label}</span>
-          </li>
-        );
-      })}
+      {objectives.map((o) => (
+        <li key={o.id} className="goal-preview__item">
+          <span className="goal-preview__icon">
+            <ObjectiveIconView obj={o} size={40} />
+          </span>
+          <span className="goal-preview__target">{o.kind === 'score' ? formatScore(o.target) : `×${o.target}`}</span>
+          <span className="goal-preview__label">{o.label}</span>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -316,12 +314,11 @@ export function OutOfMovesModal({ level, objectives, score, onRetry, onMap }: Ou
       {remaining.length > 0 ? (
         <ul className="goal-preview goal-preview--remaining">
           {remaining.map((o) => {
-            const icon = objectiveIcon(o);
             const left = Math.max(0, o.target - o.current);
             return (
               <li key={o.id} className="goal-preview__item">
                 <span className="goal-preview__icon">
-                  <CandyIcon kind={icon.kind} tint={icon.tint} size={36} />
+                  <ObjectiveIconView obj={o} size={36} />
                 </span>
                 <span className="goal-preview__target">{o.kind === 'score' ? formatScore(left) : left}</span>
                 <span className="goal-preview__label">to go</span>
@@ -344,6 +341,132 @@ export function OutOfMovesModal({ level, objectives, score, onRetry, onMap }: Ou
           <CandyIcon kind="map" size={22} />
           Map
         </button>
+      </div>
+    </ModalShell>
+  );
+}
+
+/* ---------- Sugar Skip (Zen Tier Jump) ---------- */
+
+export interface SugarSkipModalProps {
+  tiers: readonly ZenTierDef[];
+  currentTierId: string;
+  currentStage: number;
+  onSelectTier: (tier: ZenTierDef) => void;
+  onClose: () => void;
+}
+
+export function SugarSkipModal({
+  tiers,
+  currentTierId,
+  currentStage,
+  onSelectTier,
+  onClose,
+}: SugarSkipModalProps): ReactElement {
+  return (
+    <ModalShell label="Sugar Skip" variant="sheet" onEscape={onClose} className="sugar-skip-modal">
+      <div className="modal__header-row">
+        <div>
+          <p className="modal__eyebrow">Endless Zen · Stage {currentStage}</p>
+          <h2 className="modal__title">Sugar Skip</h2>
+        </div>
+        <button type="button" className="icon-btn icon-btn--ghost" onClick={onClose} aria-label="Close Sugar Skip">
+          <CandyIcon kind="close" size={22} />
+        </button>
+      </div>
+      <p className="modal__subtitle">Jump straight to any candy tier — moves stay unlimited.</p>
+
+      <ul className="sugar-skip-list" role="list">
+        {tiers.map((tier) => {
+          const isCurrent = tier.id === currentTierId;
+          return (
+            <li key={tier.id}>
+              <button
+                type="button"
+                className={`sugar-skip-tier${isCurrent ? ' is-current' : ''}`}
+                style={{ '--tier-accent': tier.accentColor } as CSSProperties}
+                onClick={() => onSelectTier(tier)}
+                data-autofocus={isCurrent ? true : undefined}
+              >
+                <span className="sugar-skip-tier__swatch" aria-hidden="true">
+                  T{tier.index}
+                </span>
+                <span className="sugar-skip-tier__body">
+                  <span className="sugar-skip-tier__top">
+                    <strong className="sugar-skip-tier__name">{tier.name}</strong>
+                    <span className="sugar-skip-tier__badge">{tier.badge}</span>
+                  </span>
+                  <span className="sugar-skip-tier__desc">{tier.tagline}</span>
+                </span>
+                <span className="sugar-skip-tier__stage">
+                  {isCurrent ? 'Here' : `Stage ${tier.startStage}`}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </ModalShell>
+  );
+}
+
+/* ---------- Zen Stage Clear ---------- */
+
+export interface ZenStageClearModalProps {
+  stage: number;
+  tierName: string;
+  boardName: string;
+  score: number;
+  movesMade: number;
+  sound: ISoundEngine;
+  onNextStage: () => void;
+  onOpenSugarSkip: () => void;
+  onMap: () => void;
+}
+
+export function ZenStageClearModal({
+  stage,
+  tierName,
+  boardName,
+  score,
+  movesMade,
+  sound,
+  onNextStage,
+  onOpenSugarSkip,
+  onMap,
+}: ZenStageClearModalProps): ReactElement {
+  useEffect(() => {
+    sound.playVictory();
+  }, [sound]);
+
+  return (
+    <ModalShell label={`Zen Stage ${stage} clear`} className="victory zen-clear">
+      <div className="victory__glow" aria-hidden="true" />
+      <p className="modal__eyebrow">{tierName} · Stage {stage}</p>
+      <h2 className="modal__title victory__title">Sweet Clear!</h2>
+      <p className="modal__subtitle">{boardName}</p>
+
+      <div className="victory__score">
+        <span className="victory__score-label">Score</span>
+        <span className="victory__score-value">{formatScore(score)}</span>
+        <span className="badge">{movesMade} moves</span>
+      </div>
+
+      <div className="modal__actions">
+        <button type="button" className="btn btn--primary btn--xl" onClick={onNextStage} data-autofocus>
+          Next Stage ({stage + 1})
+          <CandyIcon kind="play" size={22} />
+        </button>
+        <div className="modal__actions-row">
+          <button type="button" className="btn btn--secondary" onClick={onOpenSugarSkip}>
+            <CandyIcon kind="fast-forward" size={20} />
+            Sugar Skip
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={onMap}>
+            <CandyIcon kind="map" size={22} />
+            Map
+          </button>
+        </div>
       </div>
     </ModalShell>
   );

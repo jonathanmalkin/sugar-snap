@@ -2,13 +2,22 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { getMusicTrackMeta, type ISoundEngine, type MusicTrackId } from '../audio/soundTypes';
 import { applyBakersGift, createGameState, restoreZenState } from '../engine';
 import type { BoosterType, GameState, ObjectiveProgress } from '../engine/types';
-import { getChapterById, getLevelById, LEVELS, ZEN_CHAPTER, ZEN_LEVEL } from '../levels';
+import {
+  getChapterById,
+  getLevelById,
+  getZenChapterForStage,
+  getZenStageLevel,
+  getZenTierForStage,
+  LEVELS,
+  ZEN_TIERS,
+  type ZenTierDef,
+} from '../levels';
 import { GameController, type GameControllerOptions } from '../renderer';
 import type { PlayerSave, ZenSaveState } from '../state/storageTypes';
 import { BoosterDock } from './BoosterDock';
 import { CandyIcon } from './CandyIcon';
 import { HudPanel, TutorialTip } from './HudPanel';
-import { LevelIntroSheet, OutOfMovesModal, VictoryModal } from './LevelModals';
+import { LevelIntroSheet, OutOfMovesModal, SugarSkipModal, VictoryModal, ZenStageClearModal } from './LevelModals';
 
 /** Mirrors the `onStateChange` payload of `GameControllerOptions`. */
 interface Snapshot {
@@ -59,6 +68,12 @@ export interface GameScreenProps {
   onZenSnapshot: (zen: ZenSaveState) => void;
   /** Zen: New Board clears the saved session. */
   onZenReset: () => void;
+  /** Zen: stage objectives completed (moves stay unlimited). */
+  onZenStageCleared: (score: number, maxCascade: number) => void;
+  /** Zen: Sugar Skip jumps straight to the selected tier's start stage. */
+  onZenJumpTier: (startStage: number) => void;
+  /** Zen: advance straight to a given Zen stage. */
+  onPlayZenStage: (stage: number) => void;
   /** Currently active studio music track for this level. */
   activeMusicTrack: MusicTrackId;
   /** 1-tap mid-level track switcher. */
@@ -69,7 +84,9 @@ type ModalState =
   | { kind: 'none' }
   | { kind: 'intro' }
   | { kind: 'won'; score: number; stars: 1 | 2 | 3; record: LevelWinRecord }
-  | { kind: 'lost'; score: number };
+  | { kind: 'lost'; score: number }
+  | { kind: 'sugar-skip' }
+  | { kind: 'zen-won'; score: number; movesMade: number };
 
 function snapshotFrom(state: GameState): Snapshot {
   return {
@@ -119,8 +136,16 @@ export function GameScreen(props: GameScreenProps): ReactElement {
   } = props;
   const trackMeta = getMusicTrackMeta(activeMusicTrack);
   const isZen = mode === 'zen';
-  const level = useMemo(() => (isZen ? ZEN_LEVEL : getLevelById(levelId)), [isZen, levelId]);
-  const chapter = useMemo(() => (isZen ? ZEN_CHAPTER : getChapterById(level.chapterId)), [isZen, level]);
+  const zenStage = isZen ? Math.max(1, levelId) : 1;
+  const zenTier = useMemo(() => getZenTierForStage(zenStage), [zenStage]);
+  const level = useMemo(
+    () => (isZen ? getZenStageLevel(zenStage) : getLevelById(levelId)),
+    [isZen, zenStage, levelId],
+  );
+  const chapter = useMemo(
+    () => (isZen ? getZenChapterForStage(zenStage) : getChapterById(level.chapterId)),
+    [isZen, zenStage, level.chapterId],
+  );
   const { colorblindMode, reducedMotion } = save.settings;
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -215,7 +240,8 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     let initialState: GameState;
     let gifted = 0;
     if (isZen) {
-      const saved = zenResumeRef.current ? currentSave.zenState : null;
+      const saved =
+        zenResumeRef.current && currentSave.zenState?.stage === zenStage ? currentSave.zenState : null;
       initialState = saved ? restoreZenState(level, saved) : createGameState(level);
     } else {
       initialState = createGameState(level);
@@ -268,10 +294,17 @@ export function GameScreen(props: GameScreenProps): ReactElement {
         else endStreak();
       },
       onLevelEnd: (result: ControllerEnd) => {
-        // Endless Zen never ends: no Victory or Out-of-Moves.
-        if (isZen) return;
         if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current);
         const delay = displayRef.current.reducedMotion ? 150 : 450;
+        if (isZen) {
+          if (!result.won) return;
+          const movesMade = controllerRef.current ? controllerRef.current.getState().totalMovesMade : 0;
+          latest.current.onZenStageCleared(result.score, result.maxCascade);
+          endTimerRef.current = window.setTimeout(() => {
+            setModal({ kind: 'zen-won', score: result.score, movesMade });
+          }, delay);
+          return;
+        }
         if (result.won) {
           const persisted = ensureWinPersisted(result);
           endTimerRef.current = window.setTimeout(() => {
@@ -342,11 +375,11 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     setRunKey((k) => k + 1);
   }, []);
 
-  /** Zen: forget the saved session and deal a fresh board with a soft fade. */
-  const newZenBoard = useCallback(() => {
+  /** Zen: Sugar Skip jumps to the chosen difficulty tier. */
+  const handleSelectSugarSkipTier = useCallback((tier: ZenTierDef) => {
+    setModal({ kind: 'none' });
     zenResumeRef.current = false;
-    latest.current.onZenReset();
-    setRunKey((k) => k + 1);
+    latest.current.onZenJumpTier(tier.startStage);
     if (displayRef.current.reducedMotion) return;
     setDealing(true);
     if (dealTimerRef.current !== null) window.clearTimeout(dealTimerRef.current);
@@ -354,6 +387,10 @@ export function GameScreen(props: GameScreenProps): ReactElement {
       dealTimerRef.current = null;
       setDealing(false);
     }, 620);
+  }, []);
+
+  const openSugarSkip = useCallback(() => {
+    setModal({ kind: 'sugar-skip' });
   }, []);
 
   const selectBooster = useCallback((booster: BoosterType) => {
@@ -422,13 +459,13 @@ export function GameScreen(props: GameScreenProps): ReactElement {
           {isZen ? (
             <button
               type="button"
-              className="icon-btn"
-              onClick={newZenBoard}
-              aria-label="New board"
+              className="icon-btn icon-btn--sugar-skip"
+              onClick={openSugarSkip}
+              aria-label="Sugar Skip — jump to another difficulty tier"
               disabled={snapshot.isAnimating}
             >
-              <CandyIcon kind="shuffle" size={24} />
-              <span className="icon-btn__label">New Board</span>
+              <CandyIcon kind="fast-forward" size={24} />
+              <span className="icon-btn__label">Sugar Skip</span>
             </button>
           ) : (
             <button
@@ -558,6 +595,35 @@ export function GameScreen(props: GameScreenProps): ReactElement {
           objectives={snapshot.objectives}
           score={modal.score}
           onRetry={retry}
+          onMap={onExitToMap}
+        />
+      ) : null}
+
+      {isZen && modal.kind === 'sugar-skip' && !overlayOpen ? (
+        <SugarSkipModal
+          tiers={ZEN_TIERS}
+          currentTierId={zenTier.id}
+          currentStage={zenStage}
+          onSelectTier={handleSelectSugarSkipTier}
+          onClose={() => setModal({ kind: 'none' })}
+        />
+      ) : null}
+
+      {isZen && modal.kind === 'zen-won' ? (
+        <ZenStageClearModal
+          stage={zenStage}
+          tierName={zenTier.name}
+          boardName={level.name}
+          score={modal.score}
+          movesMade={modal.movesMade}
+          sound={sound}
+          onNextStage={() => {
+            sound.unlock();
+            latest.current.onUnlockAudio();
+            setModal({ kind: 'none' });
+            latest.current.onPlayZenStage(zenStage + 1);
+          }}
+          onOpenSugarSkip={() => setModal({ kind: 'sugar-skip' })}
           onMap={onExitToMap}
         />
       ) : null}

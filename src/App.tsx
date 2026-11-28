@@ -5,7 +5,7 @@ import type { BoosterType } from './engine/types';
 import { GameScreen, type LevelWinRecord } from './components/GameScreen';
 import { SagaMap } from './components/SagaMap';
 import { SettingsModal } from './components/SettingsModal';
-import { LEVELS, ZEN_LEVEL } from './levels';
+import { LEVELS } from './levels';
 import {
   STORAGE_KEY,
   clearZenSession,
@@ -13,15 +13,20 @@ import {
   loadSave,
   mutateSave,
   recordLevelCompletion,
+  recordZenStageClear,
   resetPlayerSave,
   resetWinStreak,
   saveZenSession,
   savePlayerData,
+  setZenStage,
   updateUserSettings,
 } from './state/storage';
 import type { PlayerSave, UserSettings, ZenSaveState } from './state/storageTypes';
 
-type Screen = { name: 'map' } | { name: 'play'; levelId: number; showIntro: boolean } | { name: 'zen' };
+type Screen =
+  | { name: 'map' }
+  | { name: 'play'; levelId: number; showIntro: boolean }
+  | { name: 'zen'; stage: number };
 
 /* One sound engine for the life of the page (survives StrictMode remounts). */
 let soundSingleton: ISoundEngine | null = null;
@@ -125,9 +130,28 @@ export function App(): ReactElement {
     setScreen({ name: 'play', levelId: target, showIntro });
   }, []);
 
-  const playZen = useCallback(() => {
+  const playZen = useCallback((stage?: number) => {
+    const targetStage = Math.max(1, Math.floor(stage ?? saveRef.current.zenStage ?? 1));
     setSessionTrackOverride(null);
-    setScreen({ name: 'zen' });
+    setScreen({ name: 'zen', stage: targetStage });
+  }, []);
+
+  const handleZenJumpTier = useCallback((startStage: number) => {
+    const targetStage = Math.max(1, Math.floor(startStage));
+    const { save: next } = mutateSave((latest) => ({ save: setZenStage(latest, targetStage), result: undefined }));
+    saveRef.current = next;
+    setSave(next);
+    setSessionTrackOverride(null);
+    setScreen({ name: 'zen', stage: targetStage });
+  }, []);
+
+  const handleZenStageCleared = useCallback((score: number, maxCascade: number) => {
+    const { save: next } = mutateSave((latest) => ({
+      save: recordZenStageClear(latest, score, maxCascade),
+      result: undefined,
+    }));
+    saveRef.current = next;
+    setSave(next);
   }, []);
 
   const exitToMap = useCallback(() => {
@@ -223,14 +247,14 @@ export function App(): ReactElement {
           save={save}
           reducedMotion={settings.reducedMotion}
           onPlayLevel={playLevel}
-          onPlayZen={playZen}
+          onPlayZen={() => playZen()}
           onOpenSettings={() => setSettingsOpen(true)}
         />
       ) : (
         <GameScreen
-          key={screen.name === 'zen' ? 'zen' : `level-${screen.levelId}`}
+          key={screen.name === 'zen' ? `zen-${screen.stage}` : `level-${screen.levelId}`}
           mode={screen.name === 'zen' ? 'zen' : 'saga'}
-          levelId={screen.name === 'zen' ? ZEN_LEVEL.id : screen.levelId}
+          levelId={screen.name === 'zen' ? screen.stage : screen.levelId}
           save={save}
           sound={sound}
           showIntro={screen.name === 'play' && screen.showIntro}
@@ -244,6 +268,9 @@ export function App(): ReactElement {
           onStreakReset={handleStreakReset}
           onZenSnapshot={handleZenSnapshot}
           onZenReset={handleZenReset}
+          onZenStageCleared={handleZenStageCleared}
+          onZenJumpTier={handleZenJumpTier}
+          onPlayZenStage={playZen}
           activeMusicTrack={activeMusicTrack}
           onCycleMusicTrack={handleCycleMusicTrack}
         />

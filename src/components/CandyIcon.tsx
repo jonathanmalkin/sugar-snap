@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactElement } from 'react';
-import type { BoosterType, CandyColor, ObjectiveTarget } from '../engine/types';
+import type { BoosterType, CandyColor, ComboKind, ObjectiveTarget } from '../engine/types';
 import { getSpriteUrl } from '../renderer/candySprites';
 
 /**
@@ -34,6 +34,8 @@ export type IconKind =
   | 'play'
   | 'gift'
   | 'seeker'
+  | 'licorice'
+  | 'fast-forward'
   | 'infinity'
   | 'flame';
 
@@ -77,6 +79,34 @@ export const BOOSTER_ICON: Record<BoosterType, IconKind> = {
   shuffle: 'shuffle',
 };
 
+/** Picks the two paired icons for a Combo Objective pill. */
+export function comboIconPair(combo: ComboKind): [{ kind: IconKind; tint?: CandyColor }, { kind: IconKind; tint?: CandyColor }] {
+  switch (combo) {
+    case 'striped-striped':
+      return [{ kind: 'striped', tint: 'red' }, { kind: 'striped', tint: 'blue' }];
+    case 'striped-wrapped':
+      return [{ kind: 'striped', tint: 'orange' }, { kind: 'wrapped', tint: 'purple' }];
+    case 'wrapped-wrapped':
+      return [{ kind: 'wrapped', tint: 'red' }, { kind: 'wrapped', tint: 'green' }];
+    case 'bomb-striped':
+      return [{ kind: 'color-bomb' }, { kind: 'striped', tint: 'orange' }];
+    case 'bomb-wrapped':
+      return [{ kind: 'color-bomb' }, { kind: 'wrapped', tint: 'purple' }];
+    case 'bomb-seeker':
+      return [{ kind: 'color-bomb' }, { kind: 'seeker', tint: 'yellow' }];
+    case 'bomb-color':
+      return [{ kind: 'color-bomb' }, { kind: 'red' }];
+    case 'bomb-bomb':
+      return [{ kind: 'color-bomb' }, { kind: 'color-bomb' }];
+    case 'seeker-striped':
+      return [{ kind: 'seeker', tint: 'yellow' }, { kind: 'striped', tint: 'orange' }];
+    case 'seeker-wrapped':
+      return [{ kind: 'seeker', tint: 'yellow' }, { kind: 'wrapped', tint: 'purple' }];
+    case 'seeker-seeker':
+      return [{ kind: 'seeker', tint: 'yellow' }, { kind: 'seeker', tint: 'blue' }];
+  }
+}
+
 /** Picks the most legible icon for an objective pill. */
 export function objectiveIcon(obj: ObjectiveTarget): { kind: IconKind; tint?: CandyColor } {
   switch (obj.kind) {
@@ -86,7 +116,12 @@ export function objectiveIcon(obj: ObjectiveTarget): { kind: IconKind; tint?: Ca
       return { kind: 'jelly' };
     case 'ingredients':
       return { kind: obj.ingredient ?? 'cherry' };
+    case 'combo': {
+      const [first] = obj.combo ? comboIconPair(obj.combo) : [{ kind: 'striped' as IconKind, tint: 'orange' as CandyColor }];
+      return first;
+    }
     case 'order': {
+      if (obj.licorice) return { kind: 'licorice' };
       const special = obj.special;
       if (special === 'striped-h' || special === 'striped-v') return { kind: 'striped', tint: obj.color };
       if (special === 'wrapped') return { kind: 'wrapped', tint: obj.color };
@@ -97,6 +132,27 @@ export function objectiveIcon(obj: ObjectiveTarget): { kind: IconKind; tint?: Ca
     default:
       return { kind: 'star' };
   }
+}
+
+/** Renders either a single objective icon or a crisp overlapping pair for Combo Objectives. */
+export function ObjectiveIconView({ obj, size = 30 }: { obj: ObjectiveTarget; size?: number }): ReactElement {
+  if (obj.kind === 'combo' && obj.combo) {
+    const [a, b] = comboIconPair(obj.combo);
+    const sub = Math.round(size * 0.74);
+    return (
+      <span className="combo-icon" style={{ width: size + 8, height: size }} aria-hidden="true">
+        <span className="combo-icon__a">
+          <CandyIcon kind={a.kind} tint={a.tint} size={sub} />
+        </span>
+        <span className="combo-icon__plus">+</span>
+        <span className="combo-icon__b">
+          <CandyIcon kind={b.kind} tint={b.tint} size={sub} />
+        </span>
+      </span>
+    );
+  }
+  const icon = objectiveIcon(obj);
+  return <CandyIcon kind={icon.kind} tint={icon.tint} size={size} />;
 }
 
 /* ---------- geometry helpers (computed once) ---------- */
@@ -157,6 +213,8 @@ function spriteFilenameFor(kind: IconKind, tint?: CandyColor): string | null {
       return 'color-bomb.png';
     case 'seeker':
       return `fish-${tint ?? 'yellow'}.png`;
+    case 'licorice':
+      return 'licorice.png';
     default:
       return null;
   }
@@ -671,6 +729,28 @@ function renderBody(kind: IconKind, id: string, tint?: CandyColor): ReactElement
             strokeWidth="6"
           />
           <path d="M9.4 21.4c1-1.8 2.6-2.8 4.4-2.8M34.2 18.6c1.8 0 3.4.8 4.4 2.4" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.8" />
+        </g>
+      );
+
+    case 'licorice':
+      return (
+        <g>
+          <circle cx="24" cy="24" r="17" fill="#261529" stroke="#5b3463" strokeWidth="2.5" />
+          <path
+            d="M24 24c0-3 3-4.5 5.2-3 3 2 2.4 7-1 9.2-4.8 3-11 .8-13-4.4C13 19.6 17 13 24 13c7.6 0 12.2 6.6 10.6 13.6"
+            fill="none"
+            stroke="#c894d8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+
+    case 'fast-forward':
+      return (
+        <g fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M9 12.5L23.5 24 9 35.5z" />
+          <path d="M23.5 12.5L38 24 23.5 35.5z" />
         </g>
       );
 

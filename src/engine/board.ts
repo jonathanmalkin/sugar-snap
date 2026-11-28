@@ -46,6 +46,7 @@ export function cloneState(state: GameState): GameState {
     ingredientsRemainingToSpawn: [...state.ingredientsRemainingToSpawn],
     collectedOrders: { ...state.collectedOrders },
     collectedIngredients: { ...state.collectedIngredients },
+    collectedCombos: { ...(state.collectedCombos ?? {}) },
   };
 }
 
@@ -64,7 +65,7 @@ export function isSwappableCell(cell: Cell | null | undefined): cell is Cell {
 }
 
 export function isRegularCandy(candy: Candy | null | undefined): candy is Candy {
-  return !!candy && !candy.ingredient && candy.special === 'none' && candy.color !== 'none';
+  return !!candy && !candy.ingredient && !candy.licorice && candy.special === 'none' && candy.color !== 'none';
 }
 
 export function findCandyPosition(grid: Cell[][], candyId: number): GridPos | null {
@@ -111,7 +112,7 @@ export function forbiddenColorsAt(grid: Cell[][], row: number, col: number): Set
   return f;
 }
 
-function parseLayout(level: LevelDef): Cell[][] {
+function parseLayout(level: LevelDef, ids: IdCounter): Cell[][] {
   const grid: Cell[][] = [];
   for (let r = 0; r < level.rows; r++) {
     const line = level.layout[r] ?? '';
@@ -152,6 +153,13 @@ function parseLayout(level: LevelDef): Cell[][] {
         case 'C':
           cell.chocolate = true;
           break;
+        case 'S':
+          cell.candy = { id: ids.next++, color: 'none', special: 'none', licorice: true };
+          break;
+        case 's':
+          cell.jelly = 1;
+          cell.candy = { id: ids.next++, color: 'none', special: 'none', licorice: true };
+          break;
         case 'E':
           cell.isExit = true;
           break;
@@ -165,6 +173,14 @@ function parseLayout(level: LevelDef): Cell[][] {
       row.push(cell);
     }
     grid.push(row);
+  }
+  for (const portal of level.portals ?? []) {
+    const outCell = grid[portal.from.row]?.[portal.from.col];
+    const inCell = grid[portal.to.row]?.[portal.to.col];
+    if (outCell?.playable && inCell?.playable) {
+      outCell.portalOut = portal.channel;
+      inCell.portalIn = portal.channel;
+    }
   }
   return grid;
 }
@@ -225,9 +241,17 @@ export function createStateFromGrid(level: LevelDef, grid: Cell[][], overrides: 
     maxCascade: 0,
     collectedOrders: {},
     collectedIngredients: {},
+    collectedCombos: {},
   };
   const state: GameState = { ...base, ...overrides };
-  state.objectives = computeObjectivesProgress(level, state.grid, state.score, state.collectedOrders, state.collectedIngredients);
+  state.objectives = computeObjectivesProgress(
+    level,
+    state.grid,
+    state.score,
+    state.collectedOrders,
+    state.collectedIngredients,
+    state.collectedCombos,
+  );
   return state;
 }
 
@@ -235,7 +259,7 @@ export function createGameState(level: LevelDef, rng: Rng = Math.random): GameSt
   let last: { grid: Cell[][]; remaining: IngredientType[]; ids: IdCounter } | null = null;
   for (let attempt = 0; attempt < 60; attempt++) {
     const ids: IdCounter = { next: 1 };
-    const grid = parseLayout(level);
+    const grid = parseLayout(level, ids);
     const remaining = placeInitialIngredients(level, grid, ids);
     fillEmpty(grid, level.colors, rng, ids);
     last = { grid, remaining, ids };
@@ -275,6 +299,10 @@ export function restoreZenState(level: LevelDef, zen: ZenSaveState): GameState {
     maxCascade: zen.maxCascade,
     totalMovesMade: zen.totalMovesMade,
     nextCandyId: zen.nextCandyId,
+    collectedOrders: zen.collectedOrders ? { ...zen.collectedOrders } : {},
+    collectedIngredients: zen.collectedIngredients ? { ...zen.collectedIngredients } : {},
+    collectedCombos: zen.collectedCombos ? { ...zen.collectedCombos } : {},
+    ingredientsRemainingToSpawn: zen.ingredientsRemainingToSpawn ? [...zen.ingredientsRemainingToSpawn] : [],
   });
 }
 
@@ -387,7 +415,7 @@ export function shuffleBoard(
   const original = new Map<number, GridPos>();
   for (const row of grid)
     for (const cell of row) {
-      if (!isSwappableCell(cell) || cell.candy!.ingredient) continue;
+      if (!isSwappableCell(cell) || cell.candy!.ingredient || cell.candy!.licorice) continue;
       positions.push({ row: cell.row, col: cell.col });
       candies.push(cell.candy!);
       original.set(cell.candy!.id, { row: cell.row, col: cell.col });
@@ -443,6 +471,8 @@ function isStriped(s: SpecialType | undefined): boolean {
 /** Whether clearing this candy counts toward an order objective. */
 export function candyMatchesOrder(obj: ObjectiveTarget, candy: Candy): boolean {
   if (obj.kind !== 'order' || candy.ingredient) return false;
+  if (obj.licorice) return !!candy.licorice;
+  if (candy.licorice) return false;
   const wantsSpecial = !!obj.special && obj.special !== 'none';
   if (!obj.color && !wantsSpecial) return false;
   if (obj.color && candy.color !== obj.color) return false;
@@ -459,6 +489,7 @@ export function computeObjectivesProgress(
   score: number,
   collectedOrders: Record<string, number>,
   collectedIngredients: Record<string, number>,
+  collectedCombos: Record<string, number> = {},
 ): ObjectiveProgress[] {
   let jellyRemaining = 0;
   for (const row of grid) for (const cell of row) if (cell.playable && cell.jelly > 0) jellyRemaining += cell.jelly;
@@ -483,6 +514,11 @@ export function computeObjectivesProgress(
         break;
       case 'order':
         current = collectedOrders[obj.id] ?? 0;
+        completed = current >= obj.target;
+        current = Math.min(current, obj.target);
+        break;
+      case 'combo':
+        current = collectedCombos[obj.id] ?? 0;
         completed = current >= obj.target;
         current = Math.min(current, obj.target);
         break;
@@ -529,6 +565,7 @@ export function parseBoardSpec(spec: string[]): Cell[][] {
         else if (body === 'X') cell.chocolate = true;
         else if (body === '1' || body === '2' || body === '3') cell.frosting = Number(body) as 1 | 2 | 3;
         else if (body === 'B') cell.candy = { id: id++, color: 'none', special: 'color-bomb' };
+        else if (body === 'S') cell.candy = { id: id++, color: 'none', special: 'none', licorice: true };
         else if (body === 'I' || body === 'N')
           cell.candy = { id: id++, color: 'none', special: 'none', ingredient: body === 'I' ? 'cherry' : 'hazelnut' };
         else if (body !== '.') {

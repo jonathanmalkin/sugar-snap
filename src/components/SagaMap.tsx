@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { LevelDef } from '../engine/types';
-import { CHAPTERS, getLevelById } from '../levels';
+import { CHAPTERS, getLevelById, getZenTierForStage } from '../levels';
 import { getTotalStars } from '../state/storage';
 import type { PlayerSave } from '../state/storageTypes';
 import { CandyIcon } from './CandyIcon';
-import { formatScore } from './HudPanel';
 import { WorldMapCanvas, WorldParticles, buildWorldLayout, type WorldNode } from './WorldMapCanvas';
 
 export interface SagaMapProps {
@@ -36,11 +35,9 @@ export function SagaMap({ save, reducedMotion, onPlayLevel, onPlayZen, onOpenSet
   const currentLevel = safeLevel(highest);
   const winStreak = save.winStreak;
   const zenActive = save.zenState !== null;
-  const zenSub = zenActive
-    ? `Resume · ${formatScore(save.zenState?.score ?? 0)}`
-    : save.zenBestScore > 0
-      ? `Best ${formatScore(save.zenBestScore)}`
-      : 'No moves limit';
+  const zenStage = Math.max(1, save.zenStage ?? 1);
+  const zenTier = getZenTierForStage(zenStage);
+  const zenSub = `Stage ${zenStage} · ${zenTier.name}`;
 
   /* The world is laid out in real pixels for the live viewport width. */
   useLayoutEffect(() => {

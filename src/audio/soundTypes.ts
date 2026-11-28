@@ -27,8 +27,13 @@ export function nextMusicTrack(current: MusicTrackId): MusicTrackId {
   return MUSIC_TRACKS[(idx + 1) % MUSIC_TRACKS.length].id;
 }
 
-export function resolveAutoTrack(screen: { name: 'map' } | { name: 'zen' } | { name: 'play'; levelId: number }): MusicTrackId {
-  if (screen.name === 'zen') return 'lofi';
+export function resolveAutoTrack(
+  screen: { name: 'map' } | { name: 'zen'; stage?: number } | { name: 'play'; levelId: number },
+): MusicTrackId {
+  if (screen.name === 'zen') {
+    const zenOrder: readonly MusicTrackId[] = ['lofi', 'bossa', 'lounge', 'funk'];
+    return zenOrder[(Math.max(1, screen.stage ?? 1) - 1) % zenOrder.length];
+  }
   if (screen.name === 'map') return 'bossa';
   return MUSIC_TRACKS[(Math.max(1, screen.levelId) - 1) % MUSIC_TRACKS.length].id;
 }

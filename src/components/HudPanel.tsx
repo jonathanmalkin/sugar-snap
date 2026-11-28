@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { ChapterDef, LevelDef, ObjectiveProgress } from '../engine/types';
-import { CandyIcon, objectiveIcon, type IconKind } from './CandyIcon';
+import { CandyIcon, ObjectiveIconView, type IconKind } from './CandyIcon';
 
 export interface ZenStats {
   bestScore: number;
@@ -107,7 +107,6 @@ export function BakersGiftPill({ streak }: { streak: number }): ReactElement {
 }
 
 function ObjectivePill({ obj }: { obj: ObjectiveProgress }): ReactElement {
-  const icon = objectiveIcon(obj);
   const current = Math.min(obj.current, obj.target);
   const text = obj.kind === 'score' ? `${compact(current)} / ${compact(obj.target)}` : `${current} / ${obj.target}`;
   return (
@@ -116,7 +115,7 @@ function ObjectivePill({ obj }: { obj: ObjectiveProgress }): ReactElement {
       aria-label={`${obj.label}: ${current} of ${obj.target}${obj.completed ? ', complete' : ''}`}
     >
       <span className="objective-pill__icon">
-        <CandyIcon kind={icon.kind} tint={icon.tint} size={30} />
+        <ObjectiveIconView obj={obj} size={30} />
         {obj.completed ? (
           <span className="objective-pill__check">
             <CandyIcon kind="check" size={14} />
@@ -173,24 +172,46 @@ export function HudPanel({
   if (mode === 'zen') {
     const bestScore = Math.max(zenStats?.bestScore ?? 0, score);
     const bestCascade = zenStats?.bestCascade ?? 0;
+    const hasGoals = objectives.length > 0;
     return (
       <section className="hud hud--zen" aria-label="Endless Zen status">
         <div className="hud__badge">
           <span className="hud__chapter">{chapter.name}</span>
-          <span className="hud__level">Endless Zen</span>
-          <span className="hud__name">{level.subtitle}</span>
+          <span className="hud__level">
+            {level.zenStage ? `Zen · Stage ${level.zenStage}` : 'Endless Zen'}
+          </span>
+          <span className="hud__name">{level.zenStage ? level.name : level.subtitle}</span>
         </div>
 
         <ZenDial />
 
-        <div className="hud__objectives zen-stats">
-          <h2 className="hud__heading">Zen Stats</h2>
-          <ul className="objective-list">
-            <ZenStatPill icon="yellow" value={formatScore(score)} label="Score" />
-            <ZenStatPill icon="star" value={formatScore(bestScore)} label="Best Score" />
-            <ZenStatPill icon="color-bomb" value={`×${bestCascade}`} label="Best Cascade" />
-          </ul>
-        </div>
+        {hasGoals ? (
+          <>
+            <div className="hud__objectives">
+              <h2 className="hud__heading">Goals</h2>
+              <ul className="objective-list">
+                {objectives.map((o) => (
+                  <ObjectivePill key={o.id} obj={o} />
+                ))}
+              </ul>
+            </div>
+            <div className="hud__score" aria-label={`Score ${formatScore(score)}`}>
+              <div className="hud__score-row">
+                <span className="hud__heading">Score</span>
+                <span className="hud__score-value">{formatScore(score)}</span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="hud__objectives zen-stats">
+            <h2 className="hud__heading">Zen Stats</h2>
+            <ul className="objective-list">
+              <ZenStatPill icon="yellow" value={formatScore(score)} label="Score" />
+              <ZenStatPill icon="star" value={formatScore(bestScore)} label="Best Score" />
+              <ZenStatPill icon="color-bomb" value={`×${bestCascade}`} label="Best Cascade" />
+            </ul>
+          </div>
+        )}
       </section>
     );
   }

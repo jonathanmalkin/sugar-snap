@@ -26,6 +26,31 @@ export const CHAPTERS: ChapterDef[] = [
     accentColor: '#88431f', bgFrom: '#ffdea0', bgTo: '#cb8e71', trayTint: '#492b32',
     levelIds: [21, 22, 23, 24, 25],
   },
+  {
+    id: 6, name: 'Licorice Spire', tagline: 'Coiled swirls that stop striped beams',
+    accentColor: '#6d2d73', bgFrom: '#f3d8f7', bgTo: '#c49ed8', trayTint: '#522959',
+    levelIds: [26, 27, 28, 29, 30],
+  },
+  {
+    id: 7, name: 'Portal Terrace', tagline: 'Split islands linked by glowing warps',
+    accentColor: '#1f6c8a', bgFrom: '#d8f4ff', bgTo: '#a8cbe8', trayTint: '#2b4f66',
+    levelIds: [31, 32, 33, 34, 35],
+  },
+  {
+    id: 8, name: 'Velvet Vault', tagline: 'Six-flavor craft & special combos',
+    accentColor: '#983558', bgFrom: '#ffe1eb', bgTo: '#d9a4c4', trayTint: '#62273f',
+    levelIds: [36, 37, 38, 39, 40],
+  },
+  {
+    id: 9, name: 'Obsidian Citadel', tagline: 'Master fortresses of gold & ganache',
+    accentColor: '#5c3c8a', bgFrom: '#e5dcff', bgTo: '#b7a9e6', trayTint: '#3b2e61',
+    levelIds: [41, 42, 43, 44, 45],
+  },
+  {
+    id: 10, name: 'Royal Patisserie', tagline: 'Grandmaster boards for true veterans',
+    accentColor: '#a62644', bgFrom: '#ffe9d6', bgTo: '#e2a3bc', trayTint: '#612536',
+    levelIds: [46, 47, 48, 49, 50],
+  },
 ]
 
 export function getChapterById(id: number): ChapterDef {

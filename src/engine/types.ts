@@ -11,6 +11,19 @@ export const ALL_CANDY_COLORS: readonly CandyColor[] = [
 
 export type SpecialType = 'none' | 'striped-h' | 'striped-v' | 'wrapped' | 'color-bomb' | 'seeker';
 
+export type ComboKind =
+  | 'striped-striped'
+  | 'striped-wrapped'
+  | 'wrapped-wrapped'
+  | 'bomb-striped'
+  | 'bomb-wrapped'
+  | 'bomb-seeker'
+  | 'bomb-color'
+  | 'bomb-bomb'
+  | 'seeker-striped'
+  | 'seeker-wrapped'
+  | 'seeker-seeker';
+
 export type IngredientType = 'cherry' | 'hazelnut';
 
 export type BoosterType = 'hammer' | 'free-switch' | 'shuffle';
@@ -20,11 +33,22 @@ export interface GridPos {
   col: number;
 }
 
+export interface PortalPair {
+  /** Visual color channel so paired entry/exit portals match (0 = cyan, 1 = magenta, 2 = gold). */
+  channel: 0 | 1 | 2;
+  /** Bottom-edge exit cell where falling candies/donuts warp out. */
+  from: GridPos;
+  /** Top-edge entry cell where warped candies/donuts emerge. */
+  to: GridPos;
+}
+
 export interface Candy {
   id: number;
-  color: CandyColor | 'none'; // 'none' for color-bomb or ingredient
+  color: CandyColor | 'none'; // 'none' for color-bomb, ingredient, or licorice swirl
   special: SpecialType;
   ingredient?: IngredientType;
+  /** Movable 1-hit Licorice Swirl blocker that falls with gravity and stops Striped beams. */
+  licorice?: boolean;
 }
 
 export interface Cell {
@@ -38,10 +62,14 @@ export interface Cell {
   lockLayers?: 0 | 1 | 2 | 3;
   chocolate: boolean;
   isExit: boolean;
+  /** Visual portal channel if candies fall OUT of the bottom of this cell into a paired portal. */
+  portalOut?: 0 | 1 | 2;
+  /** Visual portal channel if candies emerge INTO the top of this cell from a paired portal. */
+  portalIn?: 0 | 1 | 2;
   candy: Candy | null;
 }
 
-export type ObjectiveKind = 'score' | 'jelly' | 'ingredients' | 'order';
+export type ObjectiveKind = 'score' | 'jelly' | 'ingredients' | 'order' | 'combo';
 
 export interface ObjectiveTarget {
   id: string;
@@ -50,6 +78,10 @@ export interface ObjectiveTarget {
   color?: CandyColor;
   special?: SpecialType;
   ingredient?: IngredientType;
+  /** For 'combo' objectives: the special-candy swap pair required. */
+  combo?: ComboKind;
+  /** For 'order' objectives: true to count cleared Licorice Swirls. */
+  licorice?: boolean;
   target: number;
 }
 
@@ -85,16 +117,25 @@ export interface LevelDef {
    *   '1' = 1-layer frosting blocker (no candy inside)
    *   '2' = 2-layer frosting blocker
    *   '3' = 3-layer frosting blocker
-   *   'L' = licorice locked candy cell
+   *   'L' = 1-hit ice locked candy cell
+   *   'M' = 2-hit cocoa cage locked candy cell
+   *   'K' = 3-hit gold padlock locked candy cell
    *   'C' = chocolate blocker (no candy inside)
+   *   'S' = playable cell starting with a Striped-blocking Licorice Swirl
+   *   's' = 1-layer jelly cell starting with a Licorice Swirl
    *   'E' = playable cell marked as ingredient exit chute
    *   'e' = 1-layer jelly cell marked as ingredient exit chute
    */
   layout: string[];
   ingredientSpawns?: IngredientSpawnRule[];
+  /** Optional paired Teleporter Portals routing falling candies/donuts across split islands. */
+  portals?: PortalPair[];
   tutorialHint?: string;
-  /** 'zen' disables move limits, win/lose endings, and sugar-crush for truly endless flow. */
+  /** 'zen' disables move limits, losses, and sugar-crush for unlimited-move puzzle flow. */
   mode?: 'saga' | 'zen';
+  /** Zen progression metadata (set by the deterministic Zen stage generator). */
+  zenStage?: number;
+  zenTierId?: string;
 }
 
 export interface ChapterDef {
@@ -145,7 +186,7 @@ export type AnimationEvent =
       payload?: 'none' | 'striped-h' | 'striped-v' | 'wrapped';
     }
   | { type: 'board-wipe'; origin: GridPos; affected: GridPos[] }
-  | { type: 'blocker-hit'; pos: GridPos; blocker: 'frosting' | 'lock' | 'chocolate'; remaining: number }
+  | { type: 'blocker-hit'; pos: GridPos; blocker: 'frosting' | 'lock' | 'chocolate' | 'licorice'; remaining: number }
   | { type: 'jelly-clear'; pos: GridPos; remaining: 0 | 1 }
   | { type: 'chocolate-spread'; from: GridPos; to: GridPos }
   | { type: 'ingredient-collect'; pos: GridPos; ingredient: IngredientType; candyId: number }
@@ -156,6 +197,7 @@ export type AnimationEvent =
         from: GridPos;
         to: GridPos;
         isNew: boolean;
+        warped?: boolean;
         candy: Candy;
       }>;
     }
@@ -197,6 +239,7 @@ export interface GameState {
   maxCascade: number;
   collectedOrders: Record<string, number>;
   collectedIngredients: Record<string, number>;
+  collectedCombos: Record<string, number>;
 }
 
 export interface StepResult {
