@@ -851,8 +851,9 @@ export function finishTurn(ctx: ResolveContext): StepResult {
     const { grid, mappings } = shuffleBoard(s, ctx.rng);
     s.grid = grid;
     const playable = findValidMoves(grid).length > 0;
-    if (zen && (!playable || findMatches(grid).length > 0)) {
-      // If the existing candies cannot form a playable board, refresh the meadow and keep the session totals.
+    const isBlankZenMeadow = zen && s.level.zenStage === undefined && s.level.objectives.length === 0;
+    if (isBlankZenMeadow && (!playable || findMatches(grid).length > 0)) {
+      // Legacy blank-meadow Zen fallback (no blockers/objectives): refresh the meadow and keep session totals.
       const fresh = createGameState(s.level, ctx.rng);
       s.grid = fresh.grid;
       for (const row of s.grid)
@@ -861,6 +862,20 @@ export function finishTurn(ctx: ResolveContext): StepResult {
       didShuffle = true;
     } else if (playable) {
       pushPhase(ctx, 'shuffle', [{ type: 'shuffle', mappings }]);
+      didShuffle = true;
+    } else if (zen) {
+      // Staged Zen fallback: NEVER reset blockers, locks, biscuits, chocolate, or jelly!
+      // Fill any empty reachable cells with fresh regular candies, then guarantee a valid move.
+      for (const row of s.grid) {
+        for (const cell of row) {
+          if (canHoldCandy(cell) && !cell.candy) {
+            cell.candy = newCandy(ctx, pickColor(s.level.colors, ctx.rng), 'none');
+          }
+        }
+      }
+      const retry = shuffleBoard(s, ctx.rng);
+      s.grid = retry.grid;
+      pushPhase(ctx, 'shuffle', [{ type: 'shuffle', mappings: retry.mappings }]);
       didShuffle = true;
     } else s.status = 'lost';
   }

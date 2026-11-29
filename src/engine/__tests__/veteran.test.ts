@@ -14,7 +14,7 @@ import {
   restoreZenState,
 } from '../board';
 import { findMatches } from '../matcher';
-import { classifyCombo, executeSwap } from '../resolver';
+import { classifyCombo, createResolveContext, executeSwap, finishTurn } from '../resolver';
 import type { LevelDef } from '../types';
 import {
   createDefaultSave,
@@ -277,6 +277,71 @@ describe('Endless Zen Tiers & Deterministic Generator', () => {
     expect(res.valid).toBe(true);
     expect(res.state.status).toBe('won');
     expect(res.state.movesLeft).toBe(999);
+  });
+
+  it('never restores cleared locks, frosting, chocolate, licorice, or jelly when a Zen stage auto-shuffles on deadlock', () => {
+    const level = getZenStageLevel(3000);
+    const rng = createSeededRng(3000);
+    const state = createGameState(level, rng);
+
+    // Simulate mid-game progress: clear half the blockers/jelly and weaken locks, then force a deadlock.
+    for (const row of state.grid) {
+      for (const cell of row) {
+        if (!cell.playable) continue;
+        if (cell.row < 4) {
+          cell.jelly = 0;
+          cell.frosting = 0;
+          cell.chocolate = false;
+          cell.locked = false;
+          cell.lockLayers = 0;
+          if (cell.candy?.licorice) cell.candy = { id: state.nextCandyId++, color: 'red', special: 'none' };
+        } else if (cell.locked && (cell.lockLayers ?? 1) > 1) {
+          cell.lockLayers = 1;
+        }
+      }
+    }
+
+    // Force a strict zero-move deadlock using a checkerboard coloring across all swappable regular candies.
+    const palette = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] as const;
+    for (const row of state.grid) {
+      for (const cell of row) {
+        if (cell.playable && cell.frosting === 0 && !cell.chocolate && cell.candy && !cell.candy.ingredient && !cell.candy.licorice) {
+          cell.candy.color = palette[(cell.row * 2 + cell.col) % palette.length];
+          cell.candy.special = 'none';
+        }
+      }
+    }
+    expect(findValidMoves(state.grid)).toHaveLength(0);
+
+    const snapshotBefore = state.grid.map((r) =>
+      r.map((c) => ({
+        jelly: c.jelly,
+        frosting: c.frosting,
+        locked: c.locked,
+        lockLayers: c.lockLayers ?? 0,
+        chocolate: c.chocolate,
+        licorice: !!c.candy?.licorice,
+      })),
+    );
+
+    const result = finishTurn(createResolveContext(state, createSeededRng(42)));
+    expect(result.didShuffle).toBe(true);
+    expect(findValidMoves(result.state.grid).length).toBeGreaterThan(0);
+
+    // Every single cell must keep its exact blocker/lock/jelly/licorice progress — ZERO resets!
+    for (let r = 0; r < result.state.grid.length; r++) {
+      for (let c = 0; c < result.state.grid[r].length; c++) {
+        const after = result.state.grid[r][c];
+        expect({
+          jelly: after.jelly,
+          frosting: after.frosting,
+          locked: after.locked,
+          lockLayers: after.lockLayers ?? 0,
+          chocolate: after.chocolate,
+          licorice: !!after.candy?.licorice,
+        }).toEqual(snapshotBefore[r][c]);
+      }
+    }
   });
 
   describe('Zen stage & Sugar Skip persistence', () => {

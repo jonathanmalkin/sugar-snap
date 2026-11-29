@@ -161,6 +161,8 @@ interface BoardTemplate {
   donutCols: number[]
   /** True when the bottom row has clean playable chutes for Donut drops. */
   supportsDonuts: boolean
+  /** True on templates with narrow 4-wide islands where 5-in-a-line Color Bombs are geometrically restricted. */
+  narrowIslands?: boolean
 }
 
 const TEMPLATES: readonly BoardTemplate[] = [
@@ -300,23 +302,24 @@ const TEMPLATES: readonly BoardTemplate[] = [
     minTier: 3,
     maxTier: 5,
     mask: [
-      '...###...',
-      '...###...',
-      '...###...',
-      '...###...',
+      '....#....',
+      '....#....',
+      '....#....',
+      '....#....',
       '#########',
-      '#.......#',
-      '#.......#',
-      '#.......#',
-      '#.......#',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
     ],
     portals: [
-      { channel: 0, from: { row: 3, col: 0 }, to: { row: 5, col: 3 } },
-      { channel: 1, from: { row: 3, col: 2 }, to: { row: 5, col: 4 } },
-      { channel: 2, from: { row: 3, col: 8 }, to: { row: 5, col: 5 } },
+      { channel: 0, from: { row: 3, col: 1 }, to: { row: 5, col: 2 } },
+      { channel: 1, from: { row: 3, col: 3 }, to: { row: 5, col: 4 } },
+      { channel: 2, from: { row: 3, col: 7 }, to: { row: 5, col: 6 } },
     ],
-    donutCols: [0, 2, 8],
+    donutCols: [1, 3, 7],
     supportsDonuts: true,
+    narrowIslands: true,
   },
   {
     id: 'twin-towers',
@@ -339,6 +342,7 @@ const TEMPLATES: readonly BoardTemplate[] = [
     ],
     donutCols: [1, 2, 6, 7],
     supportsDonuts: true,
+    narrowIslands: true,
   },
   {
     id: 'checker-choke',
@@ -364,21 +368,21 @@ const TEMPLATES: readonly BoardTemplate[] = [
     maxTier: 5,
     mask: [
       '#.......#',
-      '#.......#',
-      '#.......#',
-      '#########',
+      '.........',
       '.........',
       '.........',
       '#########',
-      '#.......#',
+      '.........',
+      '.........',
+      '.........',
       '#.......#',
     ],
     portals: [
-      { channel: 0, from: { row: 2, col: 2 }, to: { row: 4, col: 6 } },
-      { channel: 1, from: { row: 2, col: 6 }, to: { row: 4, col: 2 } },
-      { channel: 2, from: { row: 5, col: 4 }, to: { row: 7, col: 4 } },
+      { channel: 0, from: { row: 3, col: 1 }, to: { row: 5, col: 7 } },
+      { channel: 1, from: { row: 3, col: 4 }, to: { row: 5, col: 4 } },
+      { channel: 2, from: { row: 3, col: 7 }, to: { row: 5, col: 1 } },
     ],
-    donutCols: [2, 4, 6],
+    donutCols: [1, 4, 7],
     supportsDonuts: true,
   },
   {
@@ -414,14 +418,14 @@ const COLOR_LABELS: Record<CandyColor, string> = {
   purple: 'Purple candies',
 }
 
-const COMBO_CATALOG: readonly { kind: ComboKind; label: string; minTier: number }[] = [
-  { kind: 'striped-striped', label: 'Striped + Striped', minTier: 2 },
-  { kind: 'striped-wrapped', label: 'Striped + Wrapped', minTier: 2 },
-  { kind: 'seeker-striped', label: 'Fish + Striped', minTier: 2 },
-  { kind: 'wrapped-wrapped', label: 'Wrapped + Wrapped', minTier: 3 },
-  { kind: 'bomb-striped', label: 'Bomb + Striped', minTier: 3 },
-  { kind: 'bomb-wrapped', label: 'Bomb + Wrapped', minTier: 4 },
-  { kind: 'bomb-seeker', label: 'Bomb + Fish', minTier: 4 },
+const COMBO_CATALOG: readonly { kind: ComboKind; label: string; minTier: number; maxColors: number; maxTarget: number }[] = [
+  { kind: 'striped-striped', label: 'Striped + Striped', minTier: 2, maxColors: 6, maxTarget: 2 },
+  { kind: 'seeker-striped', label: 'Fish + Striped', minTier: 2, maxColors: 6, maxTarget: 2 },
+  { kind: 'striped-wrapped', label: 'Striped + Wrapped', minTier: 2, maxColors: 5, maxTarget: 1 },
+  { kind: 'seeker-wrapped', label: 'Fish + Wrapped', minTier: 3, maxColors: 5, maxTarget: 1 },
+  { kind: 'bomb-color', label: 'Bomb + Color', minTier: 3, maxColors: 5, maxTarget: 1 },
+  { kind: 'wrapped-wrapped', label: 'Wrapped + Wrapped', minTier: 3, maxColors: 5, maxTarget: 1 },
+  { kind: 'bomb-striped', label: 'Bomb + Striped', minTier: 3, maxColors: 5, maxTarget: 1 },
 ]
 
 const ADJECTIVES = [
@@ -635,9 +639,11 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
     })
   }
   if (hasCombo && objectives.length < 3) {
-    const eligibleCombos = COMBO_CATALOG.filter((c) => tier.index >= c.minTier)
-    const comboDef = pick(eligibleCombos, rng)
-    const count = tier.index >= 4 && comboDef.kind !== 'bomb-wrapped' && comboDef.kind !== 'bomb-seeker' ? 2 : 1
+    const eligibleCombos = COMBO_CATALOG.filter(
+      (c) => tier.index >= c.minTier && colorCount <= c.maxColors && (!tpl.narrowIslands || !c.kind.startsWith('bomb-')),
+    )
+    const comboDef = pick(eligibleCombos.length ? eligibleCombos : COMBO_CATALOG.slice(0, 2), rng)
+    const count = colorCount < 6 && tier.index >= 4 && comboDef.maxTarget >= 2 ? 2 : 1
     objectives.push({
       id: `combo-${comboDef.kind}`,
       kind: 'combo',

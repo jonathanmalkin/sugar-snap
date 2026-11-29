@@ -364,36 +364,88 @@ const TEMPLATES = [
 ];
 
 /**
- * Last resort: recolour a few regular candies so a guaranteed three-match swap exists
- * without creating any match on the board. Returns false if the board cannot host one.
+ * Last resort: recolour a few regular candies so a guaranteed valid swap exists
+ * without creating any match on the board and without resetting any blocker,
+ * lock, frosting, chocolate, licorice, donut, or jelly.
  */
 export function forceValidMove(grid: Cell[][], colors: readonly CandyColor[], rng: Rng): boolean {
   const pool = colorPool(colors);
-  const recolorable = (p: GridPos, mustSwap: boolean) => {
-    const cell = getCell(grid, p);
-    if (!canHoldCandy(cell) || !isRegularCandy(cell.candy)) return false;
-    return mustSwap ? !cell.locked : true;
-  };
   const start = Math.floor(rng() * pool.length);
   const order = pool.map((_, i) => pool[(start + i) % pool.length]);
+
+  const tryTemplates = (allowRecoloringLocked: boolean): boolean => {
+    const recolorable = (p: GridPos, mustSwap: boolean) => {
+      const cell = getCell(grid, p);
+      if (!canHoldCandy(cell) || !isRegularCandy(cell.candy)) return false;
+      if (mustSwap && cell.locked) return false;
+      if (!allowRecoloringLocked && cell.locked) return false;
+      return true;
+    };
+    for (let r = 0; r < grid.length; r++)
+      for (let c = 0; c < grid[r].length; c++)
+        for (const tpl of TEMPLATES) {
+          const [a, b, t, d] = tpl.map(([dr, dc]) => ({ row: r + dr, col: c + dc }));
+          if (!recolorable(a, false) || !recolorable(b, false) || !recolorable(t, true) || !recolorable(d, true)) continue;
+          const cells = [a, b, t, d].map((p) => getCell(grid, p)!.candy!);
+          const saved = cells.map((k) => k.color);
+          for (const x of order)
+            for (const y of order) {
+              if (x === y) continue;
+              cells[0].color = x;
+              cells[1].color = x;
+              cells[3].color = x;
+              cells[2].color = y;
+              if (findMatches(grid).length === 0 && canSwap(grid, t, d)) return true;
+            }
+          cells.forEach((k, i) => (k.color = saved[i]));
+        }
+    return false;
+  };
+
+  // Pass 1: Prefer recoloring only unlocked regular candies.
+  if (tryTemplates(false)) return true;
+  // Pass 2: Allow matching against locked regular candies (never touching lock layers).
+  if (tryTemplates(true)) return true;
+
+  // Pass 3: Match against a fixed-color anchor (e.g., special or locked candy) using 2+ unlocked regular candies.
   for (let r = 0; r < grid.length; r++)
     for (let c = 0; c < grid[r].length; c++)
       for (const tpl of TEMPLATES) {
-        const [a, b, t, d] = tpl.map(([dr, dc]) => ({ row: r + dr, col: c + dc }));
-        if (!recolorable(a, false) || !recolorable(b, false) || !recolorable(t, true) || !recolorable(d, true)) continue;
-        const cells = [a, b, t, d].map((p) => getCell(grid, p)!.candy!);
-        const saved = cells.map((k) => k.color);
-        for (const x of order)
-          for (const y of order) {
+        const pts = tpl.map(([dr, dc]) => ({ row: r + dr, col: c + dc }));
+        const cells = pts.map((p) => getCell(grid, p));
+        if (cells.some((cell) => !canHoldCandy(cell) || !cell.candy || cell.candy.ingredient || cell.candy.licorice)) continue;
+        const [ca, cb, ct, cd] = cells as [Cell, Cell, Cell, Cell];
+        if (ca.candy!.color === 'none' || cb.candy!.color === 'none' || ct.candy!.color === 'none' || cd.candy!.color === 'none') continue;
+        if (ct.locked || cd.locked) continue;
+        const canEdit = [
+          !ca.locked && isRegularCandy(ca.candy),
+          !cb.locked && isRegularCandy(cb.candy),
+          isRegularCandy(ct.candy),
+          isRegularCandy(cd.candy),
+        ];
+        const fixedColors = new Set<CandyColor>();
+        if (!canEdit[0]) fixedColors.add(ca.candy!.color as CandyColor);
+        if (!canEdit[1]) fixedColors.add(cb.candy!.color as CandyColor);
+        if (!canEdit[3]) fixedColors.add(cd.candy!.color as CandyColor);
+        if (fixedColors.size > 1) continue;
+        const targetXs = fixedColors.size === 1 ? [...fixedColors] : order;
+        const targetYs = canEdit[2] ? order : [ct.candy!.color as CandyColor];
+        const saved = [ca.candy!.color, cb.candy!.color, ct.candy!.color, cd.candy!.color];
+        for (const x of targetXs)
+          for (const y of targetYs) {
             if (x === y) continue;
-            cells[0].color = x;
-            cells[1].color = x;
-            cells[3].color = x;
-            cells[2].color = y;
-            if (findMatches(grid).length === 0 && canSwap(grid, t, d)) return true;
+            if (canEdit[0]) ca.candy!.color = x;
+            if (canEdit[1]) cb.candy!.color = x;
+            if (canEdit[3]) cd.candy!.color = x;
+            if (canEdit[2]) ct.candy!.color = y;
+            if (findMatches(grid).length === 0 && canSwap(grid, pts[2], pts[3])) return true;
           }
-        cells.forEach((k, i) => (k.color = saved[i]));
+        ca.candy!.color = saved[0];
+        cb.candy!.color = saved[1];
+        ct.candy!.color = saved[2];
+        cd.candy!.color = saved[3];
       }
+
   return false;
 }
 
@@ -424,7 +476,7 @@ export function shuffleBoard(
 
   let done = false;
   let lastClean: Candy[] | null = findMatches(grid).length === 0 ? candies : null;
-  for (let attempt = 0; attempt < 200 && candies.length; attempt++) {
+  for (let attempt = 0; attempt < 250 && candies.length; attempt++) {
     const order = shuffleInPlace([...candies], rng);
     place(order);
     if (findMatches(grid).length) continue;
@@ -437,12 +489,14 @@ export function shuffleBoard(
   if (!done) {
     if (lastClean) place(lastClean);
     else {
-      // No clean arrangement found: recolour regular candies to remove every match.
-      for (const p of positions) {
-        const candy = grid[p.row][p.col].candy!;
-        if (!isRegularCandy(candy)) continue;
-        const forbidden = forbiddenColorsAt(grid, p.row, p.col);
-        if (forbidden.has(candy.color as CandyColor)) candy.color = pickColor(state.level.colors, rng, forbidden);
+      // No clean arrangement found: iteratively recolour regular candies to remove every accidental match.
+      for (let pass = 0; pass < 6 && findMatches(grid).length > 0; pass++) {
+        for (const p of positions) {
+          const candy = grid[p.row][p.col].candy!;
+          if (!isRegularCandy(candy)) continue;
+          const forbidden = forbiddenColorsAt(grid, p.row, p.col);
+          if (forbidden.has(candy.color as CandyColor)) candy.color = pickColor(state.level.colors, rng, forbidden);
+        }
       }
     }
     if (findValidMoves(grid).length === 0) forceValidMove(grid, state.level.colors, rng);

@@ -461,7 +461,7 @@ export const LEVELS: LevelDef[] = [
       '#.......#',
       '#########',
       '.C.jjj.C.',
-      '..2jjj2..',
+      'E.2jjj2.E',
       '#########',
       '#.jjMjj.#',
       '#EEeEeEE#',
@@ -509,8 +509,8 @@ export const LEVELS: LevelDef[] = [
       '.S.2.2.S.',
       '.........',
     ]),
-  level(38, 'Wrapped Symphony', 'Double-wrapped blasts through the maze', 5, 25, [6000, 13000, 23000],
-    [comboOrder('wrapped-wrapped', 'Wrapped + Wrapped', 2), jelly()], [
+  level(38, 'Wrapped Symphony', 'Double-wrapped blast through the maze', 5, 32, [6000, 13000, 23000],
+    [comboOrder('wrapped-wrapped', 'Wrapped + Wrapped', 1), jelly()], [
       '.........',
       '..S...S..',
       '.#j.#.j#.',
@@ -521,7 +521,7 @@ export const LEVELS: LevelDef[] = [
       '..S.M.S..',
       '.........',
     ]),
-  level(39, 'Caramel Conduit', 'Six colors warping donuts across the rift', 6, 27, [6400, 13800, 24500],
+  level(39, 'Caramel Conduit', 'Six colors warping donuts across the rift', 6, 32, [6400, 13800, 24500],
     [ingredients('cherry', 3), jelly()], [
       '.........',
       '..S...S..',
@@ -536,7 +536,7 @@ export const LEVELS: LevelDef[] = [
       ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
-  level(40, 'The Velvet Lock', 'Unleash a Color Bomb with a Stripe', 5, 26, [6800, 14600, 26000],
+  level(40, 'The Velvet Lock', 'Unleash a Color Bomb with a Stripe', 5, 28, [6800, 14600, 26000],
     [comboOrder('bomb-striped', 'Bomb + Striped', 1), jelly()], [
       '##.....##',
       '#.......#',
@@ -550,7 +550,7 @@ export const LEVELS: LevelDef[] = [
     ]),
 
   // Chapter 9: Obsidian Citadel (Levels 41–45) — Master 1,500+ Fortresses
-  level(41, 'Midnight Moat', 'Six colors behind licorice curtains', 6, 26, [7000, 15200, 27000],
+  level(41, 'Midnight Moat', 'Six colors behind licorice curtains', 6, 32, [7000, 15200, 27000],
     [jelly(), licoriceOrder(10)], [
       '.........',
       '.S.....S.',
@@ -559,17 +559,17 @@ export const LEVELS: LevelDef[] = [
       '.S#jMj#S.',
       '.j#sjs#j.',
       '..#3C3#..',
-      '.jj.S.jj.',
+      '.jS...Sj.',
       '.........',
     ]),
-  level(42, 'Portal Cascade', 'Four donuts across three chained terraces', 5, 25, [7400, 16000, 28500],
+  level(42, 'Portal Cascade', 'Four donuts across three chained terraces', 5, 30, [7400, 16000, 28500],
     [ingredients('cherry', 4), jelly()], [
       '#.......#',
       '#.S.2.S.#',
       '#.......#',
       '#########',
       '.C.sKs.C.',
-      '.3.jjj.3.',
+      'E3.jjj.3E',
       '#########',
       '#.jSKSj.#',
       '#EEeEeEE#',
@@ -577,8 +577,8 @@ export const LEVELS: LevelDef[] = [
       ingredientSpawns: [spawn('cherry', 4, [2, 4, 6], 2)],
       portals: [portal(0, 2, 2, 4, 6), portal(1, 2, 6, 4, 2), portal(2, 5, 4, 7, 4)],
     }),
-  level(43, 'Double Helix', 'Six colors woven between twin towers', 6, 26, [7800, 16800, 29800],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+  level(43, 'Double Helix', 'Six colors woven between twin towers', 6, 32, [7800, 16800, 29800],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
       '....#....',
       '.S..#..S.',
       '.j3.#.3j.',
@@ -591,8 +591,8 @@ export const LEVELS: LevelDef[] = [
     ], {
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 7, 5, 1)],
     }),
-  level(44, 'Truffle Labyrinth', 'Color Bomb + Wrapped deep in the maze', 5, 25, [8200, 17600, 31200],
-    [comboOrder('bomb-wrapped', 'Bomb + Wrapped', 1), jelly()], [
+  level(44, 'Truffle Labyrinth', 'Swedish Fish & Wrapped deep in the maze', 5, 30, [8200, 17600, 31200],
+    [comboOrder('seeker-wrapped', 'Fish + Wrapped', 1), jelly()], [
       '.........',
       '.C..S..C.',
       '.#3.#.3#.',
@@ -603,7 +603,7 @@ export const LEVELS: LevelDef[] = [
       '.jj.M.jj.',
       '.........',
     ]),
-  level(45, 'Citadel Crown', 'Portal wings & gold padlocks in six hues', 6, 27, [8600, 18500, 33000],
+  level(45, 'Citadel Crown', 'Portal wings & gold padlocks in six hues', 6, 38, [8600, 18500, 33000],
     [ingredients('cherry', 3), jelly()], [
       '.........',
       '....#....',
@@ -620,8 +620,8 @@ export const LEVELS: LevelDef[] = [
     }),
 
   // Chapter 10: Royal Patisserie (Levels 46–50) — Grandmaster 3,000+ Finale
-  level(46, 'Crown Jewel', 'Gold padlock diamond in six colors', 6, 26, [9000, 19400, 34500],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+  level(46, 'Crown Jewel', 'Gold padlock diamond in six colors', 6, 34, [9000, 19400, 34500],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
       '##.....##',
       '##.S.S.##',
       '.C.3K3.C.',
@@ -632,23 +632,23 @@ export const LEVELS: LevelDef[] = [
       '##.jjj.##',
       '##.....##',
     ]),
-  level(47, 'Gilded Cataract', 'Four donuts plunging through twin wings', 6, 27, [9400, 20200, 36000],
+  level(47, 'Gilded Cataract', 'Four donuts plunging through twin wings', 6, 34, [9400, 20200, 36000],
     [ingredients('cherry', 4), jelly()], [
-      '...###...',
-      '.S.###.S.',
-      '.2.###.2.',
-      '...###...',
+      '....#....',
+      '.S..#..S.',
+      '.2..#..2.',
+      '....#....',
       '#########',
-      '#C.sKs.C#',
-      '#j3jMj3j#',
-      '#.jsKsj.#',
-      '#EEeEeEE#',
+      '.C.sKs.C.',
+      '.j3jMj3j.',
+      '..jsKsj..',
+      'EEEeEeEEE',
     ], {
-      ingredientSpawns: [spawn('cherry', 4, [0, 2, 8], 2)],
-      portals: [portal(0, 3, 0, 5, 3), portal(1, 3, 2, 5, 4), portal(2, 3, 8, 5, 5)],
+      ingredientSpawns: [spawn('cherry', 4, [1, 3, 7], 2)],
+      portals: [portal(0, 3, 1, 5, 2), portal(1, 3, 3, 5, 4), portal(2, 3, 7, 5, 6)],
     }),
-  level(48, 'Sovereign Spiral', 'Hourglass licorice fortress in six colors', 6, 26, [9800, 21200, 37800],
-    [comboOrder('bomb-striped', 'Bomb + Striped', 1), jelly(), licoriceOrder(10)], [
+  level(48, 'Sovereign Spiral', 'Hourglass licorice fortress in six colors', 6, 36, [9800, 21200, 37800],
+    [comboOrder('striped-striped', 'Striped + Striped', 2), jelly(), licoriceOrder(10)], [
       '.........',
       '.S.3.3.S.',
       '#CsjjjsC#',
@@ -659,23 +659,23 @@ export const LEVELS: LevelDef[] = [
       '.S.3.3.S.',
       '.........',
     ]),
-  level(49, 'Triple Terrace', 'Three portal tiers & double-wrapped fury', 6, 27, [10400, 22400, 40000],
-    [ingredients('cherry', 3), comboOrder('wrapped-wrapped', 'Wrapped + Wrapped', 1), jelly()], [
+  level(49, 'Triple Terrace', 'Portal citadel & fish-stripe precision', 6, 35, [10400, 22400, 40000],
+    [ingredients('cherry', 3), comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
       '#.......#',
-      '#.S3.3S.#',
-      '#.......#',
+      '..S3.3S..',
+      '.C.jKj.C.',
+      '.........',
       '#########',
-      '.C.sKs.C.',
-      '.3jM.Mj3.',
-      '#########',
-      '#.jSKSj.#',
+      '.j.sMs.j.',
+      '..3jKj3..',
+      'EjjS.SjjE',
       '#EEeEeEE#',
     ], {
-      ingredientSpawns: [spawn('cherry', 3, [2, 4, 6], 2)],
-      portals: [portal(0, 2, 2, 4, 6), portal(1, 2, 6, 4, 2), portal(2, 5, 4, 7, 4)],
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
+      portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
-  level(50, 'Grandmaster Finale', 'The ultimate six-flavor portal cathedral', 6, 28, [12000, 25000, 45000],
-    [ingredients('cherry', 3), comboOrder('striped-wrapped', 'Striped + Wrapped', 2), jelly()], [
+  level(50, 'Grandmaster Finale', 'The ultimate six-flavor portal cathedral', 6, 35, [12000, 25000, 45000],
+    [ingredients('cherry', 3), comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
       '.........',
       '.C.S.S.C.',
       '..3.K.3..',

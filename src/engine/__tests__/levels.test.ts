@@ -40,12 +40,27 @@ describe('50-level Saga integration with engine', () => {
         expect(jellyObj.completed).toBe(false);
       }
 
-      // Every ingredient level exits across the entire playable bottom row so donuts can never get trapped
+      // Every ingredient level exits across the lowest playable cell of every non-portal column so donuts can never strand
       if (level.ingredientSpawns && level.ingredientSpawns.length > 0) {
-        const bottomRow = state.grid[state.grid.length - 1];
-        for (const cell of bottomRow) {
-          if (cell.playable) expect(cell.isExit).toBe(true);
+        const portalOuts = new Set((level.portals ?? []).map((p) => `${p.from.row},${p.from.col}`));
+        for (let c = 0; c < level.cols; c++) {
+          for (let r = level.rows - 1; r >= 0; r--) {
+            const cell = state.grid[r][c];
+            if (!cell.playable) continue;
+            if (!portalOuts.has(`${r},${c}`)) expect(cell.isExit).toBe(true);
+            break;
+          }
         }
+      }
+
+      // Every licorice order target must be <= actual licorice swirls placed on the board
+      const licoriceObj = state.objectives.find((o) => o.kind === 'order' && o.licorice);
+      if (licoriceObj) {
+        let totalLicorice = 0;
+        for (const row of state.grid) {
+          for (const cell of row) if (cell.candy?.licorice) totalLicorice++;
+        }
+        expect(licoriceObj.target).toBeLessThanOrEqual(totalLicorice);
       }
 
       // Every portal pair connects two distinct playable cells and never targets an exit or forms a 1-step cycle
