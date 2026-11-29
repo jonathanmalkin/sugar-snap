@@ -30,6 +30,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   musicTrack: 'auto',
   colorblindMode: false,
   reducedMotion: false,
+  analyticsEnabled: true,
 }
 
 const BOOSTER_ROTATION: readonly BoosterType[] = ['hammer', 'free-switch', 'shuffle']
@@ -96,6 +97,7 @@ function mergeSettings(value: unknown, base: UserSettings): UserSettings {
     musicTrack: musicTrackSetting(settings.musicTrack, base.musicTrack),
     colorblindMode: booleanSetting(settings.colorblindMode, base.colorblindMode),
     reducedMotion: booleanSetting(settings.reducedMotion, base.reducedMotion),
+    analyticsEnabled: booleanSetting(settings.analyticsEnabled, base.analyticsEnabled),
   }
 }
 

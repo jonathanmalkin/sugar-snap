@@ -178,6 +178,13 @@ export function SettingsModal({ settings, onChange, onReset, onClose }: Settings
             checked={settings.reducedMotion}
             onChange={(v) => onChange({ reducedMotion: v })}
           />
+          <Toggle
+            label="Anonymous Usage Stats"
+            detail="Helps balance levels · zero personal data"
+            icon="star"
+            checked={settings.analyticsEnabled}
+            onChange={(v) => onChange({ analyticsEnabled: v })}
+          />
         </section>
 
         <section className="install-card" aria-label="Install on iPad Home Screen">

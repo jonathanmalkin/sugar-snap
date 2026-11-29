@@ -15,6 +15,7 @@ export interface UserSettings {
   musicTrack: MusicSelection;
   colorblindMode: boolean;
   reducedMotion: boolean;
+  analyticsEnabled: boolean;
 }
 
 export interface ZenSaveState {

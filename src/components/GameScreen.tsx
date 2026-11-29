@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { trackEvent } from '../analytics/telemetry';
 import { getMusicTrackMeta, type ISoundEngine, type MusicTrackId } from '../audio/soundTypes';
 import { applyBakersGift, createGameState, restoreZenState } from '../engine';
 import type { BoosterType, GameState, ObjectiveProgress } from '../engine/types';
@@ -261,12 +262,38 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     setGiftStreak(gifted);
     setZenCascade(initialState.maxCascade);
 
+    let boostersUsed = 0;
+    let outcomeTracked = false;
+    trackEvent('level_start', {
+      mode: isZen ? 'zen' : 'saga',
+      level_id: isZen ? zenStage : level.id,
+      chapter_id: chapter.id,
+      level_name: level.name,
+      is_retry: runKey > 0,
+      gift_streak: gifted,
+    });
+
     let recordedWin: { score: number; stars: 1 | 2 | 3; record: LevelWinRecord } | null = null;
     const ensureWinPersisted = (result: ControllerEnd): { score: number; stars: 1 | 2 | 3; record: LevelWinRecord } => {
       if (recordedWin) return recordedWin;
       const stars = Math.max(1, result.stars) as 1 | 2 | 3;
       const record = latest.current.onLevelWon(level.id, result.score, stars);
       recordedWin = { score: result.score, stars, record };
+      if (!outcomeTracked) {
+        outcomeTracked = true;
+        trackEvent('level_win', {
+          mode: 'saga',
+          level_id: level.id,
+          chapter_id: chapter.id,
+          level_name: level.name,
+          score: result.score,
+          stars,
+          moves_left: controllerRef.current ? controllerRef.current.getState().movesLeft : 0,
+          max_cascade: result.maxCascade,
+          is_new_best: record.isNewBest,
+          boosters_used: boostersUsed,
+        });
+      }
       return recordedWin;
     };
     let streakEnded = false;
@@ -274,6 +301,20 @@ export function GameScreen(props: GameScreenProps): ReactElement {
       if (streakEnded) return;
       streakEnded = true;
       latest.current.onStreakReset();
+    };
+    const trackFailOnce = (result: ControllerEnd) => {
+      if (outcomeTracked) return;
+      outcomeTracked = true;
+      trackEvent('level_fail', {
+        mode: 'saga',
+        level_id: level.id,
+        chapter_id: chapter.id,
+        level_name: level.name,
+        score: result.score,
+        moves_left: controllerRef.current ? controllerRef.current.getState().movesLeft : 0,
+        max_cascade: result.maxCascade,
+        boosters_used: boostersUsed,
+      });
     };
 
     const options: GameControllerOptions = {
@@ -289,13 +330,22 @@ export function GameScreen(props: GameScreenProps): ReactElement {
         );
       },
       onBoosterConsumed: (booster: BoosterType) => {
+        boostersUsed += 1;
+        trackEvent('booster_used', {
+          mode: isZen ? 'zen' : 'saga',
+          level_id: isZen ? zenStage : level.id,
+          booster,
+        });
         if (booster !== 'shuffle') setActiveBooster(null);
         latest.current.onBoosterConsumed(booster);
       },
       onLevelResolved: (result: ControllerEnd) => {
         if (isZen) return;
         if (result.won) ensureWinPersisted(result);
-        else endStreak();
+        else {
+          endStreak();
+          trackFailOnce(result);
+        }
       },
       onLevelEnd: (result: ControllerEnd) => {
         if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current);
@@ -303,6 +353,17 @@ export function GameScreen(props: GameScreenProps): ReactElement {
         if (isZen) {
           if (!result.won) return;
           const movesMade = controllerRef.current ? controllerRef.current.getState().totalMovesMade : 0;
+          if (!outcomeTracked) {
+            outcomeTracked = true;
+            trackEvent('zen_stage_complete', {
+              stage: zenStage,
+              tier: zenTier.index,
+              score: result.score,
+              moves_made: movesMade,
+              max_cascade: result.maxCascade,
+              boosters_used: boostersUsed,
+            });
+          }
           latest.current.onZenStageCleared(result.score, result.maxCascade);
           endTimerRef.current = window.setTimeout(() => {
             setModal({ kind: 'zen-won', score: result.score, movesMade });
@@ -316,6 +377,7 @@ export function GameScreen(props: GameScreenProps): ReactElement {
           }, delay);
         } else {
           endStreak();
+          trackFailOnce(result);
           endTimerRef.current = window.setTimeout(() => {
             sound.playDefeat();
             setModal((m) => (m.kind === 'won' ? m : { kind: 'lost', score: result.score }));

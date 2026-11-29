@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import {
+  detectDeviceClass,
+  detectStandalonePwa,
+  initTelemetry,
+  setTelemetryEnabled,
+  trackEvent,
+} from './analytics/telemetry';
 import { createSoundEngine } from './audio';
 import { nextMusicTrack, resolveAutoTrack, type ISoundEngine, type MusicTrackId } from './audio/soundTypes';
 import type { BoosterType } from './engine/types';
@@ -71,6 +78,29 @@ export function App(): ReactElement {
 
   const { settings } = save;
 
+  /* ---------- anonymous telemetry ---------- */
+
+  useEffect(() => {
+    const initial = saveRef.current;
+    initTelemetry({ analyticsEnabled: initial.settings.analyticsEnabled });
+    const levelsCompleted = Object.values(initial.levels).filter((l) => l.completed).length;
+    const returning =
+      levelsCompleted > 0 || initial.zenStagesCleared > 0 || (initial.wordle?.played ?? 0) > 0;
+    trackEvent('app_open', {
+      standalone_pwa: detectStandalonePwa(),
+      device_class: detectDeviceClass(),
+      returning,
+      levels_completed: levelsCompleted,
+      highest_level: initial.highestUnlockedLevel,
+      zen_stage: initial.zenStage,
+      wordle_played: initial.wordle?.played ?? 0,
+    });
+  }, []);
+
+  useEffect(() => {
+    setTelemetryEnabled(settings.analyticsEnabled);
+  }, [settings.analyticsEnabled]);
+
   /* ---------- audio ---------- */
 
   // iOS only lets audio start inside a user gesture: unlock on every first-touch.
@@ -130,18 +160,22 @@ export function App(): ReactElement {
   /** Map picks show the Intro sheet; Victory's Next Level passes `false` to flow straight in. */
   const playLevel = useCallback((levelId: number, showIntro = true) => {
     const target = Math.max(1, Math.min(levelId, MAX_LEVEL));
+    trackEvent('mode_select', { mode: 'saga', level_id: target });
     setSessionTrackOverride(null);
     setScreen({ name: 'play', levelId: target, showIntro });
   }, []);
 
   const playZen = useCallback((stage?: number) => {
     const targetStage = Math.max(1, Math.floor(stage ?? saveRef.current.zenStage ?? 1));
+    trackEvent('mode_select', { mode: 'zen', zen_stage: targetStage });
     setSessionTrackOverride(null);
     setScreen({ name: 'zen', stage: targetStage });
   }, []);
 
   const handleZenJumpTier = useCallback((startStage: number) => {
     const targetStage = Math.max(1, Math.floor(startStage));
+    const fromStage = saveRef.current.zenStage;
+    trackEvent('zen_sugar_skip', { from_stage: fromStage, to_stage: targetStage });
     const { save: next } = mutateSave((latest) => ({ save: setZenStage(latest, targetStage), result: undefined }));
     saveRef.current = next;
     setSave(next);
@@ -164,6 +198,7 @@ export function App(): ReactElement {
   }, []);
 
   const playWordle = useCallback(() => {
+    trackEvent('mode_select', { mode: 'wordle' });
     setSessionTrackOverride(null);
     setScreen({ name: 'wordle' });
   }, []);
@@ -220,6 +255,16 @@ export function App(): ReactElement {
     const { save: next } = mutateSave((latest) => ({ save: updateUserSettings(latest, partial), result: undefined }));
     saveRef.current = next;
     setSave(next);
+    const changedKeys = Object.keys(partial).filter((k) => k !== 'sfxVolume' && k !== 'musicVolume');
+    if (changedKeys.length > 0 && partial.analyticsEnabled !== false) {
+      trackEvent('settings_change', {
+        changed: changedKeys,
+        music_enabled: next.settings.musicEnabled,
+        music_track: next.settings.musicTrack,
+        colorblind_mode: next.settings.colorblindMode,
+        reduced_motion: next.settings.reducedMotion,
+      });
+    }
   }, []);
 
   const handleCycleMusicTrack = useCallback(() => {

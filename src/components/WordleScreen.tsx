@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { trackEvent } from '../analytics/telemetry';
 import { getMusicTrackMeta, type ISoundEngine, type MusicTrackId } from '../audio/soundTypes';
 import type { WordleSaveState } from '../state/storageTypes';
 import {
@@ -216,6 +217,8 @@ export function WordleScreen({
       }
     }
 
+    trackEvent('wordle_hint', { mode, hint_step: nextLevel });
+
     if (mode === 'daily') {
       onSaveWordle({
         ...wordleSave,
@@ -272,9 +275,11 @@ export function WordleScreen({
     if (won) {
       sound.playVictory();
       showToast(WIN_PRAISE[Math.min(WIN_PRAISE.length - 1, nextGuesses.length - 1)], 2400);
+      trackEvent('wordle_finish', { mode, won: true, guesses: nextGuesses.length, hints_used: hintLevel });
     } else if (lost) {
       sound.playDefeat();
       showToast(answer.toUpperCase(), 3200);
+      trackEvent('wordle_finish', { mode, won: false, guesses: nextGuesses.length, hints_used: hintLevel });
     } else {
       sound.playMatch(1, 3);
     }
