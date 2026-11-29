@@ -3,13 +3,13 @@ import { ALL_CANDY_COLORS } from '../engine/types'
 import type {
   CandyColor,
   ChapterDef,
-  ComboKind,
   ConveyorBelt,
   GridPos,
   IngredientSpawnRule,
   LevelDef,
   ObjectiveTarget,
   PortalPair,
+  SpecialType,
 } from '../engine/types'
 
 export interface ZenTierDef {
@@ -480,14 +480,9 @@ const COLOR_LABELS: Record<CandyColor, string> = {
   purple: 'Purple candies',
 }
 
-const COMBO_CATALOG: readonly { kind: ComboKind; label: string; minTier: number; maxColors: number; maxTarget: number }[] = [
-  { kind: 'striped-striped', label: 'Striped + Striped', minTier: 2, maxColors: 6, maxTarget: 2 },
-  { kind: 'seeker-striped', label: 'Fish + Striped', minTier: 2, maxColors: 6, maxTarget: 2 },
-  { kind: 'striped-wrapped', label: 'Striped + Wrapped', minTier: 2, maxColors: 5, maxTarget: 1 },
-  { kind: 'seeker-wrapped', label: 'Fish + Wrapped', minTier: 3, maxColors: 5, maxTarget: 1 },
-  { kind: 'bomb-color', label: 'Bomb + Color', minTier: 3, maxColors: 5, maxTarget: 1 },
-  { kind: 'wrapped-wrapped', label: 'Wrapped + Wrapped', minTier: 3, maxColors: 5, maxTarget: 1 },
-  { kind: 'bomb-striped', label: 'Bomb + Striped', minTier: 3, maxColors: 5, maxTarget: 1 },
+const SPECIAL_ORDER_CATALOG: readonly { special: SpecialType; label: string; minTier: number; baseTarget: number }[] = [
+  { special: 'striped-h', label: 'Striped candies', minTier: 2, baseTarget: 3 },
+  { special: 'seeker', label: 'Sugar Bees', minTier: 2, baseTarget: 2 },
 ]
 
 const ADJECTIVES = [
@@ -544,7 +539,7 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
   // Decide puzzle archetype (varied every stage while respecting tier mechanics).
   const hasDonuts = tpl.supportsDonuts && (stage % 4 === 0 || (tier.index >= 4 && stage % 3 === 0))
   const hasJelly = !hasDonuts || rng() < 0.72
-  const hasCombo = tier.index >= 2 && (stage % 3 === 1 || tier.index >= 4)
+  const hasSpecialOrder = tier.index >= 2 && (stage % 3 === 1 || tier.index >= 4)
   const hasLicorice = tier.index >= 2 && (stage % 2 === 1 || tier.index >= 3)
   const hasChocolate = tier.index >= 3 && rng() < 0.65
 
@@ -706,18 +701,15 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
       target: donutCount,
     })
   }
-  if (hasCombo && objectives.length < 3) {
-    const eligibleCombos = COMBO_CATALOG.filter(
-      (c) => tier.index >= c.minTier && colorCount <= c.maxColors && (!tpl.narrowIslands || !c.kind.startsWith('bomb-')),
-    )
-    const comboDef = pick(eligibleCombos.length ? eligibleCombos : COMBO_CATALOG.slice(0, 2), rng)
-    const count = colorCount < 6 && tier.index >= 4 && comboDef.maxTarget >= 2 ? 2 : 1
+  if (hasSpecialOrder && objectives.length < 3) {
+    const eligible = SPECIAL_ORDER_CATALOG.filter((s) => tier.index >= s.minTier)
+    const spec = pick(eligible.length ? eligible : SPECIAL_ORDER_CATALOG, rng)
     objectives.push({
-      id: `combo-${comboDef.kind}`,
-      kind: 'combo',
-      combo: comboDef.kind,
-      label: comboDef.label,
-      target: count,
+      id: `order-${spec.special}`,
+      kind: 'order',
+      special: spec.special,
+      label: spec.label,
+      target: spec.baseTarget + Math.floor(tier.index / 2),
     })
   }
   if (licoricePlaced >= 4 && objectives.length < 3 && rng() < 0.45) {

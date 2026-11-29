@@ -37,7 +37,7 @@ export const CHAPTERS: ChapterDef[] = [
     levelIds: [31, 32, 33, 34, 35],
   },
   {
-    id: 8, name: 'Velvet Vault', tagline: 'Six-flavor craft & special combos',
+    id: 8, name: 'Velvet Vault', tagline: 'Six-flavor craft & sparkling specials',
     accentColor: '#983558', bgFrom: '#ffe1eb', bgTo: '#d9a4c4', trayTint: '#62273f',
     levelIds: [36, 37, 38, 39, 40],
   },

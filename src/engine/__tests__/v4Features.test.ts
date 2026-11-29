@@ -3,6 +3,7 @@ import { createGameState, createSeededRng, createStateFromGrid } from '../board'
 import { executeSwap } from '../resolver';
 import type { Cell, LevelDef } from '../types';
 import { LEVELS } from '../../levels/levels';
+import { getZenStageLevel, ZEN_TIERS } from '../../levels/zen';
 import {
   evaluateGuess,
   formatShareGrid,
@@ -136,6 +137,18 @@ describe('Conveyor Belts', () => {
         }
       }
       expect(stamped).toBeGreaterThan(0);
+    }
+  });
+
+  it('uses zero special+special combo win conditions across all 55 Saga levels and Endless Zen tiers', () => {
+    for (const lvl of LEVELS) {
+      expect(lvl.objectives.some((o) => o.kind === 'combo')).toBe(false);
+    }
+    for (const tier of ZEN_TIERS) {
+      for (let offset = 0; offset < 25; offset++) {
+        const z = getZenStageLevel(tier.startStage + offset);
+        expect(z.objectives.some((o) => o.kind === 'combo')).toBe(false);
+      }
     }
   });
 });

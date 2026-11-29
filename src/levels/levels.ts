@@ -1,6 +1,6 @@
 import { ALL_CANDY_COLORS } from '../engine/types'
 import type {
-  CandyColor, ComboKind, ConveyorBelt, GridPos, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, PortalPair, SpecialType,
+  CandyColor, ConveyorBelt, GridPos, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, PortalPair, SpecialType,
 } from '../engine/types'
 
 type LevelOptions = Pick<LevelDef, 'ingredientSpawns' | 'portals' | 'conveyors' | 'tutorialHint'>
@@ -40,9 +40,6 @@ const specialOrder = (special: SpecialType, label: string, target: number): Obje
 })
 const licoriceOrder = (target: number): ObjectiveTarget => ({
   id: 'licorice', kind: 'order', licorice: true, label: 'Licorice Swirls', target,
-})
-const comboOrder = (combo: ComboKind, label: string, target: number): ObjectiveTarget => ({
-  id: `combo-${combo}`, kind: 'combo', combo, label, target,
 })
 const ingredients = (ingredient: IngredientType, target: number): ObjectiveTarget => ({
   id: ingredient, kind: 'ingredients', ingredient, target,
@@ -400,8 +397,8 @@ export const LEVELS: LevelDef[] = [
       '.jj...jj.',
       'EEeEEEeEE',
     ], { ingredientSpawns: [spawn('cherry', 2, [1, 4, 7], 2)] }),
-  level(29, 'Striped Snare', 'Swap two striped candies together', 5, 30, [4000, 8800, 15800],
-    [comboOrder('striped-striped', 'Striped + Striped', 2), jelly()], [
+  level(29, 'Striped Snare', 'Carve lanes with striped candies', 5, 30, [4000, 8800, 15800],
+    [specialOrder('striped-h', 'Striped candies', 4), jelly()], [
       '#.......#',
       '.........',
       '..2S.S2..',
@@ -411,9 +408,9 @@ export const LEVELS: LevelDef[] = [
       '..2S.S2..',
       '.........',
       '#.......#',
-    ], { tutorialHint: 'Combo Order! Swap two Striped candies directly with each other to clear a cross and score the combo.' }),
+    ]),
   level(30, 'Spire Keep', 'Padlocks & swirls guard the vault', 5, 26, [4400, 9600, 17000],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
+    [specialOrder('striped-h', 'Striped candies', 3), jelly()], [
       '##.....##',
       '##.....##',
       '..S.M.S..',
@@ -458,7 +455,7 @@ export const LEVELS: LevelDef[] = [
       portals: [portal(0, 3, 0, 5, 3), portal(1, 3, 2, 5, 4), portal(2, 3, 8, 5, 5)],
     }),
   level(33, 'Twin Towers', 'Two spires bridged by a single lane', 5, 30, [4700, 10200, 18200],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
+    [specialOrder('striped-h', 'Striped candies', 3), jelly()], [
       '....#....',
       '.S..#..S.',
       '.jj.#.jj.',
@@ -486,8 +483,8 @@ export const LEVELS: LevelDef[] = [
       ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
-  level(35, 'Grand Concourse', 'Swedish Fish & stripes across the moat', 5, 30, [5400, 11800, 21000],
-    [comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+  level(35, 'Grand Concourse', 'Sugar Bees & stripes across the moat', 5, 30, [5400, 11800, 21000],
+    [specialOrder('seeker', 'Sugar Bees', 3), jelly()], [
       '.........',
       '....#....',
       '..#S.S#..',
@@ -501,9 +498,9 @@ export const LEVELS: LevelDef[] = [
       portals: [portal(0, 3, 0, 5, 8), portal(1, 3, 8, 5, 0)],
     }),
 
-  // Chapter 8: Velvet Vault (Levels 36–40) — Six-Flavor Craft & Tactical Combos
+  // Chapter 8: Velvet Vault (Levels 36–40) — Six-Flavor Craft & Sparkling Specials
   level(36, 'Six-Flavor Parlor', 'All six candies enter the parlor', 6, 32, [5500, 12000, 21500],
-    [comboOrder('striped-striped', 'Striped + Striped', 1), jelly()], [
+    [colorOrder('purple', 32), jelly()], [
       '#.......#',
       '.........',
       '..S.M.S..',
@@ -527,7 +524,7 @@ export const LEVELS: LevelDef[] = [
       '.........',
     ]),
   level(38, 'Wrapped Symphony', 'Wrapped blasts echo through the hall', 5, 32, [6000, 13000, 23000],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), specialOrder('wrapped', 'Wrapped candies', 2), jelly()], [
+    [specialOrder('wrapped', 'Wrapped candies', 2), jelly()], [
       '.........',
       '..S...S..',
       '.#j...j#.',
@@ -553,8 +550,8 @@ export const LEVELS: LevelDef[] = [
       ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
-  level(40, 'The Velvet Lock', 'Unleash a Color Bomb with a Stripe', 5, 38, [6800, 14600, 26000],
-    [comboOrder('bomb-striped', 'Bomb + Striped', 1), jelly()], [
+  level(40, 'The Velvet Lock', 'Crack the velvet vault with stripes', 5, 38, [6800, 14600, 26000],
+    [specialOrder('striped-h', 'Striped candies', 5), jelly()], [
       '##.....##',
       '#.......#',
       '.C.SKS.C.',
@@ -595,7 +592,7 @@ export const LEVELS: LevelDef[] = [
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
   level(43, 'Double Helix', 'Six colors woven between twin towers', 6, 35, [7800, 16800, 29800],
-    [comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+    [specialOrder('seeker', 'Sugar Bees', 2), jelly()], [
       '....#....',
       '.S..#..S.',
       '.j2.#.2j.',
@@ -608,8 +605,8 @@ export const LEVELS: LevelDef[] = [
     ], {
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 7, 5, 1)],
     }),
-  level(44, 'Truffle Labyrinth', 'Swedish Fish & Wrapped deep in the maze', 5, 30, [8200, 17600, 31200],
-    [comboOrder('seeker-wrapped', 'Fish + Wrapped', 1), jelly()], [
+  level(44, 'Truffle Labyrinth', 'Sugar Bees gliding deep through the maze', 5, 30, [8200, 17600, 31200],
+    [specialOrder('seeker', 'Sugar Bees', 3), jelly()], [
       '.........',
       '.C..S..C.',
       '.#3.#.3#.',
@@ -638,7 +635,7 @@ export const LEVELS: LevelDef[] = [
 
   // Chapter 10: Royal Patisserie (Levels 46–50) — Grandmaster 3,000+ Finale
   level(46, 'Crown Jewel', 'Gold padlock diamond in six colors', 6, 34, [9000, 19400, 34500],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly()], [
+    [colorOrder('red', 36), jelly()], [
       '##.....##',
       '##.S.S.##',
       '.C.3K3.C.',
@@ -665,7 +662,7 @@ export const LEVELS: LevelDef[] = [
       portals: [portal(0, 3, 1, 5, 2), portal(1, 3, 3, 5, 4), portal(2, 3, 7, 5, 6)],
     }),
   level(48, 'Sovereign Spiral', 'Hourglass licorice fortress in six colors', 6, 40, [9800, 21200, 37800],
-    [comboOrder('striped-striped', 'Striped + Striped', 1), jelly(), licoriceOrder(10)], [
+    [jelly(), licoriceOrder(10)], [
       '.........',
       '.S.2.2.S.',
       '#CsjjjsC#',
@@ -676,8 +673,8 @@ export const LEVELS: LevelDef[] = [
       '.S.2.2.S.',
       '.........',
     ]),
-  level(49, 'Triple Terrace', 'Portal citadel & fish-stripe precision', 6, 35, [10400, 22400, 40000],
-    [ingredients('cherry', 3), comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+  level(49, 'Triple Terrace', 'Portal citadel & three frosted donuts', 6, 35, [10400, 22400, 40000],
+    [ingredients('cherry', 3), jelly()], [
       '#.......#',
       '..S3.3S..',
       '.C.jKj.C.',
@@ -692,7 +689,7 @@ export const LEVELS: LevelDef[] = [
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
     }),
   level(50, 'Grandmaster Finale', 'The ultimate six-flavor portal cathedral', 6, 40, [12000, 25000, 45000],
-    [ingredients('cherry', 3), comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+    [ingredients('cherry', 3), specialOrder('striped-h', 'Striped candies', 4), jelly()], [
       '.........',
       '.C.S.S.C.',
       '..2.K.2..',
@@ -758,7 +755,7 @@ export const LEVELS: LevelDef[] = [
       conveyors: [rowBelt(2, 0, 9, 'right'), rowBelt(7, 0, 9, 'left')],
     }),
   level(54, 'Velvet Factory', 'Dual counter-spinning 10×10 conveyor loops', 6, 38, [10600, 23200, 41500],
-    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly(), licoriceOrder(8)], [
+    [jelly(), licoriceOrder(8)], [
       '..........',
       '.C..SS..C.',
       '.jjjjjjjj.',
@@ -773,7 +770,7 @@ export const LEVELS: LevelDef[] = [
       conveyors: [rectBelt(2, 1, 7, 4, 'cw'), rectBelt(2, 5, 7, 8, 'ccw')],
     }),
   level(55, 'Mega Grandmaster', 'The 10×10 patisserie crown & carousel ring', 6, 42, [12000, 26000, 46500],
-    [ingredients('cherry', 3), comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+    [ingredients('cherry', 3), specialOrder('striped-h', 'Striped candies', 5), jelly()], [
       '..........',
       '.jjjjjjjj.',
       '.jC.22.Cj.',
