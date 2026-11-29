@@ -65,6 +65,25 @@ function countSpecials(grid: Cell[][]): { striped: number; wrapped: number; bomb
   return { striped, wrapped, bomb, seeker, adjacentSpecialPairs, minSpecialDist };
 }
 
+function lockedColorAlignment(grid: Cell[][]): number {
+  let aligned = 0;
+  const rows = grid.length;
+  const cols = rows ? grid[0].length : 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = grid[r][c];
+      if (!cell.playable || !cell.locked || !cell.candy || cell.candy.color === 'none') continue;
+      const col = cell.candy.color;
+      // Count same-color neighbors orthogonally adjacent (1 step from unlocking Ice!)
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+        const n = grid[r + dr]?.[c + dc];
+        if (n?.playable && n.candy?.color === col) aligned += (cell.lockLayers ?? 1) === 1 ? 2 : 1;
+      }
+    }
+  }
+  return aligned;
+}
+
 function scoreOutcome(before: GameState, after: GameState, move: ValidMove): number {
   if (after.status === 'won' || after.status === 'sugar-crush') return 1_000_000;
   const mb = measureBoard(before.grid);
@@ -102,11 +121,16 @@ function scoreOutcome(before: GameState, after: GameState, move: ValidMove): num
 
   // Board clearing progress
   score += (mb.frosting - ma.frosting) * 1_600;
-  score += (mb.lockLayers - ma.lockLayers) * 2_200;
+  score += (mb.lockLayers - ma.lockLayers) * 2_400;
   score += (mb.chocolate - ma.chocolate) * 1_800;
   score += (mb.licorice - ma.licorice) * (licPending ? 2_800 : 1_200);
   if (jellyPending) score += (mb.jelly - ma.jelly) * 1_500;
   if (ingPending) score += (ma.donutDepth - mb.donutDepth) * 2_200;
+
+  // 2-step setup awareness: reward moving matching colors adjacent to locked cells
+  if (ma.lockLayers > 0) {
+    score += (lockedColorAlignment(after.grid) - lockedColorAlignment(before.grid)) * 280;
+  }
 
   // Special creation & combo setup heuristics
   const sb = countSpecials(before.grid);
@@ -231,5 +255,41 @@ export function solveLevel(
     blockerRegressions,
     finalStatus: state.status,
     remainingObjectives,
+  };
+}
+
+export interface CalibrationResult {
+  levelId: number;
+  trials: number;
+  wins: number;
+  winRate: number;
+  medianMoves: number | null;
+  regressions: number;
+}
+
+/**
+ * Runs `trials` seeded games at the level's ACTUAL Saga move budget to measure
+ * real difficulty and enforce target win-rate bands in CI.
+ */
+export function calibrateLevel(level: LevelDef, trials = 16, baseSeed = 2000): CalibrationResult {
+  let wins = 0;
+  let regressions = 0;
+  const winMoves: number[] = [];
+  for (let t = 0; t < trials; t++) {
+    const r = solveLevel(level, { seed: baseSeed + level.id * 97 + t * 41 });
+    regressions += r.blockerRegressions.length;
+    if (r.won) {
+      wins++;
+      winMoves.push(r.movesUsed);
+    }
+  }
+  winMoves.sort((a, b) => a - b);
+  return {
+    levelId: level.id,
+    trials,
+    wins,
+    winRate: trials > 0 ? wins / trials : 0,
+    medianMoves: winMoves.length ? winMoves[Math.floor(winMoves.length / 2)] : null,
+    regressions,
   };
 }

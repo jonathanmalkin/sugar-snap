@@ -533,15 +533,15 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
     }
   }
 
-  // 3. Stacked Locks (Ice L -> Cocoa M -> Gold Padlock K).
-  const lockPairs = tier.index === 1 ? 1 + Math.floor(rng() * 2) : Math.min(6, 2 + tier.index)
+  // 3. Stacked Locks (Ice L -> Cocoa M -> Gold Padlock K), capped so boards stay tactical rather than gridlocked.
+  const lockPairs = tier.index === 1 ? 1 + Math.floor(rng() * 2) : Math.min(3, 1 + Math.ceil(tier.index * 0.5))
   for (let i = 0; i < lockPairs; i++) {
     const pair = takePair()
     if (!pair) break
     let ch = 'L'
-    if (tier.index >= 4 && i < 2) ch = 'K'
+    if (tier.index >= 4 && i === 0) ch = 'K'
     else if (tier.index >= 3 && i === 0) ch = 'K'
-    else if (tier.index >= 2 && i < 3) ch = 'M'
+    else if (tier.index >= 2 && i <= 1) ch = 'M'
     placeSym(pair, ch)
   }
 

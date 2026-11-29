@@ -219,6 +219,24 @@ function hitBlocker(ctx: ResolveContext, wave: Wave, cell: Cell): void {
 }
 
 /**
+ * Outer lock shells (Gold Padlock 3 → Cocoa 2 → Ice 1) crack from ANY adjacent match.
+ * Only the final Ice Cube (1 → 0) requires matching the candy's exact color or a special blast.
+ */
+function hitOuterLock(ctx: ResolveContext, wave: Wave, cell: Cell): void {
+  if (!cell.locked) return;
+  const currentLayers = cell.lockLayers ?? 1;
+  if (currentLayers <= 1) return;
+  const k = posKey(cell);
+  if (wave.blockerHit.has(k)) return;
+  wave.blockerHit.add(k);
+  const nextLayers = (currentLayers - 1) as 1 | 2;
+  cell.lockLayers = nextLayers;
+  cell.locked = true;
+  ctx.s.score += SCORE_VALUES.blockerHit;
+  wave.events.push({ type: 'blocker-hit', pos: { row: cell.row, col: cell.col }, blocker: 'lock', remaining: nextLayers });
+}
+
+/**
  * Apply one hit to a cell.
  *  match — the candy was part of a match (frosting/chocolate are hit by adjacency instead)
  *  blast — a special, booster or combo hit the cell directly
@@ -488,6 +506,7 @@ function processMatchStep(ctx: ResolveContext, groups: MatchGroup[], cascade: nu
         if (!n || !n.playable) continue;
         if (n.frosting > 0 || n.chocolate) hitBlocker(ctx, wave, n);
         else if (n.candy?.licorice) damageCell(ctx, wave, { row: n.row, col: n.col }, 'blast');
+        else if (n.locked && (n.lockLayers ?? 1) > 1) hitOuterLock(ctx, wave, n);
       }
   runActivationQueue(ctx, wave);
   for (const g of groups) {

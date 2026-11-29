@@ -277,4 +277,28 @@ describe('boosters', () => {
     const [ev] = eventsOf(res.phases[0], 'shuffle');
     for (const m of ev.mappings) expect(g[m.to.row][m.to.col].candy?.id).toBe(m.candyId);
   });
+
+  it('cracks Gold (3) and Cocoa (2) outer lock shells from adjacent matches, while Ice (1) needs exact color', () => {
+    // Row 0: r  g  b:K  y:M  o:L
+    // Swapping (1,1) r with (1,2)? Better: form horizontal r-r-r at row 1 cols 2,3,4 directly below K, M, L!
+    const spec = [
+      'g  y  b:K y:M o:L',
+      'o  b  r   r   g',
+      'y  g  o   b   r',
+    ];
+    // Swap (1,4) g with (2,4) r -> forms horizontal r-r-r at (1,2), (1,3), (1,4), directly adjacent to (0,2) K, (0,3) M, (0,4) L!
+    const s = stateOf(spec);
+    const res = executeSwap(s, p(1, 4), p(2, 4), { rng: rng() });
+    expect(res.valid).toBe(true);
+    const clear = res.phases.find((ph) => ph.kind === 'clear')!;
+    // Gold (3) cracked to Cocoa (2) from adjacent red match!
+    expect(clear.gridAfter[0][2].locked).toBe(true);
+    expect(clear.gridAfter[0][2].lockLayers).toBe(2);
+    // Cocoa (2) cracked to Ice (1) from adjacent red match!
+    expect(clear.gridAfter[0][3].locked).toBe(true);
+    expect(clear.gridAfter[0][3].lockLayers).toBe(1);
+    // Ice (1) stayed locked (1) because inner Ice still requires matching orange or a special blast!
+    expect(clear.gridAfter[0][4].locked).toBe(true);
+    expect(clear.gridAfter[0][4].lockLayers).toBe(1);
+  });
 });

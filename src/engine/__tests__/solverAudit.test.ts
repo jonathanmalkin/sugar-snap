@@ -1,26 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../levels/levels';
 import { getZenStageLevel, ZEN_TIERS } from '../../levels/zen';
-import { solveLevel } from '../solver';
+import { calibrateLevel, solveLevel } from '../solver';
+
+/** Minimum real-move-budget solver win rate by Saga tier (human veterans beat the 1-ply bot by ~15-25%). */
+function minBudgetWinRateFor(levelId: number): number {
+  if (levelId <= 25) return 0.68; // Chapters 1-5: ~70%+
+  if (levelId <= 40) return 0.40; // Chapters 6-8 (Veteran): 40%+
+  return 0.25; // Chapters 9-10 (Master / Grandmaster): 25%+
+}
 
 describe('Automated playthrough solver sign-off', () => {
-  it('solves all 50 Saga levels with zero blocker or lock regressions', () => {
+  it('verifies all 50 Saga levels hit real move-budget win-rate bands with zero blocker regressions', () => {
     const failures: string[] = [];
     for (const lvl of LEVELS) {
-      let solved = false;
-      for (let t = 0; t < 3 && !solved; t++) {
-        const report = solveLevel(lvl, {
-          seed: 5000 + lvl.id * 71 + t * 19,
-          unlimitedMoves: true,
-          maxMoves: 220,
-        });
-        expect(report.blockerRegressions).toEqual([]);
-        if (report.won) solved = true;
+      const cal = calibrateLevel(lvl, 16);
+      expect(cal.regressions).toBe(0);
+      const minRate = minBudgetWinRateFor(lvl.id);
+      if (cal.winRate < minRate) {
+        failures.push(
+          `Level ${lvl.id} (${lvl.name}, ${lvl.moves} moves): ${Math.round(cal.winRate * 100)}% (${cal.wins}/${cal.trials}) < required ${Math.round(minRate * 100)}%`,
+        );
       }
-      if (!solved) failures.push(`Level ${lvl.id} (${lvl.name})`);
     }
     expect(failures).toEqual([]);
-  }, 45_000);
+  }, 90_000);
 
   it('solves 105 Zen stages (21 per tier across all 5 tiers) with zero blocker or lock regressions', () => {
     const failures: string[] = [];
