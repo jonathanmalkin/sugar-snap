@@ -6,6 +6,7 @@ import {
   setTelemetryEnabled,
   trackEvent,
 } from './analytics/telemetry';
+import { flushPendingAppUpdate, setAutoReloadBlocked } from './pwa/autoUpdate';
 import { createSoundEngine } from './audio';
 import { nextMusicTrack, resolveAutoTrack, type ISoundEngine, type MusicTrackId } from './audio/soundTypes';
 import type { BoosterType } from './engine/types';
@@ -101,6 +102,11 @@ export function App(): ReactElement {
     setTelemetryEnabled(settings.analyticsEnabled);
   }, [settings.analyticsEnabled]);
 
+  // Never reload mid-Saga-level; flush deferred PWA updates automatically on Map / Zen / Wordle.
+  useEffect(() => {
+    setAutoReloadBlocked(screen.name === 'play');
+  }, [screen.name]);
+
   /* ---------- audio ---------- */
 
   // iOS only lets audio start inside a user gesture: unlock on every first-touch.
@@ -159,6 +165,7 @@ export function App(): ReactElement {
 
   /** Map picks show the Intro sheet; Victory's Next Level passes `false` to flow straight in. */
   const playLevel = useCallback((levelId: number, showIntro = true) => {
+    if (flushPendingAppUpdate()) return;
     const target = Math.max(1, Math.min(levelId, MAX_LEVEL));
     trackEvent('mode_select', { mode: 'saga', level_id: target });
     setSessionTrackOverride(null);
