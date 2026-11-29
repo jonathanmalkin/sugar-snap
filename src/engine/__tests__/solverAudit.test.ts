@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../../levels/levels';
+import { CHAPTERS, LEVELS } from '../../levels';
 import { getZenStageLevel, ZEN_TIERS } from '../../levels/zen';
 import { calibrateLevel, solveLevel } from '../solver';
 
@@ -10,25 +10,30 @@ function minBudgetWinRateFor(levelId: number): number {
   return 0.25; // Chapters 9-10 (Master / Grandmaster): 25%+
 }
 
-describe('Automated playthrough solver sign-off', () => {
-  it('verifies all 50 Saga levels hit real move-budget win-rate bands with zero blocker regressions', () => {
-    const failures: string[] = [];
-    for (const lvl of LEVELS) {
-      const cal = calibrateLevel(lvl, 16);
-      expect(cal.regressions).toBe(0);
-      const minRate = minBudgetWinRateFor(lvl.id);
-      if (cal.winRate < minRate) {
-        failures.push(
-          `Level ${lvl.id} (${lvl.name}, ${lvl.moves} moves): ${Math.round(cal.winRate * 100)}% (${cal.wins}/${cal.trials}) < required ${Math.round(minRate * 100)}%`,
-        );
+describe('Automated playthrough solver sign-off — Saga (real move budgets)', () => {
+  for (const chapter of CHAPTERS) {
+    it(`Chapter ${chapter.id} (${chapter.name}, L${chapter.levelIds[0]}–${chapter.levelIds.at(-1)}) hits budget win-rate bands with zero regressions`, () => {
+      const failures: string[] = [];
+      for (const id of chapter.levelIds) {
+        const lvl = LEVELS[id - 1];
+        const cal = calibrateLevel(lvl, 16);
+        expect(cal.regressions).toBe(0);
+        const minRate = minBudgetWinRateFor(lvl.id);
+        if (cal.winRate < minRate) {
+          failures.push(
+            `Level ${lvl.id} (${lvl.name}, ${lvl.moves} moves): ${Math.round(cal.winRate * 100)}% (${cal.wins}/${cal.trials}) < required ${Math.round(minRate * 100)}%`,
+          );
+        }
       }
-    }
-    expect(failures).toEqual([]);
-  }, 90_000);
+      expect(failures).toEqual([]);
+    }, 60_000);
+  }
+});
 
-  it('solves 105 Zen stages (21 per tier across all 5 tiers) with zero blocker or lock regressions', () => {
-    const failures: string[] = [];
-    for (const tier of ZEN_TIERS) {
+describe('Automated playthrough solver sign-off — Endless Zen (5 tiers)', () => {
+  for (const tier of ZEN_TIERS) {
+    it(`Tier ${tier.index} (${tier.name}, stages ${tier.startStage}–${tier.startStage + 20}) solves 21/21 stages with zero regressions`, () => {
+      const failures: string[] = [];
       for (let offset = 0; offset < 21; offset++) {
         const stage = tier.startStage + offset;
         const lvl = getZenStageLevel(stage);
@@ -45,7 +50,7 @@ describe('Automated playthrough solver sign-off', () => {
         }
         if (!solved) failures.push(`Zen Stage ${stage} (${tier.name} / ${lvl.name}): unmet=[${lastUnmet}]`);
       }
-    }
-    expect(failures).toEqual([]);
-  }, 60_000);
+      expect(failures).toEqual([]);
+    }, 60_000);
+  }
 });
