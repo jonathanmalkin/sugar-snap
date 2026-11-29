@@ -6,6 +6,7 @@ import { LEVELS } from '../../levels/levels';
 import {
   evaluateGuess,
   formatShareGrid,
+  getCarriedLetters,
   getDailyWord,
   getKeyboardStates,
   isValidWordleGuess,
@@ -161,5 +162,11 @@ describe('Wordle Engine', () => {
     const kb = getKeyboardStates(['slate', 'sugar'], 'sugar');
     expect(kb.s).toBe('correct');
     expect(kb.l).toBe('absent');
+  });
+
+  it('carries proven green letters down to the next row across multiple guesses', () => {
+    expect(getCarriedLetters([], 'sugar')).toEqual([null, null, null, null, null]);
+    expect(getCarriedLetters(['stare'], 'sugar')).toEqual(['s', null, null, null, null]);
+    expect(getCarriedLetters(['stare', 'lunar'], 'sugar')).toEqual(['s', 'u', null, 'a', 'r']);
   });
 });

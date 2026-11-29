@@ -8,6 +8,7 @@ import {
   WORD_LENGTH,
   evaluateGuess,
   formatShareGrid,
+  getCarriedLetters,
   getDailyWord,
   getKeyboardStates,
   isValidWordleGuess,
@@ -28,6 +29,8 @@ export interface WordleScreenProps {
 }
 
 type WordleMode = 'daily' | 'unlimited';
+
+const EMPTY_GUESSES: readonly string[] = [];
 
 function yesterdayDateKey(date: Date = new Date()): string {
   const prev = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
@@ -53,7 +56,7 @@ export function WordleScreen({
 
   // Daily state hydrated from localStorage when date matches today.
   const isSameDay = wordleSave.dailyDateKey === daily.dateKey;
-  const dailyGuesses = isSameDay ? wordleSave.dailyGuesses : [];
+  const dailyGuesses = isSameDay ? wordleSave.dailyGuesses : EMPTY_GUESSES;
   const dailyStatus = isSameDay ? wordleSave.dailyStatus : 'playing';
 
   // Unlimited state lives in session memory with instant fresh words.
@@ -62,7 +65,8 @@ export function WordleScreen({
   const [unlimStatus, setUnlimStatus] = useState<'playing' | 'won' | 'lost'>('playing');
   const [unlimStreak, setUnlimStreak] = useState<number>(0);
 
-  const [currentInput, setCurrentInput] = useState<string>('');
+  const [rowLetters, setRowLetters] = useState<string[]>(() => new Array(WORD_LENGTH).fill(''));
+  const [carriedMask, setCarriedMask] = useState<boolean[]>(() => new Array(WORD_LENGTH).fill(false));
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -70,6 +74,25 @@ export function WordleScreen({
   const answer = mode === 'daily' ? daily.answer : unlimAnswer;
   const guesses = mode === 'daily' ? dailyGuesses : unlimGuesses;
   const status = mode === 'daily' ? dailyStatus : unlimStatus;
+
+  const carriedKey = useMemo(
+    () => getCarriedLetters(guesses, answer).map((ch) => ch ?? '_').join(''),
+    [guesses, answer],
+  );
+  const guessesSignature = guesses.join('|');
+
+  // Whenever the active row advances (after Enter, reload, mode switch, or next word),
+  // automatically carry every proven green letter down into its matching position.
+  useEffect(() => {
+    if (status !== 'playing') {
+      setRowLetters(new Array(WORD_LENGTH).fill(''));
+      setCarriedMask(new Array(WORD_LENGTH).fill(false));
+      return;
+    }
+    const chars = carriedKey.split('');
+    setRowLetters(chars.map((ch) => (ch === '_' ? '' : ch)));
+    setCarriedMask(chars.map((ch) => ch !== '_'));
+  }, [mode, answer, guessesSignature, status, carriedKey]);
 
   const showToast = useCallback((msg: string, ms = 1800) => {
     setToast(msg);
@@ -89,7 +112,6 @@ export function WordleScreen({
 
   const switchMode = useCallback((next: WordleMode) => {
     setMode(next);
-    setCurrentInput('');
     setShakeRow(null);
     setToast(null);
     sound.playSelect();
@@ -99,7 +121,6 @@ export function WordleScreen({
     setUnlimAnswer((prev) => pickUnlimitedWord(prev));
     setUnlimGuesses([]);
     setUnlimStatus('playing');
-    setCurrentInput('');
     setShakeRow(null);
     setToast(null);
     sound.playSelect();
@@ -112,13 +133,13 @@ export function WordleScreen({
 
   const submitGuess = useCallback(() => {
     if (status !== 'playing') return;
-    const guess = currentInput.toLowerCase();
-    if (guess.length < WORD_LENGTH) {
+    if (rowLetters.some((ch) => ch === '')) {
       sound.playInvalidSwap();
       triggerShake(guesses.length);
       showToast('Not enough letters');
       return;
     }
+    const guess = rowLetters.join('').toLowerCase();
     if (!isValidWordleGuess(guess)) {
       sound.playInvalidSwap();
       triggerShake(guesses.length);
@@ -131,7 +152,6 @@ export function WordleScreen({
     const lost = !won && nextGuesses.length >= MAX_GUESSES;
     const nextStatus: 'playing' | 'won' | 'lost' = won ? 'won' : lost ? 'lost' : 'playing';
 
-    setCurrentInput('');
     if (won) {
       sound.playVictory();
       showToast(WIN_PRAISE[Math.min(WIN_PRAISE.length - 1, nextGuesses.length - 1)], 2400);
@@ -177,7 +197,7 @@ export function WordleScreen({
       if (won) setUnlimStreak((s) => s + 1);
       else if (lost) setUnlimStreak(0);
     }
-  }, [answer, currentInput, daily.dateKey, guesses, mode, onSaveWordle, showToast, sound, status, triggerShake, wordleSave]);
+  }, [answer, daily.dateKey, guesses, mode, onSaveWordle, rowLetters, showToast, sound, status, triggerShake, wordleSave]);
 
   const handleKey = useCallback(
     (key: string) => {
@@ -186,16 +206,41 @@ export function WordleScreen({
       if (lower === 'enter') {
         submitGuess();
       } else if (lower === 'backspace') {
-        if (currentInput.length > 0) {
-          setCurrentInput((s) => s.slice(0, -1));
+        // Erase the rightmost user-typed letter while preserving carried green slots.
+        let removeIdx = -1;
+        for (let i = WORD_LENGTH - 1; i >= 0; i--) {
+          if (rowLetters[i] !== '' && !carriedMask[i]) {
+            removeIdx = i;
+            break;
+          }
+        }
+        if (removeIdx >= 0) {
+          setRowLetters((prev) => prev.map((ch, idx) => (idx === removeIdx ? '' : ch)));
           sound.playSelect();
         }
-      } else if (/^[a-z]$/.test(lower) && currentInput.length < WORD_LENGTH) {
-        setCurrentInput((s) => s + lower);
+      } else if (/^[a-z]$/.test(lower)) {
+        const nextOpen = rowLetters.findIndex((ch) => ch === '');
+        if (nextOpen >= 0) {
+          setRowLetters((prev) => prev.map((ch, idx) => (idx === nextOpen ? lower : ch)));
+          setCarriedMask((prev) => prev.map((flag, idx) => (idx === nextOpen ? false : flag)));
+          sound.playSelect();
+        }
+      }
+    },
+    [carriedMask, rowLetters, sound, status, submitGuess],
+  );
+
+  const handleTapActiveTile = useCallback(
+    (colIdx: number) => {
+      if (status !== 'playing') return;
+      // Tapping a carried green slot lets the player clear it if they ever want to try a probe word.
+      if (carriedMask[colIdx] && rowLetters[colIdx] !== '') {
+        setRowLetters((prev) => prev.map((ch, idx) => (idx === colIdx ? '' : ch)));
+        setCarriedMask((prev) => prev.map((flag, idx) => (idx === colIdx ? false : flag)));
         sound.playSelect();
       }
     },
-    [currentInput.length, sound, status, submitGuess],
+    [carriedMask, rowLetters, sound, status],
   );
 
   useEffect(() => {
@@ -298,8 +343,8 @@ export function WordleScreen({
           {Array.from({ length: MAX_GUESSES }, (_, rowIdx) => {
             const submitted = rowIdx < guesses.length;
             const isCurrent = rowIdx === guesses.length && status === 'playing';
-            const word = submitted ? guesses[rowIdx] : isCurrent ? currentInput : '';
-            const evals: TileState[] | null = submitted ? evaluateGuess(word, answer) : null;
+            const evals: TileState[] | null = submitted ? evaluateGuess(guesses[rowIdx], answer) : null;
+            const activeCursor = isCurrent ? rowLetters.findIndex((ch) => ch === '') : -1;
             return (
               <div
                 key={rowIdx}
@@ -307,15 +352,25 @@ export function WordleScreen({
                 className={`wordle-row${shakeRow === rowIdx ? ' is-shake' : ''}`}
               >
                 {Array.from({ length: WORD_LENGTH }, (_, colIdx) => {
-                  const ch = word[colIdx] ?? '';
+                  const ch = submitted ? (guesses[rowIdx][colIdx] ?? '') : isCurrent ? (rowLetters[colIdx] ?? '') : '';
+                  const isCarried = isCurrent && carriedMask[colIdx] && ch !== '';
+                  const isCursor = isCurrent && colIdx === activeCursor;
                   const tileState: TileState = evals ? evals[colIdx] : ch ? 'tbd' : 'empty';
                   return (
                     <div
                       key={colIdx}
                       role="gridcell"
-                      className={`wordle-tile wordle-tile--${tileState}`}
+                      className={`wordle-tile wordle-tile--${tileState}${isCarried ? ' wordle-tile--carried' : ''}${isCursor ? ' wordle-tile--cursor' : ''}`}
                       style={submitted ? { animationDelay: `${colIdx * 75}ms` } : undefined}
-                      aria-label={ch ? `${ch.toUpperCase()}, ${tileState}` : 'blank'}
+                      onClick={isCarried ? () => handleTapActiveTile(colIdx) : undefined}
+                      title={isCarried ? 'Locked from previous match — tap to clear' : undefined}
+                      aria-label={
+                        isCarried
+                          ? `${ch.toUpperCase()}, carried correct letter`
+                          : ch
+                            ? `${ch.toUpperCase()}, ${tileState}`
+                            : 'blank'
+                      }
                     >
                       {ch.toUpperCase()}
                     </div>

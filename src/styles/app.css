@@ -4647,6 +4647,19 @@ button.sugar-crush-banner:active {
   animation: wordle-pop 120ms ease;
 }
 
+.wordle-tile--carried {
+  border-color: #20a764;
+  background: linear-gradient(180deg, #eafff3 0%, #c8f5dc 100%);
+  color: #11663b;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 0 0 2px rgba(32, 167, 100, 0.2);
+  cursor: pointer;
+}
+
+.wordle-tile--cursor {
+  border-color: #9b5cf0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), 0 0 0 3px rgba(155, 92, 240, 0.24);
+}
+
 .wordle-tile--correct {
   background: linear-gradient(180deg, #42d488 0%, #20a764 100%);
   border-color: #147a49;

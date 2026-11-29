@@ -116,6 +116,20 @@ export function getKeyboardStates(guesses: readonly string[], answer: string): R
   return map;
 }
 
+/** Returns a 5-slot array of letters already proven exact-position green in earlier guesses. */
+export function getCarriedLetters(guesses: readonly string[], answer: string): (string | null)[] {
+  const carried: (string | null)[] = new Array(WORD_LENGTH).fill(null);
+  for (const guess of guesses) {
+    const states = evaluateGuess(guess, answer);
+    for (let i = 0; i < WORD_LENGTH; i++) {
+      if (states[i] === 'correct' && guess[i]) {
+        carried[i] = guess[i].toLowerCase();
+      }
+    }
+  }
+  return carried;
+}
+
 export function formatShareGrid(
   dayNumber: number | null,
   guesses: readonly string[],
