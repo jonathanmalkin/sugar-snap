@@ -10,11 +10,15 @@ function minBudgetWinRateFor(levelId: number): number {
   return 0.25; // Chapters 9-10 (Master / Grandmaster): 25%+
 }
 
+/** Yield to the Node macrotask queue so Vitest worker RPC heartbeats stay responsive on slower CI runners. */
+const yieldTick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
 describe('Automated playthrough solver sign-off — Saga (real move budgets)', () => {
   for (const chapter of CHAPTERS) {
-    it(`Chapter ${chapter.id} (${chapter.name}, L${chapter.levelIds[0]}–${chapter.levelIds.at(-1)}) hits budget win-rate bands with zero regressions`, () => {
+    it(`Chapter ${chapter.id} (${chapter.name}, L${chapter.levelIds[0]}–${chapter.levelIds.at(-1)}) hits budget win-rate bands with zero regressions`, async () => {
       const failures: string[] = [];
       for (const id of chapter.levelIds) {
+        await yieldTick();
         const lvl = LEVELS[id - 1];
         const cal = calibrateLevel(lvl, 16);
         expect(cal.regressions).toBe(0);
@@ -32,9 +36,10 @@ describe('Automated playthrough solver sign-off — Saga (real move budgets)', (
 
 describe('Automated playthrough solver sign-off — Endless Zen (5 tiers)', () => {
   for (const tier of ZEN_TIERS) {
-    it(`Tier ${tier.index} (${tier.name}, stages ${tier.startStage}–${tier.startStage + 20}) solves 21/21 stages with zero regressions`, () => {
+    it(`Tier ${tier.index} (${tier.name}, stages ${tier.startStage}–${tier.startStage + 20}) solves 21/21 stages with zero regressions`, async () => {
       const failures: string[] = [];
       for (let offset = 0; offset < 21; offset++) {
+        await yieldTick();
         const stage = tier.startStage + offset;
         const lvl = getZenStageLevel(stage);
         let solved = false;
