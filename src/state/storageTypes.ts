@@ -35,11 +35,16 @@ export interface WordleSaveState {
   dailyDateKey: string;
   dailyGuesses: string[];
   dailyStatus: 'playing' | 'won' | 'lost';
+  dailyHintLevel?: 0 | 1 | 2 | 3;
+  dailyDartLetters?: string[];
+  dailyRevealedIndices?: number[];
   played: number;
   won: number;
   currentStreak: number;
   maxStreak: number;
   lastCompletedDateKey: string;
+  /** Wins by attempt count (index 0 = solved in 1 try ... index 5 = solved in 6 tries). */
+  guessDistribution?: [number, number, number, number, number, number];
 }
 
 export interface PlayerSave {

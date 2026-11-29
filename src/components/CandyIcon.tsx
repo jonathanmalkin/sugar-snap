@@ -38,6 +38,7 @@ export type IconKind =
   | 'fast-forward'
   | 'undo'
   | 'wordle'
+  | 'lightbulb'
   | 'infinity'
   | 'flame';
 
@@ -775,6 +776,19 @@ function renderBody(kind: IconKind, id: string, tint?: CandyColor): ReactElement
           <text x="34" y="19.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">O</text>
           <text x="14" y="38.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">R</text>
           <text x="34" y="38.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">D</text>
+        </g>
+      );
+
+    case 'lightbulb':
+      return (
+        <g fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M18 33h12M19.5 38.5h9" />
+          <path
+            d="M17.5 29c-2.8-2.4-5.5-5.8-5.5-10a12 12 0 1 1 24 0c0 4.2-2.7 7.6-5.5 10-1.1 1-1.5 2-1.5 4h-10c0-2-.4-3-1.5-4z"
+            fill="#ffe48a"
+            fillOpacity="0.45"
+          />
+          <path d="M24 13v5M21 16h6" strokeWidth="2.4" />
         </g>
       );
 

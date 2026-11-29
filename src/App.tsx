@@ -271,6 +271,7 @@ export function App(): ReactElement {
           wordleSave={save.wordle ?? DEFAULT_WORDLE_STATE}
           sound={sound}
           musicEnabled={settings.musicEnabled}
+          colorblindMode={settings.colorblindMode}
           activeMusicTrack={activeMusicTrack}
           onCycleMusicTrack={handleCycleMusicTrack}
           onExitToMap={exitToMap}

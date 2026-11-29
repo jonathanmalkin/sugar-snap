@@ -9,11 +9,15 @@ export const DEFAULT_WORDLE_STATE: WordleSaveState = {
   dailyDateKey: '',
   dailyGuesses: [],
   dailyStatus: 'playing',
+  dailyHintLevel: 0,
+  dailyDartLetters: [],
+  dailyRevealedIndices: [],
   played: 0,
   won: 0,
   currentStreak: 0,
   maxStreak: 0,
   lastCompletedDateKey: '',
+  guessDistribution: [0, 0, 0, 0, 0, 0],
 }
 
 export const STORAGE_KEY = 'sugarsnap_save_v1'
@@ -330,15 +334,39 @@ function parseWordleState(value: unknown): WordleSaveState {
     .map((g) => g.toLowerCase())
   const dailyStatus =
     w.dailyStatus === 'won' || w.dailyStatus === 'lost' || w.dailyStatus === 'playing' ? w.dailyStatus : 'playing'
+  const rawHint = nonnegativeInteger(w.dailyHintLevel, 0)
+  const dailyHintLevel = Math.min(3, rawHint) as 0 | 1 | 2 | 3
+  const rawDarts = Array.isArray(w.dailyDartLetters) ? w.dailyDartLetters : []
+  const dailyDartLetters = rawDarts
+    .filter((c): c is string => typeof c === 'string' && /^[a-zA-Z]$/.test(c))
+    .map((c) => c.toLowerCase())
+    .slice(0, 12)
+  const rawRevealed = Array.isArray(w.dailyRevealedIndices) ? w.dailyRevealedIndices : []
+  const dailyRevealedIndices = rawRevealed
+    .filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 5)
+    .slice(0, 5)
+  const rawDist = Array.isArray(w.guessDistribution) ? w.guessDistribution : []
+  const guessDistribution: [number, number, number, number, number, number] = [
+    nonnegativeInteger(rawDist[0]),
+    nonnegativeInteger(rawDist[1]),
+    nonnegativeInteger(rawDist[2]),
+    nonnegativeInteger(rawDist[3]),
+    nonnegativeInteger(rawDist[4]),
+    nonnegativeInteger(rawDist[5]),
+  ]
   return {
     dailyDateKey: typeof w.dailyDateKey === 'string' ? w.dailyDateKey : '',
     dailyGuesses,
     dailyStatus,
+    dailyHintLevel,
+    dailyDartLetters,
+    dailyRevealedIndices,
     played: nonnegativeInteger(w.played),
     won: nonnegativeInteger(w.won),
     currentStreak: nonnegativeInteger(w.currentStreak),
     maxStreak: nonnegativeInteger(w.maxStreak),
     lastCompletedDateKey: typeof w.lastCompletedDateKey === 'string' ? w.lastCompletedDateKey : '',
+    guessDistribution,
   }
 }
 

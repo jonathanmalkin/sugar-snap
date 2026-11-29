@@ -9,8 +9,13 @@ import {
   getCarriedLetters,
   getDailyWord,
   getKeyboardStates,
+  getStructureHint,
+  getWordClue,
   isValidWordleGuess,
+  pickDartLetters,
+  pickRevealIndex,
 } from '../../wordle/wordleEngine';
+import { WORDLE_ANSWERS } from '../../wordle/words';
 
 function makeGrid(rows: string[]): Cell[][] {
   let id = 1;
@@ -164,9 +169,36 @@ describe('Wordle Engine', () => {
     expect(kb.l).toBe('absent');
   });
 
-  it('carries proven green letters down to the next row across multiple guesses', () => {
+  it('carries proven green letters down to the next row across multiple guesses and hint reveals', () => {
     expect(getCarriedLetters([], 'sugar')).toEqual([null, null, null, null, null]);
     expect(getCarriedLetters(['stare'], 'sugar')).toEqual(['s', null, null, null, null]);
     expect(getCarriedLetters(['stare', 'lunar'], 'sugar')).toEqual(['s', 'u', null, 'a', 'r']);
+    expect(getCarriedLetters(['stare'], 'sugar', [2])).toEqual(['s', null, 'g', null, null]);
+  });
+
+  it('provides non-spoiling offline clues, useful Dart letters, and valid Reveal indices for all 1,982 answers', () => {
+    expect(WORDLE_ANSWERS.length).toBeGreaterThanOrEqual(1900);
+    for (const w of WORDLE_ANSWERS) {
+      const clue = getWordClue(w);
+      expect(clue.length).toBeGreaterThan(8);
+      expect(new RegExp(`\\b${w}\\b`, 'i').test(clue)).toBe(false);
+    }
+    expect(getStructureHint('sugar')).toBe('2 vowels · all unique letters');
+    expect(getStructureHint('sweet')).toBe('2 vowels · has a repeated letter');
+
+    const darts = pickDartLetters('sugar', ['crane'], [], 3);
+    expect(darts).toHaveLength(3);
+    for (const d of darts) {
+      expect('sugar').not.toContain(d);
+      expect('crane').not.toContain(d);
+    }
+
+    const revealIdx = pickRevealIndex('sugar', ['stare'], []);
+    expect(revealIdx).not.toBeNull();
+    expect(revealIdx).not.toBe(0); // index 0 ('s') is already green from 'stare'
+
+    const cbShare = formatShareGrid(1, ['stare', 'sugar'], 'sugar', true, 2, true);
+    expect(cbShare).toContain('· 💡2');
+    expect(cbShare).toContain('🟧🟧🟧🟧🟧');
   });
 });
