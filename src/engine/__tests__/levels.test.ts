@@ -4,12 +4,12 @@ import { createGameState, createSeededRng, findValidMoves } from '../board';
 import { findMatches } from '../matcher';
 import { executeSwap } from '../resolver';
 
-describe('50-level Saga integration with engine', () => {
-  it('has 10 chapters covering all 50 unique levels', () => {
-    expect(CHAPTERS).toHaveLength(10);
-    expect(LEVELS).toHaveLength(50);
+describe('55-level Saga integration with engine', () => {
+  it('has 11 chapters covering all 55 unique levels', () => {
+    expect(CHAPTERS).toHaveLength(11);
+    expect(LEVELS).toHaveLength(55);
     const ids = LEVELS.map((l) => l.id);
-    expect(ids).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect(ids).toEqual(Array.from({ length: 55 }, (_, i) => i + 1));
   });
 
   for (const level of LEVELS) {

@@ -1,6 +1,6 @@
 import type { PraiseWord, SpecialType } from '../engine/types';
 
-export type MusicTrackId = 'funk' | 'bossa' | 'lounge' | 'lofi';
+export type MusicTrackId = 'funk' | 'bossa' | 'lounge' | 'lofi' | 'samba' | 'synthwave';
 export type MusicSelection = 'auto' | MusicTrackId;
 
 export interface MusicTrackMeta {
@@ -16,6 +16,8 @@ export const MUSIC_TRACKS: readonly MusicTrackMeta[] = [
   { id: 'bossa', label: 'Bossa Nova', subtitle: 'Sunny acoustic piano & bass', title: 'Bossa Antigua', file: 'bossa.mp3' },
   { id: 'lounge', label: 'Jazz Lounge', subtitle: 'Warm studio vibraphone', title: 'Vibing Over Venus', file: 'lounge.mp3' },
   { id: 'lofi', label: 'Lo-Fi Chill', subtitle: 'Cozy late-night chillhop', title: 'Late Night Radio', file: 'lofi.mp3' },
+  { id: 'samba', label: 'Jazz Samba', subtitle: 'Bright live Rio piano quartet', title: 'Samba Isobel', file: 'samba.mp3' },
+  { id: 'synthwave', label: 'Chill Synthwave', subtitle: 'Warm sunset analog synths', title: 'Equatorial Complex', file: 'synthwave.mp3' },
 ] as const;
 
 export function getMusicTrackMeta(id: MusicTrackId): MusicTrackMeta {
@@ -28,10 +30,11 @@ export function nextMusicTrack(current: MusicTrackId): MusicTrackId {
 }
 
 export function resolveAutoTrack(
-  screen: { name: 'map' } | { name: 'zen'; stage?: number } | { name: 'play'; levelId: number },
+  screen: { name: 'map' } | { name: 'zen'; stage?: number } | { name: 'play'; levelId: number } | { name: 'wordle' },
 ): MusicTrackId {
+  if (screen.name === 'wordle') return 'synthwave';
   if (screen.name === 'zen') {
-    const zenOrder: readonly MusicTrackId[] = ['lofi', 'bossa', 'lounge', 'funk'];
+    const zenOrder: readonly MusicTrackId[] = ['lofi', 'synthwave', 'bossa', 'samba', 'lounge', 'funk'];
     return zenOrder[(Math.max(1, screen.stage ?? 1) - 1) % zenOrder.length];
   }
   if (screen.name === 'map') return 'bossa';

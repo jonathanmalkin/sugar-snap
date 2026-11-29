@@ -517,6 +517,15 @@ export class BoardRenderer {
       }
     }
 
+    // Conveyor belt tracks drawn above jelly and beneath candies so rails & arrows stay crystal-clear.
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        if (!cell.playable || !cell.conveyorDir) continue;
+        this.drawConveyor(ctx, r, c, cell.conveyorDir, t, frame.reducedMotion);
+      }
+    }
+
     // Hint glow & selection halo.
     if (frame.hint && frame.hint.strength > 0.01) {
       const s = frame.hint.strength;
@@ -588,6 +597,15 @@ export class BoardRenderer {
           const tier = (cell.lockLayers && cell.lockLayers >= 1 && cell.lockLayers <= 3 ? cell.lockLayers : 1) as 1 | 2 | 3;
           ctx.drawImage(this.atlas.getLock(tier), ox + c * cs, oy + r * cs, cs, cs);
         }
+      }
+    }
+
+    // Crisp miniature directional seam chevrons on conveyor edges so movement direction reads even under full candies.
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        if (!cell.playable || !cell.conveyorDir) continue;
+        this.drawConveyorSeamArrow(ctx, r, c, cell.conveyorDir, t, frame.reducedMotion);
       }
     }
 
@@ -870,6 +888,112 @@ export class BoardRenderer {
     ctx.stroke();
     ctx.lineWidth = cs * 0.028;
     ctx.strokeStyle = pal.light;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Warm patisserie brass-and-caramel conveyor tile with smoothly gliding directional chevrons. */
+  private drawConveyor(
+    ctx: Ctx,
+    r: number,
+    c: number,
+    dir: 'right' | 'left' | 'up' | 'down',
+    t: number,
+    reduced: boolean,
+  ): void {
+    const { cellSize: cs, originX: ox, originY: oy } = this.layout;
+    const cx = ox + (c + 0.5) * cs;
+    const cy = oy + (r + 0.5) * cs;
+    const pad = cs * 0.055;
+    const w = cs - pad * 2;
+    const angle = dir === 'right' ? 0 : dir === 'down' ? Math.PI / 2 : dir === 'left' ? Math.PI : -Math.PI / 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    roundRectPath(ctx, -w / 2, -w / 2, w, w, cs * 0.14);
+    const bg = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
+    bg.addColorStop(0, 'rgba(214, 132, 34, 0.56)');
+    bg.addColorStop(0.5, 'rgba(156, 82, 18, 0.36)');
+    bg.addColorStop(1, 'rgba(214, 132, 34, 0.56)');
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.8, cs * 0.055);
+    ctx.strokeStyle = 'rgba(162, 82, 12, 0.85)';
+    ctx.stroke();
+
+    const railY = w * 0.41;
+    ctx.strokeStyle = 'rgba(255, 224, 130, 0.95)';
+    ctx.lineWidth = Math.max(1.5, cs * 0.048);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.46, -railY);
+    ctx.lineTo(w * 0.46, -railY);
+    ctx.moveTo(-w * 0.46, railY);
+    ctx.lineTo(w * 0.46, railY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.rect(-w * 0.42, -w * 0.34, w * 0.84, w * 0.68);
+    ctx.clip();
+
+    const phase = reduced ? 0.25 : (t * 0.85) % 1;
+    const spacing = w * 0.44;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = -1; i <= 2; i++) {
+      const x = -w * 0.44 + (i + phase) * spacing;
+      const chevW = cs * 0.13;
+      const chevH = cs * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(x - chevW * 0.5, -chevH);
+      ctx.lineTo(x + chevW * 0.5, 0);
+      ctx.lineTo(x - chevW * 0.5, chevH);
+      ctx.lineWidth = Math.max(2, cs * 0.08);
+      ctx.strokeStyle = 'rgba(110, 50, 6, 0.55)';
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.2, cs * 0.045);
+      ctx.strokeStyle = 'rgba(255, 244, 196, 0.95)';
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  /** Crisp golden direction chevron on the outgoing tile seam so Conveyor Belts read immediately even over jelly. */
+  private drawConveyorSeamArrow(
+    ctx: Ctx,
+    r: number,
+    c: number,
+    dir: 'right' | 'left' | 'up' | 'down',
+    t: number,
+    reduced: boolean,
+  ): void {
+    const { cellSize: cs, originX: ox, originY: oy } = this.layout;
+    const cx = ox + (c + 0.5) * cs;
+    const cy = oy + (r + 0.5) * cs;
+    const angle = dir === 'right' ? 0 : dir === 'down' ? Math.PI / 2 : dir === 'left' ? Math.PI : -Math.PI / 2;
+    const bob = reduced ? 0 : Math.sin(t * 4.5 + (r + c) * 0.7) * cs * 0.025;
+    const edge = cs * 0.45 + bob;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const aw = cs * 0.075;
+    const ah = cs * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(edge - aw, -ah);
+    ctx.lineTo(edge + aw * 0.55, 0);
+    ctx.lineTo(edge - aw, ah);
+    ctx.lineWidth = Math.max(2.4, cs * 0.085);
+    ctx.strokeStyle = 'rgba(92, 42, 6, 0.88)';
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.4, cs * 0.044);
+    ctx.strokeStyle = '#ffe588';
     ctx.stroke();
     ctx.restore();
   }

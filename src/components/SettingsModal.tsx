@@ -123,7 +123,7 @@ export function SettingsModal({ settings, onChange, onReset, onClose }: Settings
           />
           <Toggle
             label="Background Music"
-            detail="4 studio tracks · tap ♪ mid-level to switch"
+            detail="6 studio tracks · tap ♪ mid-level to switch"
             icon="music"
             checked={settings.musicEnabled}
             onChange={(v) => onChange({ musicEnabled: v })}

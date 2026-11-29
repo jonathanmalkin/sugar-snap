@@ -1,9 +1,9 @@
 import { ALL_CANDY_COLORS } from '../engine/types'
 import type {
-  CandyColor, ComboKind, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, PortalPair, SpecialType,
+  CandyColor, ComboKind, ConveyorBelt, GridPos, IngredientSpawnRule, IngredientType, LevelDef, ObjectiveTarget, PortalPair, SpecialType,
 } from '../engine/types'
 
-type LevelOptions = Pick<LevelDef, 'ingredientSpawns' | 'portals' | 'tutorialHint'>
+type LevelOptions = Pick<LevelDef, 'ingredientSpawns' | 'portals' | 'conveyors' | 'tutorialHint'>
 
 function countLayoutJelly(layout: string[]): number {
   let n = 0
@@ -54,6 +54,23 @@ const spawn = (type: IngredientType, count: number, spawnCols: number[], maxOnBo
 const portal = (channel: 0 | 1 | 2, fromRow: number, fromCol: number, toRow: number, toCol: number): PortalPair => ({
   channel, from: { row: fromRow, col: fromCol }, to: { row: toRow, col: toCol },
 })
+const rowBelt = (row: number, startCol: number, endCol: number, dir: 'right' | 'left'): ConveyorBelt => {
+  const path: GridPos[] = []
+  if (dir === 'right') {
+    for (let c = startCol; c <= endCol; c++) path.push({ row, col: c })
+  } else {
+    for (let c = endCol; c >= startCol; c--) path.push({ row, col: c })
+  }
+  return { path }
+}
+const rectBelt = (r1: number, c1: number, r2: number, c2: number, dir: 'cw' | 'ccw' = 'cw'): ConveyorBelt => {
+  const path: GridPos[] = []
+  for (let c = c1; c <= c2; c++) path.push({ row: r1, col: c })
+  for (let r = r1 + 1; r <= r2; r++) path.push({ row: r, col: c2 })
+  for (let c = c2 - 1; c >= c1; c--) path.push({ row: r2, col: c })
+  for (let r = r2 - 1; r > r1; r--) path.push({ row: r, col: c1 })
+  return { path: dir === 'cw' ? path : [path[0], ...path.slice(1).reverse()] }
+}
 
 export const LEVELS: LevelDef[] = [
   // Sugar Meadow
@@ -688,6 +705,88 @@ export const LEVELS: LevelDef[] = [
     ], {
       ingredientSpawns: [spawn('cherry', 3, [1, 4, 7], 2)],
       portals: [portal(0, 3, 1, 5, 7), portal(1, 3, 4, 5, 4), portal(2, 3, 7, 5, 1)],
+    }),
+
+  // Chapter 11: Mega Patisserie (Levels 51–55) — 10×10 Mega Boards & Conveyor Belts
+  level(51, 'Caramel Ribbon', '10×10 mega tray with twin conveyor ribbons', 5, 32, [8500, 18500, 33000],
+    [jelly(), licoriceOrder(8)], [
+      '..........',
+      '..2....2..',
+      '.jj.SS.jj.',
+      '.jj....jj.',
+      '..S2..2S..',
+      '..S2..2S..',
+      '.jj....jj.',
+      '.jj.SS.jj.',
+      '..2....2..',
+      '..........',
+    ], {
+      conveyors: [rowBelt(3, 0, 9, 'right'), rowBelt(6, 0, 9, 'left')],
+      tutorialHint: 'Conveyor belts glide every candy on the track one space after each turn — use them to line up giant combos!',
+    }),
+  level(52, 'Grand Carousel', 'A rotating 10×10 caramel carousel & donuts', 5, 34, [9200, 20000, 35500],
+    [ingredients('cherry', 3), jelly()], [
+      '..........',
+      '.S......S.',
+      '..jjjjjj..',
+      '..j2MM2j..',
+      '..jSjjSj..',
+      '..jSjjSj..',
+      '..j2MM2j..',
+      '..jjjjjj..',
+      '.S......S.',
+      'EEEEEEEEEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 8], 2)],
+      conveyors: [rectBelt(2, 2, 7, 7, 'cw')],
+    }),
+  level(53, 'Twin Express', 'Split-deck 10×10 conveyors & glowing warps', 5, 36, [9800, 21400, 38000],
+    [ingredients('cherry', 3), jelly()], [
+      '..........',
+      '.S.2..2.S.',
+      '..jj..jj..',
+      '..........',
+      '##########',
+      '.C.sMMs.C.',
+      '..j2jj2j..',
+      '.jj....jj.',
+      '..s.22.s..',
+      'EEEEEEEEEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 8], 2)],
+      portals: [portal(0, 3, 1, 5, 2), portal(1, 3, 4, 5, 4), portal(2, 3, 8, 5, 7)],
+      conveyors: [rowBelt(2, 0, 9, 'right'), rowBelt(7, 0, 9, 'left')],
+    }),
+  level(54, 'Velvet Factory', 'Dual counter-spinning 10×10 conveyor loops', 6, 38, [10600, 23200, 41500],
+    [comboOrder('striped-wrapped', 'Striped + Wrapped', 1), jelly(), licoriceOrder(8)], [
+      '..........',
+      '.C..SS..C.',
+      '.jjjjjjjj.',
+      '.j2MjjM2j.',
+      '.jS.jj.Sj.',
+      '.jS.jj.Sj.',
+      '.j2MjjM2j.',
+      '.jjjjjjjj.',
+      '.C..SS..C.',
+      '..........',
+    ], {
+      conveyors: [rectBelt(2, 1, 7, 4, 'cw'), rectBelt(2, 5, 7, 8, 'ccw')],
+    }),
+  level(55, 'Mega Grandmaster', 'The 10×10 patisserie crown & carousel ring', 6, 42, [12000, 26000, 46500],
+    [ingredients('cherry', 3), comboOrder('seeker-striped', 'Fish + Striped', 1), jelly()], [
+      '..........',
+      '.jjjjjjjj.',
+      '.jC.22.Cj.',
+      '.j.sKKs.j.',
+      '.j2jMMj2j.',
+      '.j2jMMj2j.',
+      '.j.sKKs.j.',
+      '.jC.22.Cj.',
+      '.jjjjjjjj.',
+      'EEEEEEEEEE',
+    ], {
+      ingredientSpawns: [spawn('cherry', 3, [1, 4, 8], 2)],
+      conveyors: [rectBelt(1, 1, 8, 8, 'cw')],
     }),
 ]
 

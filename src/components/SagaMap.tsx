@@ -11,6 +11,7 @@ export interface SagaMapProps {
   reducedMotion: boolean;
   onPlayLevel: (levelId: number) => void;
   onPlayZen: () => void;
+  onPlayWordle: () => void;
   onOpenSettings: () => void;
 }
 
@@ -26,7 +27,7 @@ function initialWidth(): number {
   return typeof window === 'undefined' ? 1024 : window.innerWidth || 1024;
 }
 
-export function SagaMap({ save, reducedMotion, onPlayLevel, onPlayZen, onOpenSettings }: SagaMapProps): ReactElement {
+export function SagaMap({ save, reducedMotion, onPlayLevel, onPlayZen, onPlayWordle, onOpenSettings }: SagaMapProps): ReactElement {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialWidth);
   const totalStars = getTotalStars(save);
@@ -254,6 +255,20 @@ export function SagaMap({ save, reducedMotion, onPlayLevel, onPlayZen, onOpenSet
           <span className="saga-cta__text" aria-hidden="true">
             <span className="saga-cta__label">Endless Zen</span>
             <span className="saga-cta__name">{zenSub}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="saga-cta saga-cta--wordle"
+          onClick={onPlayWordle}
+          aria-label="Wordle — Daily and Unlimited 5-letter word game"
+        >
+          <span className="saga-cta__jewel saga-cta__jewel--wordle" aria-hidden="true">
+            <CandyIcon kind="wordle" size={30} />
+          </span>
+          <span className="saga-cta__text" aria-hidden="true">
+            <span className="saga-cta__label">Wordle</span>
+            <span className="saga-cta__name">Daily &amp; Unlimited</span>
           </span>
         </button>
       </div>

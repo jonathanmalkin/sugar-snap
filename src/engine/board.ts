@@ -4,6 +4,8 @@ import type {
   Candy,
   CandyColor,
   Cell,
+  ConveyorBelt,
+  ConveyorDir,
   GameState,
   GridPos,
   IngredientType,
@@ -182,7 +184,36 @@ function parseLayout(level: LevelDef, ids: IdCounter): Cell[][] {
       inCell.portalIn = portal.channel;
     }
   }
+  stampConveyors(grid, level.conveyors);
   return grid;
+}
+
+function stepConveyorDir(from: GridPos, to: GridPos, prev?: GridPos): ConveyorDir {
+  const dr = to.row - from.row;
+  const dc = to.col - from.col;
+  if (Math.abs(dr) + Math.abs(dc) === 1) {
+    if (dc > 0) return 'right';
+    if (dc < 0) return 'left';
+    return dr > 0 ? 'down' : 'up';
+  }
+  if (dr === 0 && Math.abs(dc) > 1) return dc < 0 ? 'right' : 'left';
+  if (dc === 0 && Math.abs(dr) > 1) return dr < 0 ? 'down' : 'up';
+  if (prev) return stepConveyorDir(prev, from);
+  return 'right';
+}
+
+function stampConveyors(grid: Cell[][], conveyors?: ConveyorBelt[]): void {
+  for (const belt of conveyors ?? []) {
+    const len = belt.path.length;
+    if (len < 2) continue;
+    for (let i = 0; i < len; i++) {
+      const from = belt.path[i];
+      const to = belt.path[(i + 1) % len];
+      const prev = belt.path[(i - 1 + len) % len];
+      const cell = grid[from.row]?.[from.col];
+      if (cell?.playable) cell.conveyorDir = stepConveyorDir(from, to, prev);
+    }
+  }
 }
 
 interface IdCounter {
@@ -294,7 +325,9 @@ export function applyBakersGift(
 }
 
 export function restoreZenState(level: LevelDef, zen: ZenSaveState): GameState {
-  return createStateFromGrid(level, cloneGrid(zen.grid), {
+  const grid = cloneGrid(zen.grid);
+  stampConveyors(grid, level.conveyors);
+  return createStateFromGrid(level, grid, {
     score: zen.score,
     maxCascade: zen.maxCascade,
     totalMovesMade: zen.totalMovesMade,

@@ -36,6 +36,8 @@ export type IconKind =
   | 'seeker'
   | 'licorice'
   | 'fast-forward'
+  | 'undo'
+  | 'wordle'
   | 'infinity'
   | 'flame';
 
@@ -751,6 +753,28 @@ function renderBody(kind: IconKind, id: string, tint?: CandyColor): ReactElement
         <g fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
           <path d="M9 12.5L23.5 24 9 35.5z" />
           <path d="M23.5 12.5L38 24 23.5 35.5z" />
+        </g>
+      );
+
+    case 'undo':
+      return (
+        <g fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 14 8 21l8 7" />
+          <path d="M9.5 21H27a11 11 0 1 1 0 22h-5" />
+        </g>
+      );
+
+    case 'wordle':
+      return (
+        <g>
+          <rect x="6" y="7" width="16" height="16" rx="4" fill="#2cbf78" stroke="#147a49" strokeWidth="1.8" />
+          <rect x="26" y="7" width="16" height="16" rx="4" fill="#f3b61f" stroke="#a67200" strokeWidth="1.8" />
+          <rect x="6" y="26" width="16" height="16" rx="4" fill="#9a83a8" stroke="#624e70" strokeWidth="1.8" />
+          <rect x="26" y="26" width="16" height="16" rx="4" fill="#2cbf78" stroke="#147a49" strokeWidth="1.8" />
+          <text x="14" y="19.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">W</text>
+          <text x="34" y="19.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">O</text>
+          <text x="14" y="38.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">R</text>
+          <text x="34" y="38.5" textAnchor="middle" fill="#fff" fontSize="11.5" fontWeight="900" fontFamily="system-ui, sans-serif">D</text>
         </g>
       );
 

@@ -836,21 +836,73 @@ function collectIngredients(ctx: ResolveContext): boolean {
   return events.length > 0;
 }
 
-/** Gravity → exits → wrapped second stages → cascades, until nothing changes. Returns the last cascade number. */
-export function settleBoard(ctx: ResolveContext, startCascade: number): number {
+function areObjectivesMet(s: GameState): boolean {
+  if (s.objectives.length === 0) return false;
+  refreshObjectives(s);
+  return s.objectives.every((o) => o.completed);
+}
+
+/** Advance every Conveyor Belt 1 tile along its closed path for all unlocked, unobstructed cells. */
+function advanceConveyors(ctx: ResolveContext): boolean {
+  const belts = ctx.s.level.conveyors;
+  if (!belts || belts.length === 0) return false;
+  const grid = ctx.s.grid;
+  const moves: Array<{ candyId: number; from: GridPos; to: GridPos; wrapped?: boolean; candy: Candy }> = [];
+  for (const belt of belts) {
+    const seen = new Set<string>();
+    const slots: Cell[] = [];
+    for (const pos of belt.path) {
+      const key = posKey(pos);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const cell = getCell(grid, pos);
+      if (canHoldCandy(cell) && !cell.locked) slots.push(cell);
+    }
+    if (slots.length < 2) continue;
+    const prevCandies = slots.map((c) => c.candy);
+    for (let i = 0; i < slots.length; i++) {
+      const fromCell = slots[i];
+      const toCell = slots[(i + 1) % slots.length];
+      const candy = prevCandies[i];
+      toCell.candy = candy;
+      if (candy) {
+        const dist = Math.abs(toCell.row - fromCell.row) + Math.abs(toCell.col - fromCell.col);
+        moves.push({
+          candyId: candy.id,
+          from: { row: fromCell.row, col: fromCell.col },
+          to: { row: toCell.row, col: toCell.col },
+          ...(dist > 1 ? { wrapped: true } : {}),
+          candy: { ...candy },
+        });
+      }
+    }
+  }
+  if (!moves.length) return false;
+  pushPhase(ctx, 'conveyor', [{ type: 'conveyor', moves }]);
+  return true;
+}
+
+/** Gravity → exits → wrapped second stages → cascades, until nothing changes (or win criteria met when stopOnWin is true). */
+export function settleBoard(ctx: ResolveContext, startCascade: number, stopOnWin = false): number {
   let cascade = startCascade;
   for (let guard = 0; guard < 1000; guard++) {
+    if (stopOnWin && areObjectivesMet(ctx.s)) break;
     const moves = applyGravity(ctx);
     if (moves.length) pushPhase(ctx, 'gravity', [{ type: 'gravity', moves }]);
-    if (collectIngredients(ctx)) continue;
+    if (collectIngredients(ctx)) {
+      if (stopOnWin && areObjectivesMet(ctx.s)) break;
+      continue;
+    }
     if (ctx.pending.size) {
       fireSecondStages(ctx);
+      if (stopOnWin && areObjectivesMet(ctx.s)) break;
       continue;
     }
     const groups = findMatches(ctx.s.grid);
     if (!groups.length) break;
     cascade++;
     processMatchStep(ctx, groups, cascade);
+    if (stopOnWin && areObjectivesMet(ctx.s)) break;
   }
   return cascade;
 }
@@ -945,14 +997,26 @@ export function executeSwap(
   if (isSpecialComboPair(toCell.candy, fromCell.candy)) {
     ctx.maxCascade = Math.max(ctx.maxCascade, 1);
     executeCombo(ctx, from, to);
-    settleBoard(ctx, 1);
+    if (!areObjectivesMet(s)) settleBoard(ctx, 1, true);
   } else {
     const groups = findMatches(s.grid, [from, to]);
     if (groups.length) {
       processMatchStep(ctx, groups, 1);
-      settleBoard(ctx, 1);
+      if (!areObjectivesMet(s)) settleBoard(ctx, 1, true);
     } else if (free) {
-      settleBoard(ctx, 0);
+      if (!areObjectivesMet(s)) settleBoard(ctx, 0, true);
+    }
+  }
+  if (!areObjectivesMet(s) && advanceConveyors(ctx)) {
+    // Resolve any Donut that rode into an exit or any match formed by the belt shift.
+    if (collectIngredients(ctx) && !areObjectivesMet(s)) {
+      settleBoard(ctx, 0, true);
+    } else if (!areObjectivesMet(s)) {
+      const beltGroups = findMatches(s.grid);
+      if (beltGroups.length) {
+        processMatchStep(ctx, beltGroups, 1);
+        if (!areObjectivesMet(s)) settleBoard(ctx, 1, true);
+      }
     }
   }
   return finishTurn(ctx);
@@ -969,7 +1033,7 @@ export function applyHammerBooster(state: GameState, target: GridPos, rng: () =>
   damageCell(ctx, wave, target, 'blast');
   runActivationQueue(ctx, wave);
   pushPhase(ctx, 'clear', events);
-  settleBoard(ctx, 0);
+  if (!areObjectivesMet(ctx.s)) settleBoard(ctx, 0, true);
   return finishTurn(ctx);
 }
 

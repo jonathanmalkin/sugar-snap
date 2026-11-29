@@ -28,6 +28,7 @@ interface Snapshot {
   stars: 0 | 1 | 2 | 3;
   activeBooster: BoosterType | null;
   isAnimating: boolean;
+  canUndo: boolean;
 }
 
 /** Mirrors the `onLevelEnd` payload of `GameControllerOptions`. */
@@ -97,6 +98,7 @@ function snapshotFrom(state: GameState): Snapshot {
     stars: 0,
     activeBooster: null,
     isAnimating: false,
+    canUndo: false,
   };
 }
 
@@ -108,6 +110,7 @@ function sameSnapshot(a: Snapshot, b: Snapshot): boolean {
     a.stars !== b.stars ||
     a.activeBooster !== b.activeBooster ||
     a.isAnimating !== b.isAnimating ||
+    a.canUndo !== b.canUndo ||
     a.objectives.length !== b.objectives.length
   ) {
     return false;
@@ -166,6 +169,7 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     stars: 0,
     activeBooster: null,
     isAnimating: false,
+    canUndo: false,
   }));
   const [modal, setModal] = useState<ModalState>(showIntro && !isZen ? { kind: 'intro' } : { kind: 'none' });
   const [activeBooster, setActiveBooster] = useState<BoosterType | null>(null);
@@ -410,15 +414,24 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     controllerRef.current?.setActiveBooster(null);
   }, []);
 
-  // Escape cancels an armed booster (hardware keyboards / Magic Keyboard).
+  const undoMove = useCallback(() => {
+    controllerRef.current?.undoLastMove();
+  }, []);
+
+  // Escape cancels an armed booster; Cmd/Ctrl+Z triggers 1-Tap Undo.
   useEffect(() => {
-    if (!activeBooster) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancelBooster();
+      if (e.key === 'Escape' && activeBooster) {
+        cancelBooster();
+      } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        if (!overlayOpen && modal.kind === 'none' && controllerRef.current?.undoLastMove()) {
+          e.preventDefault();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeBooster, cancelBooster]);
+  }, [activeBooster, cancelBooster, overlayOpen, modal.kind]);
 
   /* ---------- derived ---------- */
 
@@ -479,6 +492,17 @@ export function GameScreen(props: GameScreenProps): ReactElement {
               <span className="icon-btn__label">Retry</span>
             </button>
           )}
+          <button
+            type="button"
+            className="icon-btn icon-btn--undo"
+            onClick={undoMove}
+            aria-label="Undo last move"
+            title="Undo last move"
+            disabled={!snapshot.canUndo || snapshot.isAnimating || !playing || modal.kind !== 'none'}
+          >
+            <CandyIcon kind="undo" size={22} />
+            <span className="icon-btn__label">Undo</span>
+          </button>
           <button
             type="button"
             className={`icon-btn music-switch-btn${save.settings.musicEnabled ? '' : ' is-muted'}`}

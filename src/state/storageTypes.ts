@@ -31,6 +31,17 @@ export interface ZenSaveState {
   ingredientsRemainingToSpawn?: IngredientType[];
 }
 
+export interface WordleSaveState {
+  dailyDateKey: string;
+  dailyGuesses: string[];
+  dailyStatus: 'playing' | 'won' | 'lost';
+  played: number;
+  won: number;
+  currentStreak: number;
+  maxStreak: number;
+  lastCompletedDateKey: string;
+}
+
 export interface PlayerSave {
   highestUnlockedLevel: number;
   levels: Record<number, LevelProgress>;
@@ -43,5 +54,6 @@ export interface PlayerSave {
   zenBestScore: number;
   zenBestCascade: number;
   zenState: ZenSaveState | null;
+  wordle?: WordleSaveState;
   settings: UserSettings;
 }

@@ -5,8 +5,10 @@ import type { BoosterType } from './engine/types';
 import { GameScreen, type LevelWinRecord } from './components/GameScreen';
 import { SagaMap } from './components/SagaMap';
 import { SettingsModal } from './components/SettingsModal';
+import { WordleScreen } from './components/WordleScreen';
 import { LEVELS } from './levels';
 import {
+  DEFAULT_WORDLE_STATE,
   STORAGE_KEY,
   clearZenSession,
   consumeBooster,
@@ -18,15 +20,17 @@ import {
   resetWinStreak,
   saveZenSession,
   savePlayerData,
+  saveWordleProgress,
   setZenStage,
   updateUserSettings,
 } from './state/storage';
-import type { PlayerSave, UserSettings, ZenSaveState } from './state/storageTypes';
+import type { PlayerSave, UserSettings, WordleSaveState, ZenSaveState } from './state/storageTypes';
 
 type Screen =
   | { name: 'map' }
   | { name: 'play'; levelId: number; showIntro: boolean }
-  | { name: 'zen'; stage: number };
+  | { name: 'zen'; stage: number }
+  | { name: 'wordle' };
 
 /* One sound engine for the life of the page (survives StrictMode remounts). */
 let soundSingleton: ISoundEngine | null = null;
@@ -159,6 +163,17 @@ export function App(): ReactElement {
     setScreen({ name: 'map' });
   }, []);
 
+  const playWordle = useCallback(() => {
+    setSessionTrackOverride(null);
+    setScreen({ name: 'wordle' });
+  }, []);
+
+  const handleSaveWordle = useCallback((wordle: WordleSaveState) => {
+    const { save: next } = mutateSave((latest) => ({ save: saveWordleProgress(latest, wordle), result: undefined }));
+    saveRef.current = next;
+    setSave(next);
+  }, []);
+
   /* ---------- save mutations ---------- */
 
   const handleBoosterConsumed = useCallback((booster: BoosterType) => {
@@ -248,7 +263,19 @@ export function App(): ReactElement {
           reducedMotion={settings.reducedMotion}
           onPlayLevel={playLevel}
           onPlayZen={() => playZen()}
+          onPlayWordle={playWordle}
           onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : screen.name === 'wordle' ? (
+        <WordleScreen
+          wordleSave={save.wordle ?? DEFAULT_WORDLE_STATE}
+          sound={sound}
+          musicEnabled={settings.musicEnabled}
+          activeMusicTrack={activeMusicTrack}
+          onCycleMusicTrack={handleCycleMusicTrack}
+          onExitToMap={exitToMap}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onSaveWordle={handleSaveWordle}
         />
       ) : (
         <GameScreen

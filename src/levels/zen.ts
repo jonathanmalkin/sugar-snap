@@ -4,6 +4,8 @@ import type {
   CandyColor,
   ChapterDef,
   ComboKind,
+  ConveyorBelt,
+  GridPos,
   IngredientSpawnRule,
   LevelDef,
   ObjectiveTarget,
@@ -154,15 +156,35 @@ interface BoardTemplate {
   id: string
   minTier: number
   maxTier: number
-  /** 9 strings of length 9: '.' playable, '#' cutout. */
+  /** Grid rows of equal length (9×9 or 10×10): '.' playable, '#' cutout. */
   mask: string[]
   portals?: PortalPair[]
+  conveyors?: ConveyorBelt[]
   /** Preferred columns to spawn Donut ingredients (always top-open). */
   donutCols: number[]
   /** True when the bottom row has clean playable chutes for Donut drops. */
   supportsDonuts: boolean
   /** True on templates with narrow 4-wide islands where 5-in-a-line Color Bombs are geometrically restricted. */
   narrowIslands?: boolean
+}
+
+function makeRowBelt(row: number, cols: number, dir: 'right' | 'left'): ConveyorBelt {
+  const path: GridPos[] = []
+  if (dir === 'right') {
+    for (let c = 0; c < cols; c++) path.push({ row, col: c })
+  } else {
+    for (let c = cols - 1; c >= 0; c--) path.push({ row, col: c })
+  }
+  return { path }
+}
+
+function makeRectBelt(r1: number, c1: number, r2: number, c2: number): ConveyorBelt {
+  const path: GridPos[] = []
+  for (let c = c1; c <= c2; c++) path.push({ row: r1, col: c })
+  for (let r = r1 + 1; r <= r2; r++) path.push({ row: r, col: c2 })
+  for (let c = c2 - 1; c >= c1; c--) path.push({ row: r2, col: c })
+  for (let r = r2 - 1; r > r1; r--) path.push({ row: r, col: c1 })
+  return { path }
 }
 
 const TEMPLATES: readonly BoardTemplate[] = [
@@ -407,6 +429,46 @@ const TEMPLATES: readonly BoardTemplate[] = [
     donutCols: [1, 3, 5, 7],
     supportsDonuts: true,
   },
+  {
+    id: 'mega-ribbons-10x10',
+    minTier: 3,
+    maxTier: 5,
+    mask: [
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+    ],
+    conveyors: [makeRowBelt(3, 10, 'right'), makeRowBelt(6, 10, 'left')],
+    donutCols: [1, 4, 8],
+    supportsDonuts: true,
+  },
+  {
+    id: 'mega-carousel-10x10',
+    minTier: 4,
+    maxTier: 5,
+    mask: [
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+      '..........',
+    ],
+    conveyors: [makeRectBelt(2, 2, 7, 7)],
+    donutCols: [1, 4, 8],
+    supportsDonuts: true,
+  },
 ]
 
 const COLOR_LABELS: Record<CandyColor, string> = {
@@ -464,15 +526,19 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
       : tier.colorCount
   const colors = ALL_CANDY_COLORS.slice(0, colorCount)
 
-  const rows = 9
-  const cols = 9
+  const rows = tpl.mask.length
+  const cols = tpl.mask[0]?.length ?? 9
   const grid: string[][] = tpl.mask.map((line) => line.split(''))
 
-  // Protect portal cells and top refill row from solid blockers so flow never deadlocks.
+  // Protect portal cells, conveyor tracks, and top refill row from solid blockers so flow never deadlocks.
   const portalCells = new Set<string>()
   for (const p of tpl.portals ?? []) {
     portalCells.add(posKey(p.from.row, p.from.col))
     portalCells.add(posKey(p.to.row, p.to.col))
+  }
+  const conveyorCells = new Set<string>()
+  for (const belt of tpl.conveyors ?? []) {
+    for (const p of belt.path) conveyorCells.add(posKey(p.row, p.col))
   }
 
   // Decide puzzle archetype (varied every stage while respecting tier mechanics).
@@ -482,13 +548,15 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
   const hasLicorice = tier.index >= 2 && (stage % 2 === 1 || tier.index >= 3)
   const hasChocolate = tier.index >= 3 && rng() < 0.65
 
-  // Collect symmetric interior pairs (rows 1..7) for pleasing Candy Crush geometry.
+  // Collect symmetric interior pairs (rows 1..rows-2) for pleasing Candy Crush geometry.
   const innerPairs: Array<[number, number, number]> = []
-  for (let r = 1; r <= 7; r++) {
-    for (let c = 0; c <= 4; c++) {
-      const mirror = 8 - c
+  const halfCols = Math.floor((cols - 1) / 2)
+  for (let r = 1; r <= rows - 2; r++) {
+    for (let c = 0; c <= halfCols; c++) {
+      const mirror = cols - 1 - c
       if (grid[r][c] !== '.' || grid[r][mirror] !== '.') continue
       if (portalCells.has(posKey(r, c)) || portalCells.has(posKey(r, mirror))) continue
+      if (conveyorCells.has(posKey(r, c)) || conveyorCells.has(posKey(r, mirror))) continue
       innerPairs.push([r, c, mirror])
     }
   }
@@ -562,9 +630,9 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
   if (hasJelly) {
     const jellyTargetPairs = Math.min(18, 6 + tier.index * 3)
     let placedPairs = 0
-    for (let r = 2; r <= 7 && placedPairs < jellyTargetPairs; r++) {
-      for (let c = 0; c <= 4 && placedPairs < jellyTargetPairs; c++) {
-        const m = 8 - c
+    for (let r = 2; r <= rows - 2 && placedPairs < jellyTargetPairs; r++) {
+      for (let c = 0; c <= halfCols && placedPairs < jellyTargetPairs; c++) {
+        const m = cols - 1 - c
         const a = grid[r][c]
         const b = grid[r][m]
         if ((a === '.' || (tier.index >= 3 && a === 'S')) && (b === '.' || (tier.index >= 3 && b === 'S'))) {
@@ -692,5 +760,6 @@ export function getZenStageLevel(stageNumber: number): LevelDef {
     layout: grid.map((r) => r.join('')),
     ...(ingredientSpawns ? { ingredientSpawns } : {}),
     ...(tpl.portals ? { portals: tpl.portals } : {}),
+    ...(tpl.conveyors ? { conveyors: tpl.conveyors } : {}),
   }
 }

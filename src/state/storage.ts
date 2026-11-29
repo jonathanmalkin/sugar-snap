@@ -3,7 +3,18 @@ import { ALL_CANDY_COLORS } from '../engine/types'
 import type { BoosterType, Cell, IngredientType, SpecialType } from '../engine/types'
 import { LEVELS } from '../levels/levels'
 import { ZEN_LEVEL, getZenStageLevel } from '../levels/zen'
-import type { LevelProgress, PlayerSave, UserSettings, ZenSaveState } from './storageTypes'
+import type { LevelProgress, PlayerSave, UserSettings, WordleSaveState, ZenSaveState } from './storageTypes'
+
+export const DEFAULT_WORDLE_STATE: WordleSaveState = {
+  dailyDateKey: '',
+  dailyGuesses: [],
+  dailyStatus: 'playing',
+  played: 0,
+  won: 0,
+  currentStreak: 0,
+  maxStreak: 0,
+  lastCompletedDateKey: '',
+}
 
 export const STORAGE_KEY = 'sugarsnap_save_v1'
 
@@ -32,6 +43,7 @@ export function createDefaultSave(): PlayerSave {
     zenBestScore: 0,
     zenBestCascade: 0,
     zenState: null,
+    wordle: { ...DEFAULT_WORDLE_STATE },
     settings: { ...DEFAULT_SETTINGS },
   }
 }
@@ -62,7 +74,7 @@ function volumeSetting(value: unknown, fallback: number): number {
     : fallback
 }
 
-const VALID_MUSIC_SELECTIONS: readonly MusicSelection[] = ['auto', 'funk', 'bossa', 'lounge', 'lofi']
+const VALID_MUSIC_SELECTIONS: readonly MusicSelection[] = ['auto', 'funk', 'bossa', 'lounge', 'lofi', 'samba', 'synthwave']
 
 function musicTrackSetting(value: unknown, fallback: MusicSelection): MusicSelection {
   return typeof value === 'string' && VALID_MUSIC_SELECTIONS.some((t) => t === value)
@@ -199,6 +211,7 @@ export function loadSave(): PlayerSave {
     save.zenBestScore = nonnegativeInteger(data.zenBestScore)
     save.zenBestCascade = nonnegativeInteger(data.zenBestCascade)
     save.zenState = parseZenState(data.zenState)
+    save.wordle = parseWordleState(data.wordle)
     save.settings = mergeSettings(data.settings, DEFAULT_SETTINGS)
     return save
   } catch {
@@ -306,6 +319,31 @@ export function consumeBooster(save: PlayerSave, booster: BoosterType): PlayerSa
 
 export function updateUserSettings(save: PlayerSave, partial: Partial<UserSettings>): PlayerSave {
   return { ...save, settings: mergeSettings(partial, save.settings) }
+}
+
+function parseWordleState(value: unknown): WordleSaveState {
+  const w = asRecord(value)
+  const rawGuesses = Array.isArray(w.dailyGuesses) ? w.dailyGuesses : []
+  const dailyGuesses = rawGuesses
+    .filter((g): g is string => typeof g === 'string' && /^[a-zA-Z]{5}$/.test(g))
+    .slice(0, 6)
+    .map((g) => g.toLowerCase())
+  const dailyStatus =
+    w.dailyStatus === 'won' || w.dailyStatus === 'lost' || w.dailyStatus === 'playing' ? w.dailyStatus : 'playing'
+  return {
+    dailyDateKey: typeof w.dailyDateKey === 'string' ? w.dailyDateKey : '',
+    dailyGuesses,
+    dailyStatus,
+    played: nonnegativeInteger(w.played),
+    won: nonnegativeInteger(w.won),
+    currentStreak: nonnegativeInteger(w.currentStreak),
+    maxStreak: nonnegativeInteger(w.maxStreak),
+    lastCompletedDateKey: typeof w.lastCompletedDateKey === 'string' ? w.lastCompletedDateKey : '',
+  }
+}
+
+export function saveWordleProgress(save: PlayerSave, wordle: WordleSaveState): PlayerSave {
+  return { ...save, wordle: parseWordleState(wordle) }
 }
 
 export function resetPlayerSave(): PlayerSave {

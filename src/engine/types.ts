@@ -42,6 +42,13 @@ export interface PortalPair {
   to: GridPos;
 }
 
+export type ConveyorDir = 'right' | 'left' | 'up' | 'down';
+
+export interface ConveyorBelt {
+  /** Ordered closed loop of playable cells; after each turn, candies advance 1 step along the path. */
+  path: GridPos[];
+}
+
 export interface Candy {
   id: number;
   color: CandyColor | 'none'; // 'none' for color-bomb, ingredient, or licorice swirl
@@ -66,6 +73,8 @@ export interface Cell {
   portalOut?: 0 | 1 | 2;
   /** Visual portal channel if candies emerge INTO the top of this cell from a paired portal. */
   portalIn?: 0 | 1 | 2;
+  /** Visual conveyor arrow direction leaving this cell when part of a ConveyorBelt. */
+  conveyorDir?: ConveyorDir;
   candy: Candy | null;
 }
 
@@ -130,6 +139,8 @@ export interface LevelDef {
   ingredientSpawns?: IngredientSpawnRule[];
   /** Optional paired Teleporter Portals routing falling candies/donuts across split islands. */
   portals?: PortalPair[];
+  /** Optional Conveyor Belts that glide candies 1 tile along a loop after every turn. */
+  conveyors?: ConveyorBelt[];
   tutorialHint?: string;
   /** 'zen' disables move limits, losses, and sugar-crush for unlimited-move puzzle flow. */
   mode?: 'saga' | 'zen';
@@ -201,6 +212,16 @@ export type AnimationEvent =
         candy: Candy;
       }>;
     }
+  | {
+      type: 'conveyor';
+      moves: Array<{
+        candyId: number;
+        from: GridPos;
+        to: GridPos;
+        wrapped?: boolean;
+        candy: Candy;
+      }>;
+    }
   | { type: 'shuffle'; mappings: Array<{ candyId: number; from: GridPos; to: GridPos }> }
   | { type: 'callout'; text: PraiseWord; pos?: GridPos; cascade: number }
   | { type: 'booster-hammer'; pos: GridPos }
@@ -213,6 +234,7 @@ export type PhaseKind =
   | 'combo'
   | 'wrapped-second'
   | 'gravity'
+  | 'conveyor'
   | 'chocolate'
   | 'shuffle'
   | 'sugar-crush';

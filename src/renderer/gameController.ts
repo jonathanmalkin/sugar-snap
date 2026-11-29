@@ -10,6 +10,7 @@ import {
   applyShuffleBooster,
   calculateStars,
   cloneGrid,
+  cloneState,
   executeSugarCrush,
   executeSwap,
   findValidMoves,
@@ -50,6 +51,7 @@ export interface GameControllerOptions {
     stars: 0 | 1 | 2 | 3;
     activeBooster: BoosterType | null;
     isAnimating: boolean;
+    canUndo: boolean;
   }) => void;
   onBoosterConsumed: (booster: BoosterType) => void;
   /** Fires as soon as the final win/loss state is computed (before finale animation ends) so progress persists immediately. */
@@ -181,6 +183,7 @@ export class GameController {
   private resolvedNotified = false;
   private inputPaused = false;
   private cometIndex = 0;
+  private undoStack: GameState[] = [];
 
   private resizeObserver: ResizeObserver | null = null;
 
@@ -323,12 +326,36 @@ export class GameController {
       return false;
     }
     if (!result.valid) return false;
-    if (this.activeBooster) this.activeBooster = null;
+    this.activeBooster = null;
     this.bufferedSwap = null;
+    this.undoStack = [];
     this.deselect();
     this.sound.playBooster();
     this.opts.onBoosterConsumed('shuffle');
     void this.runResult(result);
+    return true;
+  }
+
+  /** Reverts the most recent regular swap so an accidental slip can be fixed cleanly. */
+  undoLastMove(): boolean {
+    if (!this.canInteract() || this.undoStack.length === 0) return false;
+    const prev = this.undoStack.pop()!;
+    this.bufferedSwap = null;
+    this.activeBooster = null;
+    this.deselect();
+    this.idle = 0;
+    this.hintMove = undefined;
+    this.hintIds = null;
+    this.hintStrength = 0;
+    this.dying = [];
+    this.oozes = [];
+    this.state = prev;
+    this.finalSync();
+    this.sound.playSelect();
+    if (this.state.level.mode === 'zen') {
+      this.emitZenSnapshotFor(this.state);
+    }
+    this.emit();
     return true;
   }
 
@@ -348,6 +375,7 @@ export class GameController {
     this.pointer = null;
     this.bufferedSwap = null;
     this.activeBooster = null;
+    this.undoStack = [];
     this.idle = 0;
     this.hintMove = undefined;
     this.hintIds = null;
@@ -825,6 +853,9 @@ export class GameController {
           break;
         case 'gravity':
           await this.animGravity(ph);
+          break;
+        case 'conveyor':
+          await this.animConveyor(ph);
           break;
         case 'chocolate':
           await this.animChocolate(ph);
@@ -1451,6 +1482,61 @@ export class GameController {
     await this.wait(maxEnd + 0.05);
   }
 
+  /* ------------------------------ conveyor ----------------------------- */
+
+  private async animConveyor(ph: ResolutionPhase): Promise<void> {
+    const moves: Extract<AnimationEvent, { type: 'conveyor' }>['moves'] = [];
+    for (const e of ph.events) {
+      if (e.type === 'conveyor') moves.push(...e.moves);
+      else this.handleMisc(e, 0);
+    }
+    if (!moves.length) {
+      await this.wait(0.04);
+      return;
+    }
+    const items: Array<{ v: CandyVisual; sx: number; sy: number; tx: number; ty: number; wrapped: boolean }> = [];
+    for (const m of moves) {
+      let v = this.visuals.get(m.candyId);
+      if (!v) {
+        v = this.makeVisual(m.candy, m.from.row, m.from.col);
+        this.visuals.set(m.candyId, v);
+      }
+      v.candy = m.candy;
+      items.push({ v, sx: m.from.col, sy: m.from.row, tx: m.to.col, ty: m.to.row, wrapped: !!m.wrapped });
+    }
+    this.sound.playLand(0.28);
+    const dur = this.reducedMotion ? 0.14 : 0.22;
+    await this.tween(dur, (p) => {
+      const e = easeInOutCubic(p);
+      for (const it of items) {
+        if (it.wrapped) {
+          // Wrap cleanly across belt edges without flying backwards over the whole board.
+          const dx = Math.sign(it.sx - it.tx);
+          const dy = Math.sign(it.sy - it.ty);
+          if (p < 0.5) {
+            const half = p / 0.5;
+            it.v.x = it.sx + dx * 0.42 * half;
+            it.v.y = it.sy + dy * 0.42 * half;
+            it.v.alpha = 1 - half;
+          } else {
+            const half = (p - 0.5) / 0.5;
+            it.v.x = it.tx - dx * 0.42 * (1 - half);
+            it.v.y = it.ty - dy * 0.42 * (1 - half);
+            it.v.alpha = half;
+          }
+        } else {
+          it.v.x = it.sx + (it.tx - it.sx) * e;
+          it.v.y = it.sy + (it.ty - it.sy) * e;
+        }
+      }
+    });
+    for (const it of items) {
+      it.v.x = it.tx;
+      it.v.y = it.ty;
+      it.v.alpha = 1;
+    }
+  }
+
   /* ----------------------------- chocolate ----------------------------- */
 
   private async animChocolate(ph: ResolutionPhase): Promise<void> {
@@ -1871,6 +1957,7 @@ export class GameController {
       return;
     }
     const free = this.activeBooster === 'free-switch';
+    const prevSnapshot = !free ? cloneState(this.state) : null;
     let result: StepResult;
     try {
       result = executeSwap(this.state, from, to, free ? { freeSwitch: true } : undefined);
@@ -1878,10 +1965,18 @@ export class GameController {
       console.error('[GameController] swap failed', err);
       return;
     }
-    if (free && result.valid) {
-      this.activeBooster = null;
-      this.sound.playBooster();
-      this.opts.onBoosterConsumed('free-switch');
+    if (result.valid) {
+      if (free) {
+        this.activeBooster = null;
+        this.undoStack = [];
+        this.sound.playBooster();
+        this.opts.onBoosterConsumed('free-switch');
+      } else if (result.state.status === 'playing' && prevSnapshot) {
+        this.undoStack.push(prevSnapshot);
+        if (this.undoStack.length > 5) this.undoStack.shift();
+      } else {
+        this.undoStack = [];
+      }
     }
     void this.runResult(result, { from, to });
   }
@@ -1905,6 +2000,7 @@ export class GameController {
     }
     this.activeBooster = null;
     this.bufferedSwap = null;
+    this.undoStack = [];
     this.opts.onBoosterConsumed('hammer');
     const hasFx = result.phases.some((ph) => ph.events.some((e) => e.type === 'booster-hammer'));
     if (!hasFx) {
@@ -1935,6 +2031,7 @@ export class GameController {
         stars,
         activeBooster: this.activeBooster,
         isAnimating: this.busy > 0,
+        canUndo: this.undoStack.length > 0 && this.busy === 0 && !this.ended && this.state.status === 'playing',
       });
     } catch (err) {
       console.error('[GameController] onStateChange threw', err);

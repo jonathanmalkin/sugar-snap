@@ -51,6 +51,11 @@ export const CHAPTERS: ChapterDef[] = [
     accentColor: '#a62644', bgFrom: '#ffe9d6', bgTo: '#e2a3bc', trayTint: '#612536',
     levelIds: [46, 47, 48, 49, 50],
   },
+  {
+    id: 11, name: 'Mega Patisserie', tagline: '10×10 mega boards & caramel conveyor belts',
+    accentColor: '#b35b12', bgFrom: '#fff0d2', bgTo: '#f0b878', trayTint: '#593318',
+    levelIds: [51, 52, 53, 54, 55],
+  },
 ]
 
 export function getChapterById(id: number): ChapterDef {
