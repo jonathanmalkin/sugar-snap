@@ -10,7 +10,7 @@ export const MAX_GUESSES = 6;
 export const KEYBOARD_ROWS: readonly (readonly string[])[] = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-  ['enter', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'backspace'],
+  ['backspace', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'enter'],
 ] as const;
 
 export const WIN_PRAISE: readonly string[] = [

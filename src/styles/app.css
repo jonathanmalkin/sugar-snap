@@ -4991,3 +4991,24 @@ button.sugar-crush-banner:active {
 .wordle-screen.is-colorblind .wordle-dist__bar.is-current {
   background: linear-gradient(90deg, #ff9254 0%, #e8621c 100%);
 }
+
+.wordle-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgba(138, 102, 160, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--cocoa);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: inset 0 1.5px 0 #fff, 0 2px 0 rgba(112, 74, 130, 0.2);
+  cursor: pointer;
+  transition: transform 100ms ease, background 120ms ease;
+}
+
+.wordle-reset-btn:active {
+  transform: translateY(1.5px);
+}

@@ -397,6 +397,21 @@ export function GameScreen(props: GameScreenProps): ReactElement {
     setModal({ kind: 'sugar-skip' });
   }, []);
 
+  /** Zen: deal a brand-new fresh board for the current stage immediately. */
+  const newZenBoard = useCallback(() => {
+    setModal({ kind: 'none' });
+    zenResumeRef.current = false;
+    latest.current.onZenReset();
+    setRunKey((k) => k + 1);
+    if (displayRef.current.reducedMotion) return;
+    setDealing(true);
+    if (dealTimerRef.current !== null) window.clearTimeout(dealTimerRef.current);
+    dealTimerRef.current = window.setTimeout(() => {
+      dealTimerRef.current = null;
+      setDealing(false);
+    }, 620);
+  }, []);
+
   const selectBooster = useCallback((booster: BoosterType) => {
     const controller = controllerRef.current;
     if (!controller) return;
@@ -470,16 +485,29 @@ export function GameScreen(props: GameScreenProps): ReactElement {
             <span className="icon-btn__label">Map</span>
           </button>
           {isZen ? (
-            <button
-              type="button"
-              className="icon-btn icon-btn--sugar-skip"
-              onClick={openSugarSkip}
-              aria-label="Sugar Skip — jump to another difficulty tier"
-              disabled={snapshot.isAnimating}
-            >
-              <CandyIcon kind="fast-forward" size={24} />
-              <span className="icon-btn__label">Sugar Skip</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={newZenBoard}
+                aria-label="New board — deal a fresh board for this Zen stage"
+                title="Deal a fresh board"
+                disabled={snapshot.isAnimating}
+              >
+                <CandyIcon kind="retry" size={22} />
+                <span className="icon-btn__label">New</span>
+              </button>
+              <button
+                type="button"
+                className="icon-btn icon-btn--sugar-skip"
+                onClick={openSugarSkip}
+                aria-label="Sugar Skip — jump to another difficulty tier"
+                disabled={snapshot.isAnimating}
+              >
+                <CandyIcon kind="fast-forward" size={22} />
+                <span className="icon-btn__label">Skip</span>
+              </button>
+            </>
           ) : (
             <button
               type="button"

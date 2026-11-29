@@ -159,6 +159,28 @@ export function WordleScreen({
     sound.playSelect();
   }, [sound]);
 
+  const handleResetBoard = useCallback(() => {
+    if (mode === 'daily') {
+      onSaveWordle({
+        ...wordleSave,
+        dailyDateKey: daily.dateKey,
+        dailyGuesses: [],
+        dailyStatus: 'playing',
+        dailyHintLevel: 0,
+        dailyDartLetters: [],
+        dailyRevealedIndices: [],
+      });
+      setRowLetters(new Array(WORD_LENGTH).fill(''));
+      setCarriedMask(new Array(WORD_LENGTH).fill(false));
+      setShakeRow(null);
+      sound.playSelect();
+      showToast('Daily board reset', 1500);
+    } else {
+      startNextUnlimited();
+      showToast('Fresh word dealt!', 1500);
+    }
+  }, [daily.dateKey, mode, onSaveWordle, showToast, sound, startNextUnlimited, wordleSave]);
+
   const triggerShake = useCallback((rowIdx: number) => {
     setShakeRow(rowIdx);
     window.setTimeout(() => setShakeRow((cur) => (cur === rowIdx ? null : cur)), 460);
@@ -488,6 +510,17 @@ export function WordleScreen({
           >
             <CandyIcon kind="lightbulb" size={20} />
             <span>{hintButtonLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            className="wordle-reset-btn"
+            onClick={handleResetBoard}
+            aria-label={mode === 'daily' ? 'Reset today’s Daily Wordle board' : 'Deal a new Unlimited word'}
+            title={mode === 'daily' ? 'Reset today’s board' : 'Get a brand-new word'}
+          >
+            <CandyIcon kind="retry" size={18} />
+            <span>{mode === 'daily' ? 'Reset' : 'New Word'}</span>
           </button>
         </div>
 
