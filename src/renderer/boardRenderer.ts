@@ -508,12 +508,15 @@ export class BoardRenderer {
       }
     }
 
-    // Jelly beneath candies.
+    // Jelly beneath candies (1-hit soft pink cushion; 2-hit rich double-rimmed magenta cushion).
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
         if (!cell.playable || cell.jelly === 0) continue;
+        ctx.save();
+        if (cell.jelly === 1) ctx.globalAlpha = 0.86;
         ctx.drawImage(this.atlas.getJelly(cell.jelly), ox + c * cs, oy + r * cs, cs, cs);
+        ctx.restore();
       }
     }
 
@@ -539,16 +542,45 @@ export class BoardRenderer {
     }
     if (frame.selected) this.drawHalo(ctx, frame.selected, t);
 
-    // Blockers that occupy a cell (frosting, chocolate).
+    // Blockers that occupy a cell (frosting, chocolate) grounded inside solid wall sockets.
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
         if (!cell.playable) continue;
+        const tx = ox + c * cs;
+        const ty = oy + r * cs;
         if (cell.frosting > 0) {
-          ctx.drawImage(this.atlas.getFrosting(cell.frosting as 1 | 2 | 3), ox + c * cs, oy + r * cs, cs, cs);
+          const tier = cell.frosting as 1 | 2 | 3;
+          ctx.drawImage(this.atlas.getRecessedWell('wallSocket'), tx, ty, cs, cs);
+          const inset = cs * 0.04;
+          ctx.save();
+          ctx.shadowColor = 'rgba(65, 32, 10, 0.40)';
+          ctx.shadowBlur = cs * 0.055 * dpr;
+          ctx.shadowOffsetY = cs * 0.022 * dpr;
+          ctx.drawImage(this.atlas.getFrosting(tier), tx + inset, ty + inset, cs - inset * 2, cs - inset * 2);
+          ctx.restore();
+          ctx.drawImage(this.atlas.getHitPips(tier, 'frosting'), tx, ty, cs, cs);
         } else if (cell.chocolate) {
-          ctx.drawImage(this.atlas.getBlocker('chocolate'), ox + c * cs, oy + r * cs, cs, cs);
+          ctx.drawImage(this.atlas.getRecessedWell('chocoSocket'), tx, ty, cs, cs);
+          const inset = cs * 0.055;
+          ctx.save();
+          ctx.shadowColor = 'rgba(18, 6, 2, 0.52)';
+          ctx.shadowBlur = cs * 0.055 * dpr;
+          ctx.drawImage(this.atlas.getBlocker('chocolate'), tx + inset, ty + inset, cs - inset * 2, cs - inset * 2);
+          ctx.restore();
         }
+      }
+    }
+
+    // Recessed dark wells beneath locked candies so immovable tiles sink visibly behind free tiles.
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        if (!cell.playable || !cell.locked) continue;
+        const tier = (cell.lockLayers && cell.lockLayers >= 1 && cell.lockLayers <= 3 ? cell.lockLayers : 1) as 1 | 2 | 3;
+        const theme = tier === 1 ? 'deepIce' : tier === 2 ? 'cocoaBronze' : 'goldVault';
+        const pad = cell.jelly > 0 ? cs * 0.055 : 0;
+        ctx.drawImage(this.atlas.getRecessedWell(theme), ox + c * cs + pad, oy + r * cs + pad, cs - pad * 2, cs - pad * 2);
       }
     }
 
@@ -589,13 +621,23 @@ export class BoardRenderer {
     for (const v of frame.dying) this.drawCandy(ctx, v, frame, true);
     ctx.restore();
 
-    // Candy locks over candies (1 = Ice Cube, 2 = Airy Cocoa Cage, 3 = Gold Padlock).
+    // Option B Crystal / Vault lock encasements over seated candies (1 = Ice, 2 = Cocoa Bars, 3 = Gold Vault).
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const cell = grid[r][c];
         if (cell.playable && cell.locked) {
           const tier = (cell.lockLayers && cell.lockLayers >= 1 && cell.lockLayers <= 3 ? cell.lockLayers : 1) as 1 | 2 | 3;
           ctx.drawImage(this.atlas.getLock(tier), ox + c * cs, oy + r * cs, cs, cs);
+        }
+      }
+    }
+
+    // Double Jelly two-dot (••) pip badge drawn above candies so square green candies never clip it.
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        if (cell.playable && cell.jelly === 2 && cell.frosting === 0 && !cell.chocolate) {
+          ctx.drawImage(this.atlas.getDoubleJellyPips(), ox + c * cs, oy + r * cs, cs, cs);
         }
       }
     }
@@ -689,6 +731,16 @@ export class BoardRenderer {
     const bob = fish ? Math.sin(fishPhase) * cs * 0.024 : 0;
     const bank = fish ? Math.sin(fishPhase * 0.6 + 0.8) * 0.045 : 0;
     const cy = oy + (v.y + v.offsetY + 0.5) * cs - v.lift * cs * 0.07 + bob;
+    const cell = !dying ? frame.grid[Math.round(v.y)]?.[Math.round(v.x)] : undefined;
+    const isLocked = !!cell?.playable && !!cell.locked && Math.abs(v.x - cell.col) < 0.25 && Math.abs(v.y - cell.row) < 0.25;
+    const isDoubleJelly = !!cell?.playable && cell.jelly === 2 && !isLocked;
+    const pieceScale = isLocked
+      ? 0.84
+      : v.candy.licorice
+        ? 0.85
+        : isDoubleJelly && !v.candy.ingredient
+          ? 0.92
+          : 1.0;
     const s = v.pop * (1 + 0.07 * v.lift);
     const anchor = cs * 0.36; // squash pivots near the candy's base
     ctx.save();
@@ -697,24 +749,32 @@ export class BoardRenderer {
     if (v.rotation || bank) ctx.rotate(v.rotation + bank);
     ctx.scale(v.scaleX * s, v.scaleY * s);
     ctx.translate(0, -anchor);
+    if (!dying && v.candy.ingredient) {
+      // Subtle golden goal halo & rim so movable Donuts never blend with pink-sprinkled Frosting 3.
+      ctx.drawImage(this.atlas.getDonutGoalHalo(), -cs / 2, -cs / 2, cs, cs);
+    } else if (!dying && v.candy.licorice) {
+      // Crisp dashed steel stopper ring signaling movable beam-blocker (distinct from static Chocolate).
+      ctx.drawImage(this.atlas.getLicoriceStopperRing(), -cs / 2, -cs / 2, cs, cs);
+    }
     if (!dying) {
       // Soft studio contact shadow grounding the candy onto the satin tile.
       ctx.save();
-      ctx.globalAlpha *= v.lift > 0.05 ? 0.24 * Math.min(1, v.lift) + 0.12 : 0.14;
+      ctx.globalAlpha *= isLocked ? 0.28 : v.candy.licorice ? 0.24 : v.lift > 0.05 ? 0.24 * Math.min(1, v.lift) + 0.12 : 0.14;
       ctx.fillStyle = 'rgba(30, 58, 96, 1)';
       ctx.beginPath();
-      ctx.ellipse(0, cs * 0.36 + v.lift * cs * 0.06, cs * 0.31, cs * 0.075, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, cs * 0.36 + v.lift * cs * 0.06, cs * 0.31 * pieceScale, cs * 0.075 * pieceScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
-    ctx.drawImage(sprite, -cs / 2, -cs / 2, cs, cs);
+    const drawSz = cs * pieceScale;
+    ctx.drawImage(sprite, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
     const glint = dying ? 0 : this.glintFor(v, frame);
     if (glint > 0.02) {
       const sheen = this.atlas.getCandySheen(v.candy);
       if (sheen) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = Math.max(0, Math.min(1, v.alpha)) * Math.min(1, glint);
-        ctx.drawImage(sheen, -cs / 2, -cs / 2, cs, cs);
+        ctx.drawImage(sheen, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = Math.max(0, Math.min(1, v.alpha));
       }
@@ -722,12 +782,12 @@ export class BoardRenderer {
     if (v.flash > 0.01) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.max(0, Math.min(1, v.alpha)) * Math.min(1, v.flash) * 0.85;
-      ctx.drawImage(sprite, -cs / 2, -cs / 2, cs, cs);
+      ctx.drawImage(sprite, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = Math.max(0, Math.min(1, v.alpha));
     }
     if (colorblind && !v.candy.ingredient && !v.candy.licorice && v.candy.special !== 'color-bomb' && v.candy.color !== 'none') {
-      ctx.drawImage(this.atlas.getColorblindBadge(v.candy.color), -cs / 2, -cs / 2, cs, cs);
+      ctx.drawImage(this.atlas.getColorblindBadge(v.candy.color), -drawSz / 2, -drawSz / 2, drawSz, drawSz);
     }
     ctx.restore();
   }

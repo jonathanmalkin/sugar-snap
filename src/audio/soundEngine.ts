@@ -59,6 +59,126 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const clamp01 = (v: number): number => clamp(Number.isFinite(v) ? v : 0, 0, 1);
 
 const TRACK_FADE_SEC = 0.22;
+const LOOP_CROSSFADE_SEC = 2.0;
+const SILENCE_RMS = 0.008; // ~-42 dB: trims dead silence without cutting quiet notes
+const MAX_EDGE_TRIM_SEC = 3.5;
+const WATCHDOG_INTERVAL_MS = 5000;
+const MAX_LOAD_RETRIES = 3;
+
+export interface TrackLoopMeta {
+  loopStart: number;
+  loopEnd: number;
+  needsCrossfade: boolean;
+  crossfadeSec: number;
+}
+
+/**
+ * Inspects decoded PCM samples once per track to:
+ * 1) trim leading/trailing dead silence (e.g. MP3 encoder padding or silent intros), and
+ * 2) detect tracks that fade out at the end so we overlap-crossfade the loop seam
+ *    while leaving beat-matched native loops untouched.
+ */
+export function analyzeLoopMetadata(buf: AudioBuffer): TrackLoopMeta {
+  const duration = Number.isFinite(buf.duration) ? Math.max(0, buf.duration) : 0;
+  const fallback: TrackLoopMeta = {
+    loopStart: 0,
+    loopEnd: duration,
+    needsCrossfade: false,
+    crossfadeSec: 0,
+  };
+  if (
+    duration <= 0 ||
+    typeof buf.getChannelData !== 'function' ||
+    !Number.isFinite(buf.sampleRate) ||
+    buf.sampleRate <= 0 ||
+    !Number.isFinite(buf.length) ||
+    buf.length <= 0 ||
+    buf.numberOfChannels <= 0
+  ) {
+    return fallback;
+  }
+
+  const sr = buf.sampleRate;
+  const len = buf.length;
+  const ch0 = buf.getChannelData(0);
+  const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+  if (!ch0 || ch0.length === 0) return fallback;
+
+  const frameSamples = Math.max(1, Math.floor(sr * 0.05)); // 50ms windows
+  const stride = 4;
+  const frameRms = (start: number, end: number): number => {
+    const s = Math.max(0, Math.floor(start));
+    const e = Math.min(len, Math.floor(end));
+    if (e <= s) return 0;
+    let sumSq = 0;
+    let n = 0;
+    for (let i = s; i < e; i += stride) {
+      const a = ch0[i] ?? 0;
+      sumSq += a * a;
+      n += 1;
+      if (ch1) {
+        const b = ch1[i] ?? 0;
+        sumSq += b * b;
+        n += 1;
+      }
+    }
+    return n > 0 ? Math.sqrt(sumSq / n) : 0;
+  };
+
+  const maxTrimSamples = Math.min(Math.floor(sr * MAX_EDGE_TRIM_SEC), Math.floor(len * 0.2));
+
+  // Leading silence scan
+  let startSample = 0;
+  for (let pos = 0; pos < maxTrimSamples; pos += frameSamples) {
+    if (frameRms(pos, pos + frameSamples) >= SILENCE_RMS) {
+      startSample = Math.max(0, pos - frameSamples);
+      break;
+    }
+    startSample = pos + frameSamples;
+  }
+  if (startSample >= maxTrimSamples && frameRms(maxTrimSamples, maxTrimSamples + frameSamples) < SILENCE_RMS) {
+    startSample = 0;
+  }
+
+  // Trailing silence scan
+  let endSample = len;
+  const tailScanFloor = Math.max(startSample, len - maxTrimSamples);
+  for (let pos = len; pos > tailScanFloor; pos -= frameSamples) {
+    if (frameRms(pos - frameSamples, pos) >= SILENCE_RMS) {
+      endSample = Math.min(len, pos + frameSamples);
+      break;
+    }
+    endSample = pos - frameSamples;
+  }
+  if (endSample <= tailScanFloor && frameRms(tailScanFloor - frameSamples, tailScanFloor) < SILENCE_RMS) {
+    endSample = len;
+  }
+
+  let loopStart = startSample / sr;
+  let loopEnd = endSample / sr;
+  const minPlayable = Math.min(4, duration);
+  if (loopEnd - loopStart < minPlayable) {
+    loopStart = 0;
+    loopEnd = duration;
+  }
+
+  const loopDur = loopEnd - loopStart;
+  let needsCrossfade = false;
+  let crossfadeSec = 0;
+  if (loopDur >= 12) {
+    const midStart = Math.floor((loopStart + loopDur * 0.45) * sr);
+    const midRms = frameRms(midStart, midStart + Math.floor(sr * 2.0));
+    const tailEnd = Math.floor(loopEnd * sr);
+    const tailRms = frameRms(tailEnd - Math.floor(sr * 1.5), tailEnd);
+    // >= 5 dB drop in the last 1.5s indicates an authored fade-out rather than a beat-matched loop.
+    if (midRms > 0.01 && tailRms < midRms * 0.56) {
+      needsCrossfade = true;
+      crossfadeSec = Math.min(LOOP_CROSSFADE_SEC, loopDur * 0.15);
+    }
+  }
+
+  return { loopStart, loopEnd, needsCrossfade, crossfadeSec };
+}
 
 function audioTrackUrl(track: MusicTrackId): string {
   const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './';
@@ -76,15 +196,28 @@ export class SoundEngine implements ISoundEngine {
   private unlocked = false;
   private disposed = false;
   private suspendPending: Promise<void> | null = null;
+  private resumePending: Promise<void> | null = null;
+  private lastCtxState: string | null = null;
+  private wasInterrupted = false;
+  private lastSfxGain: number | null = null;
+  private lastMusicGain: number | null = null;
 
   private musicWanted = false;
-  private currentTrack: MusicTrackId = 'funk';
+  private currentTrack: MusicTrackId = 'bossa';
   private activeSource: AudioBufferSourceNode | null = null;
   private activeTrackGain: GainNode | null = null;
   private activeTrackId: MusicTrackId | null = null;
+  private activeTrackStartedAt = 0;
+  private loadingTrackId: MusicTrackId | null = null;
   private trackBuffers = new Map<MusicTrackId, AudioBuffer>();
+  private trackLoopMeta = new Map<MusicTrackId, TrackLoopMeta>();
   private trackLoads = new Map<MusicTrackId, Promise<AudioBuffer | null>>();
   private musicToken = 0;
+  private loadRetryCount = 0;
+  private consecutiveEndRestarts = 0;
+  private crossfadeTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchdogTimer: ReturnType<typeof setInterval> | null = null;
 
   private lastPlayed = new Map<string, number>();
   private seekerStep = 0;
@@ -93,7 +226,7 @@ export class SoundEngine implements ISoundEngine {
   private readonly onVisibility = (): void => {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
-    if (document.visibilityState === 'hidden') {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
       if (ctx.state === 'running') {
         const pending = ctx.suspend().catch(() => undefined).finally(() => {
           if (this.suspendPending === pending) this.suspendPending = null;
@@ -105,15 +238,69 @@ export class SoundEngine implements ISoundEngine {
       }
     } else if (this.suspendPending) {
       void this.suspendPending.then(() => {
-        if (!this.disposed && document.visibilityState === 'visible') this.resumeContext();
+        if (!this.disposed && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+          this.resumeContext();
+        }
       });
     } else {
       this.resumeContext();
     }
   };
 
-  private readonly onGesture = (): void => {
+  private readonly onFocus = (): void => {
+    if (this.disposed) return;
     this.resumeContext();
+    if (this.shouldPlayMusic() && this.ctx?.state === 'running' && !this.activeSource && !this.loadingTrackId) {
+      this.syncMusic();
+    }
+  };
+
+  private readonly onStateChange = (): void => {
+    const ctx = this.ctx;
+    if (!ctx || this.disposed) return;
+    const state = ctx.state as string;
+    const prev = this.lastCtxState;
+    this.lastCtxState = state;
+
+    if (state === 'interrupted') {
+      this.wasInterrupted = true;
+      return;
+    }
+
+    if (state === 'running') {
+      this.applyGains(true);
+      if (this.wasInterrupted || prev === 'interrupted') {
+        this.wasInterrupted = false;
+        // iOS Safari can silently stall pre-interruption AudioBufferSourceNodes
+        // after returning from "interrupted"; rebuild cleanly so playback never drops.
+        if (this.shouldPlayMusic()) {
+          this.musicToken += 1;
+          this.loadingTrackId = null;
+          this.stopCurrentTrack(false);
+          this.syncMusic();
+        }
+        return;
+      }
+      this.syncMusic();
+      return;
+    }
+
+    if (
+      state === 'suspended' &&
+      !this.suspendPending &&
+      (typeof document === 'undefined' || document.visibilityState !== 'hidden')
+    ) {
+      this.resumeContext();
+    }
+  };
+
+  private readonly onGesture = (): void => {
+    this.loadRetryCount = 0;
+    this.consecutiveEndRestarts = 0;
+    this.resumeContext();
+    if (this.shouldPlayMusic() && !this.activeSource && !this.loadingTrackId) {
+      this.syncMusic();
+    }
   };
 
   constructor(settings?: Partial<SoundSettings>) {
@@ -150,7 +337,12 @@ export class SoundEngine implements ISoundEngine {
         document.addEventListener('touchend', this.onGesture, { passive: true });
         document.addEventListener('keydown', this.onGesture);
       }
+      if (typeof window !== 'undefined') {
+        window.addEventListener('pageshow', this.onVisibility);
+        window.addEventListener('focus', this.onFocus);
+      }
     }
+    this.loadRetryCount = 0;
     this.resumeContext();
     this.syncMusic();
   }
@@ -167,13 +359,17 @@ export class SoundEngine implements ISoundEngine {
   }
 
   setMusicTrack(track: MusicTrackId): void {
-    if (this.currentTrack === track && this.activeTrackId === track) return;
+    if (this.currentTrack === track && (this.activeTrackId === track || this.loadingTrackId === track)) return;
     this.currentTrack = track;
+    this.loadRetryCount = 0;
+    this.consecutiveEndRestarts = 0;
     this.syncMusic();
   }
 
   startMusic(): void {
     this.musicWanted = true;
+    this.loadRetryCount = 0;
+    this.consecutiveEndRestarts = 0;
     this.syncMusic();
   }
 
@@ -185,6 +381,7 @@ export class SoundEngine implements ISoundEngine {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.clearTimers();
     this.stopCurrentTrack(false);
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.onVisibility);
@@ -192,13 +389,27 @@ export class SoundEngine implements ISoundEngine {
       document.removeEventListener('touchend', this.onGesture);
       document.removeEventListener('keydown', this.onGesture);
     }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pageshow', this.onVisibility);
+      window.removeEventListener('focus', this.onFocus);
+    }
     const ctx = this.ctx;
+    if (ctx && typeof ctx.removeEventListener === 'function') {
+      ctx.removeEventListener('statechange', this.onStateChange);
+    }
     this.ctx = null;
     this.suspendPending = null;
+    this.resumePending = null;
+    this.lastCtxState = null;
+    this.wasInterrupted = false;
+    this.lastSfxGain = null;
+    this.lastMusicGain = null;
+    this.loadingTrackId = null;
     this.sfxBus = null;
     this.musicBus = null;
     this.noiseBuffer = null;
     this.trackBuffers.clear();
+    this.trackLoopMeta.clear();
     this.trackLoads.clear();
     this.lastPlayed.clear();
     if (ctx && ctx.state !== 'closed') {
@@ -250,10 +461,14 @@ export class SoundEngine implements ISoundEngine {
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
 
     this.ctx = ctx;
+    this.lastCtxState = ctx.state as string;
+    if (typeof ctx.addEventListener === 'function') {
+      ctx.addEventListener('statechange', this.onStateChange);
+    }
     this.sfxBus = sfxBus;
     this.musicBus = musicBus;
     this.noiseBuffer = noise;
-    this.applyGains();
+    this.applyGains(true);
     return true;
   }
 
@@ -261,8 +476,23 @@ export class SoundEngine implements ISoundEngine {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-    if (ctx.state !== 'running' && ctx.state !== 'closed') {
-      void ctx.resume().catch(() => undefined);
+    const state = ctx.state as string;
+    if (state !== 'running' && state !== 'closed') {
+      if (this.resumePending) return;
+      const pending = ctx
+        .resume()
+        .then(() => {
+          if (this.disposed || this.ctx !== ctx) return;
+          if (ctx.state === 'running') {
+            this.applyGains(true);
+            this.syncMusic();
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (this.resumePending === pending) this.resumePending = null;
+        });
+      this.resumePending = pending;
     }
   }
 
@@ -270,18 +500,41 @@ export class SoundEngine implements ISoundEngine {
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
-    param.cancelScheduledValues(now);
-    param.setValueAtTime(param.value, now);
+    if (ctx.state !== 'running') {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(target, now);
+      return;
+    }
+    const hold = (param as AudioParam & { cancelAndHoldAtTime?: (t: number) => AudioParam }).cancelAndHoldAtTime;
+    if (typeof hold === 'function') {
+      try {
+        hold.call(param, now);
+      } catch {
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(param.value, now);
+      }
+    } else {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+    }
     param.linearRampToValueAtTime(target, now + RAMP);
   }
 
-  private applyGains(): void {
+  private applyGains(force = false): void {
     if (this.sfxBus) {
-      this.rampGain(this.sfxBus.gain, this.settings.sfxEnabled ? this.settings.sfxVolume : 0);
+      const target = this.settings.sfxEnabled ? this.settings.sfxVolume : 0;
+      if (force || this.lastSfxGain !== target) {
+        this.lastSfxGain = target;
+        this.rampGain(this.sfxBus.gain, target);
+      }
     }
     if (this.musicBus) {
       const on = this.musicWanted && this.settings.musicEnabled;
-      this.rampGain(this.musicBus.gain, on ? this.settings.musicVolume * 0.55 : 0);
+      const target = on ? this.settings.musicVolume * 0.55 : 0;
+      if (force || this.lastMusicGain !== target) {
+        this.lastMusicGain = target;
+        this.rampGain(this.musicBus.gain, target);
+      }
     }
   }
 
@@ -752,17 +1005,75 @@ export class SoundEngine implements ISoundEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // Studio MP3 Music Jukebox (gapless Web Audio buffer playback + crossfade)
+  // Studio MP3 Music Jukebox (endless Web Audio looping + seamless crossfade)
   // ---------------------------------------------------------------------------
+
+  private shouldPlayMusic(): boolean {
+    return this.musicWanted && this.settings.musicEnabled && this.settings.musicVolume > 0;
+  }
+
+  private clearCrossfadeTimer(): void {
+    if (this.crossfadeTimer !== null) {
+      clearTimeout(this.crossfadeTimer);
+      this.crossfadeTimer = null;
+    }
+  }
+
+  private clearRetryTimer(): void {
+    if (this.retryTimer !== null) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
+  private clearWatchdog(): void {
+    if (this.watchdogTimer !== null) {
+      clearInterval(this.watchdogTimer);
+      this.watchdogTimer = null;
+    }
+  }
+
+  private clearTimers(): void {
+    this.clearCrossfadeTimer();
+    this.clearRetryTimer();
+    this.clearWatchdog();
+  }
+
+  private ensureWatchdog(): void {
+    if (this.watchdogTimer !== null || this.disposed) return;
+    this.watchdogTimer = setInterval(() => {
+      if (this.disposed) {
+        this.clearWatchdog();
+        return;
+      }
+      if (!this.shouldPlayMusic()) {
+        this.clearWatchdog();
+        return;
+      }
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const ctx = this.ctx;
+      if (!ctx || !this.unlocked) return;
+      const state = ctx.state as string;
+      if (state === 'interrupted' || (state === 'suspended' && !this.suspendPending)) {
+        this.resumeContext();
+      } else if (state === 'running' && !this.activeSource && !this.loadingTrackId) {
+        this.syncMusic();
+      }
+    }, WATCHDOG_INTERVAL_MS);
+  }
 
   private syncMusic(): void {
     this.applyGains();
-    const shouldPlay = this.musicWanted && this.settings.musicEnabled && this.settings.musicVolume > 0;
+    const shouldPlay = this.shouldPlayMusic();
     if (shouldPlay && this.ctx && this.unlocked && !this.disposed) {
+      this.ensureWatchdog();
       if (this.activeTrackId === this.currentTrack && this.activeSource) return;
+      if (this.loadingTrackId === this.currentTrack) return;
       void this.playTrack(this.currentTrack);
     } else if (!shouldPlay) {
       this.musicToken += 1;
+      this.loadingTrackId = null;
+      this.clearTimers();
       this.stopCurrentTrack(true);
     }
   }
@@ -783,6 +1094,7 @@ export class SoundEngine implements ISoundEngine {
       .then((arr) => ctx.decodeAudioData(arr))
       .then((buf) => {
         this.trackBuffers.set(track, buf);
+        this.trackLoopMeta.set(track, analyzeLoopMetadata(buf));
         this.trackLoads.delete(track);
         return buf;
       })
@@ -794,36 +1106,197 @@ export class SoundEngine implements ISoundEngine {
     return pending;
   }
 
+  private getLoopMeta(track: MusicTrackId, buf: AudioBuffer): TrackLoopMeta {
+    let meta = this.trackLoopMeta.get(track);
+    if (!meta) {
+      meta = analyzeLoopMetadata(buf);
+      this.trackLoopMeta.set(track, meta);
+    }
+    return meta;
+  }
+
   private async playTrack(track: MusicTrackId): Promise<void> {
     const token = ++this.musicToken;
+    this.loadingTrackId = track;
+    this.clearRetryTimer();
     const buf = await this.loadTrackBuffer(track);
-    if (!buf || this.disposed || token !== this.musicToken) return;
+    if (this.loadingTrackId === track) {
+      this.loadingTrackId = null;
+    }
+    if (this.disposed || token !== this.musicToken) return;
+    if (!buf) {
+      if (this.shouldPlayMusic() && this.loadRetryCount < MAX_LOAD_RETRIES) {
+        const delayMs = 1500 * Math.pow(2, this.loadRetryCount);
+        this.loadRetryCount += 1;
+        this.retryTimer = setTimeout(() => {
+          this.retryTimer = null;
+          if (!this.disposed && this.shouldPlayMusic() && !this.activeSource) {
+            this.syncMusic();
+          }
+        }, delayMs);
+      }
+      return;
+    }
+    this.loadRetryCount = 0;
     const ctx = this.ctx;
     const bus = this.musicBus;
-    if (!ctx || !bus) return;
-    const shouldPlay = this.musicWanted && this.settings.musicEnabled && this.settings.musicVolume > 0;
-    if (!shouldPlay) return;
+    if (!ctx || !bus || !this.shouldPlayMusic()) return;
 
     this.stopCurrentTrack(true);
+    const meta = this.getLoopMeta(track, buf);
+    this.startLoopSource(track, buf, meta, TRACK_FADE_SEC);
+  }
+
+  private startLoopSource(track: MusicTrackId, buf: AudioBuffer, meta: TrackLoopMeta, fadeInSec: number): void {
+    const ctx = this.ctx;
+    const bus = this.musicBus;
+    if (!ctx || !bus || this.disposed) return;
+
     const src = ctx.createBufferSource();
     src.buffer = buf;
+    // Always arm native Web Audio looping on the audio thread so music never stops
+    // even if JS timers are throttled or paused in the background.
     src.loop = true;
+    if (meta.loopEnd > meta.loopStart && meta.loopEnd <= buf.duration) {
+      src.loopStart = meta.loopStart;
+      src.loopEnd = meta.loopEnd;
+    }
 
     const gain = ctx.createGain();
     const now = ctx.currentTime;
-    gain.gain.setValueAtTime(SILENT, now);
-    gain.gain.linearRampToValueAtTime(1, now + TRACK_FADE_SEC);
+    if (ctx.state === 'running' && fadeInSec > 0) {
+      gain.gain.setValueAtTime(SILENT, now);
+      gain.gain.linearRampToValueAtTime(1, now + fadeInSec);
+    } else {
+      gain.gain.setValueAtTime(1, now);
+    }
 
     src.connect(gain);
     gain.connect(bus);
-    src.start(now);
+    src.start(now, meta.loopStart);
 
+    const startedAtMs = Date.now();
     this.activeSource = src;
     this.activeTrackGain = gain;
     this.activeTrackId = track;
+    this.activeTrackStartedAt = now;
+
+    src.onended = () => {
+      try {
+        src.disconnect();
+      } catch {
+        /* ignore */
+      }
+      try {
+        gain.disconnect();
+      } catch {
+        /* ignore */
+      }
+      // If this source was still the active one, it ended unexpectedly (e.g. Safari/iOS
+      // audio route change or hardware interrupt) — clear zombie ref and recover automatically.
+      if (this.activeSource === src) {
+        this.activeSource = null;
+        this.activeTrackGain = null;
+        this.activeTrackId = null;
+        this.clearCrossfadeTimer();
+        if (!this.disposed && this.shouldPlayMusic()) {
+          this.scheduleUnexpectedEndRecovery(startedAtMs);
+        }
+      }
+    };
+
+    if (meta.needsCrossfade && meta.crossfadeSec > 0) {
+      this.scheduleNextCrossfade(track, buf, meta);
+    }
+  }
+
+  private scheduleUnexpectedEndRecovery(startedAtMs: number): void {
+    // Reset backoff counter whenever a track played smoothly for at least 3 seconds.
+    if (Date.now() - startedAtMs >= 3000) {
+      this.consecutiveEndRestarts = 0;
+    }
+    this.consecutiveEndRestarts += 1;
+    // Immediate recovery on the first unexpected stop, with gentle backoff if a device
+    // keeps dropping audio repeatedly.
+    const delayMs = this.consecutiveEndRestarts <= 1 ? 60 : Math.min(2000, 150 * this.consecutiveEndRestarts);
+    this.clearRetryTimer();
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      if (this.disposed || !this.shouldPlayMusic()) return;
+      this.resumeContext();
+      this.syncMusic();
+    }, delayMs);
+  }
+
+  private scheduleNextCrossfade(track: MusicTrackId, buf: AudioBuffer, meta: TrackLoopMeta): void {
+    this.clearCrossfadeTimer();
+    const ctx = this.ctx;
+    if (!ctx || this.disposed || !meta.needsCrossfade) return;
+    const loopDur = meta.loopEnd - meta.loopStart;
+    if (loopDur <= meta.crossfadeSec + 1) return;
+
+    const elapsed = ((ctx.currentTime - this.activeTrackStartedAt) % loopDur + loopDur) % loopDur;
+    const remaining = loopDur - elapsed;
+    const waitSec = Math.max(0.15, remaining - meta.crossfadeSec);
+
+    this.crossfadeTimer = setTimeout(() => {
+      this.crossfadeTimer = null;
+      this.performLoopCrossfade(track, buf, meta);
+    }, Math.round(waitSec * 1000));
+  }
+
+  private performLoopCrossfade(track: MusicTrackId, buf: AudioBuffer, meta: TrackLoopMeta): void {
+    if (this.disposed || !this.shouldPlayMusic()) return;
+    const ctx = this.ctx;
+    const prevSrc = this.activeSource;
+    const prevGain = this.activeTrackGain;
+    if (!ctx || !prevSrc || !prevGain || this.activeTrackId !== track) return;
+
+    if (ctx.state !== 'running') {
+      // Context is paused/suspended; reschedule and let native src.loop protect playback.
+      this.crossfadeTimer = setTimeout(() => {
+        this.crossfadeTimer = null;
+        this.performLoopCrossfade(track, buf, meta);
+      }, 1000);
+      return;
+    }
+
+    const loopDur = meta.loopEnd - meta.loopStart;
+    const elapsed = ((ctx.currentTime - this.activeTrackStartedAt) % loopDur + loopDur) % loopDur;
+    const remaining = loopDur - elapsed;
+    // Account for AudioContext clock pauses while tab was hidden: if we aren't near
+    // the fade-out tail yet, simply re-arm the timer for the real AudioContext position.
+    if (remaining > meta.crossfadeSec + 0.35) {
+      this.scheduleNextCrossfade(track, buf, meta);
+      return;
+    }
+
+    // Hand off seamlessly: clear active refs before stopping prevSrc so its onended
+    // knows this was an intentional overlap crossfade.
+    this.activeSource = null;
+    this.activeTrackGain = null;
+    this.activeTrackId = null;
+
+    const fadeSec = Math.min(meta.crossfadeSec, Math.max(0.25, remaining));
+    const now = ctx.currentTime;
+    try {
+      prevGain.gain.cancelScheduledValues(now);
+      prevGain.gain.setValueAtTime(Math.max(SILENT, prevGain.gain.value), now);
+      prevGain.gain.linearRampToValueAtTime(SILENT, now + fadeSec);
+      prevSrc.stop(now + fadeSec + 0.05);
+    } catch {
+      try {
+        prevSrc.stop();
+      } catch {
+        /* ignore */
+      }
+    }
+
+    this.startLoopSource(track, buf, meta, fadeSec);
   }
 
   private stopCurrentTrack(fade: boolean): void {
+    this.clearCrossfadeTimer();
     const src = this.activeSource;
     const gain = this.activeTrackGain;
     this.activeSource = null;

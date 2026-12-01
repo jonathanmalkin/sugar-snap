@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { trackEvent } from '../analytics/telemetry';
 import { getMusicTrackMeta, type ISoundEngine, type MusicTrackId } from '../audio/soundTypes';
-import type { WordleSaveState } from '../state/storageTypes';
+import type { WordleSaveState, WordleStatus } from '../state/storageTypes';
 import {
   KEYBOARD_ROWS,
   MAX_GUESSES,
   WIN_PRAISE,
   WORD_LENGTH,
   evaluateGuess,
-  formatShareGrid,
   getCarriedLetters,
   getDailyWord,
   getKeyboardStates,
@@ -35,6 +34,7 @@ export interface WordleScreenProps {
 }
 
 type WordleMode = 'daily' | 'unlimited';
+type HintLevel = 0 | 1 | 2 | 3 | 4;
 
 const EMPTY_GUESSES: readonly string[] = [];
 const EMPTY_STRINGS: readonly string[] = [];
@@ -67,17 +67,17 @@ export function WordleScreen({
   // Daily state hydrated from localStorage when date matches today.
   const isSameDay = wordleSave.dailyDateKey === daily.dateKey;
   const dailyGuesses = isSameDay ? wordleSave.dailyGuesses : EMPTY_GUESSES;
-  const dailyStatus = isSameDay ? wordleSave.dailyStatus : 'playing';
-  const dailyHintLevel = (isSameDay ? (wordleSave.dailyHintLevel ?? 0) : 0) as 0 | 1 | 2 | 3;
+  const dailyStatus: WordleStatus = isSameDay ? wordleSave.dailyStatus : 'playing';
+  const dailyHintLevel = (isSameDay ? (wordleSave.dailyHintLevel ?? 0) : 0) as HintLevel;
   const dailyDartLetters = isSameDay ? (wordleSave.dailyDartLetters ?? EMPTY_STRINGS) : EMPTY_STRINGS;
   const dailyRevealedIndices = isSameDay ? (wordleSave.dailyRevealedIndices ?? EMPTY_NUMS) : EMPTY_NUMS;
 
   // Unlimited state lives in session memory with instant fresh words.
   const [unlimAnswer, setUnlimAnswer] = useState<string>(() => pickUnlimitedWord(daily.answer));
   const [unlimGuesses, setUnlimGuesses] = useState<string[]>([]);
-  const [unlimStatus, setUnlimStatus] = useState<'playing' | 'won' | 'lost'>('playing');
+  const [unlimStatus, setUnlimStatus] = useState<WordleStatus>('playing');
   const [unlimStreak, setUnlimStreak] = useState<number>(0);
-  const [unlimHintLevel, setUnlimHintLevel] = useState<0 | 1 | 2 | 3>(0);
+  const [unlimHintLevel, setUnlimHintLevel] = useState<HintLevel>(0);
   const [unlimDartLetters, setUnlimDartLetters] = useState<string[]>([]);
   const [unlimRevealedIndices, setUnlimRevealedIndices] = useState<number[]>([]);
 
@@ -93,6 +93,7 @@ export function WordleScreen({
   const hintLevel = mode === 'daily' ? dailyHintLevel : unlimHintLevel;
   const dartLetters = mode === 'daily' ? dailyDartLetters : unlimDartLetters;
   const revealedIndices = mode === 'daily' ? dailyRevealedIndices : unlimRevealedIndices;
+  const isFinished = status !== 'playing';
 
   const carriedKey = useMemo(
     () => getCarriedLetters(guesses, answer, revealedIndices).map((ch) => ch ?? '_').join(''),
@@ -102,7 +103,7 @@ export function WordleScreen({
   const prevRowKeyRef = useRef<string>('');
 
   // Carry proven green letters (from guesses + Hint Step 3 reveals) onto the active row.
-  // When a Step 3 reveal happens mid-row, preserve any letters the user already typed in other slots!
+  // When a Step 3 reveal happens mid-row, preserve any letters the user already typed in other slots.
   useEffect(() => {
     const rowIdentity = `${mode}|${answer}|${guessesSignature}|${status}`;
     const isNewRow = prevRowKeyRef.current !== rowIdentity;
@@ -119,7 +120,6 @@ export function WordleScreen({
       setRowLetters(chars.map((ch) => (ch === '_' ? '' : ch)));
       setCarriedMask(chars.map((ch) => ch !== '_'));
     } else {
-      // Mid-row hint reveal: lock in newly revealed green slot(s) while keeping existing typed letters.
       setRowLetters((prev) => chars.map((ch, i) => (ch !== '_' ? ch : (prev[i] ?? ''))));
       setCarriedMask((prev) => chars.map((ch, i) => (ch !== '_' ? true : (prev[i] ?? false))));
     }
@@ -141,12 +141,15 @@ export function WordleScreen({
     [],
   );
 
-  const switchMode = useCallback((next: WordleMode) => {
-    setMode(next);
-    setShakeRow(null);
-    setToast(null);
-    sound.playSelect();
-  }, [sound]);
+  const switchMode = useCallback(
+    (next: WordleMode) => {
+      setMode(next);
+      setShakeRow(null);
+      setToast(null);
+      sound.playSelect();
+    },
+    [sound],
+  );
 
   const startNextUnlimited = useCallback(() => {
     setUnlimAnswer((prev) => pickUnlimitedWord(prev));
@@ -159,6 +162,18 @@ export function WordleScreen({
     setToast(null);
     sound.playSelect();
   }, [sound]);
+
+  const handlePlayUnlimitedFromDaily = useCallback(() => {
+    if (unlimStatus !== 'playing') {
+      setUnlimAnswer((prev) => pickUnlimitedWord(prev));
+      setUnlimGuesses([]);
+      setUnlimStatus('playing');
+      setUnlimHintLevel(0);
+      setUnlimDartLetters([]);
+      setUnlimRevealedIndices([]);
+    }
+    switchMode('unlimited');
+  }, [switchMode, unlimStatus]);
 
   const handleResetBoard = useCallback(() => {
     if (mode === 'daily') {
@@ -187,9 +202,62 @@ export function WordleScreen({
     window.setTimeout(() => setShakeRow((cur) => (cur === rowIdx ? null : cur)), 460);
   }, []);
 
-  /** Progressive 3-step Hint Ladder: (1) Meaning Clue -> (2) Keyboard Dart (-3) -> (3) Reveal 1 Green Letter. */
+  /**
+   * Progressive 4-step Hint Ladder:
+   * (1) Meaning Clue -> (2) Keyboard Dart (-3) -> (3) Reveal 1 Green Letter -> (4) Reveal full answer in the grid.
+   */
   const handleUseHint = useCallback(() => {
-    if (status !== 'playing' || hintLevel >= 3) return;
+    if (status !== 'playing' || hintLevel >= 4) return;
+
+    // Step 4: Reveal full answer inside the puzzle boxes and finish the round cleanly without awarding a win.
+    if (hintLevel === 3) {
+      sound.playBooster();
+      showToast(`Answer: ${answer.toUpperCase()}`, 2600);
+      trackEvent('wordle_hint', { mode, hint_step: 4 });
+      trackEvent('wordle_finish', {
+        mode,
+        won: false,
+        revealed: true,
+        guesses: guesses.length,
+        hints_used: 4,
+      });
+
+      if (mode === 'daily') {
+        let played = wordleSave.played;
+        let currentStreak = wordleSave.currentStreak;
+        let lastCompletedDateKey = wordleSave.lastCompletedDateKey;
+        const dist: [number, number, number, number, number, number] = [
+          ...(wordleSave.guessDistribution ?? EMPTY_DIST),
+        ] as [number, number, number, number, number, number];
+
+        if (lastCompletedDateKey !== daily.dateKey) {
+          played += 1;
+          currentStreak = 0;
+          lastCompletedDateKey = daily.dateKey;
+        }
+
+        onSaveWordle({
+          dailyDateKey: daily.dateKey,
+          dailyGuesses: [...dailyGuesses],
+          dailyStatus: 'revealed',
+          dailyHintLevel: 4,
+          dailyDartLetters: [...dartLetters],
+          dailyRevealedIndices: [...revealedIndices],
+          played,
+          won: wordleSave.won,
+          currentStreak,
+          maxStreak: wordleSave.maxStreak,
+          lastCompletedDateKey,
+          guessDistribution: dist,
+        });
+      } else {
+        setUnlimHintLevel(4);
+        setUnlimStatus('revealed');
+        setUnlimStreak(0);
+      }
+      return;
+    }
+
     const nextLevel = (hintLevel + 1) as 1 | 2 | 3;
     let nextDarts = [...dartLetters];
     let nextRevealed = [...revealedIndices];
@@ -270,7 +338,7 @@ export function WordleScreen({
     const nextGuesses = [...guesses, guess];
     const won = guess === answer;
     const lost = !won && nextGuesses.length >= MAX_GUESSES;
-    const nextStatus: 'playing' | 'won' | 'lost' = won ? 'won' : lost ? 'lost' : 'playing';
+    const nextStatus: WordleStatus = won ? 'won' : lost ? 'lost' : 'playing';
 
     if (won) {
       sound.playVictory();
@@ -411,29 +479,11 @@ export function WordleScreen({
   const clueText = useMemo(() => getWordClue(answer), [answer]);
   const structureText = useMemo(() => getStructureHint(answer), [answer]);
 
-  const handleShare = useCallback(() => {
-    const text = formatShareGrid(
-      mode === 'daily' ? daily.dayNumber : null,
-      guesses,
-      answer,
-      status === 'won',
-      hintLevel,
-      colorblindMode,
-    );
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text).then(
-        () => showToast('Result copied! Paste to text Mom'),
-        () => showToast('Could not copy to clipboard'),
-      );
-    } else {
-      showToast('Share ready');
-    }
-  }, [answer, colorblindMode, daily.dayNumber, guesses, hintLevel, mode, showToast, status]);
-
   const winPct = wordleSave.played > 0 ? Math.round((wordleSave.won / wordleSave.played) * 100) : 0;
   const dist = wordleSave.guessDistribution ?? EMPTY_DIST;
   const maxDist = Math.max(1, ...dist);
 
+  const isRevealStep = status === 'playing' && hintLevel === 3;
   const hintButtonLabel =
     hintLevel === 0
       ? 'Hint · Clue'
@@ -441,105 +491,240 @@ export function WordleScreen({
         ? 'Hint · Dart (−3)'
         : hintLevel === 2
           ? 'Hint · Letter'
-          : 'Hints (3/3)';
+          : 'Reveal';
+
+  const revealedLetterSummary = useMemo(() => {
+    if (hintLevel < 3 || revealedIndices.length === 0) return null;
+    const idx = revealedIndices[revealedIndices.length - 1];
+    const ch = answer[idx]?.toUpperCase();
+    return ch ? `#${idx + 1} is ${ch}` : 'Green letter locked';
+  }, [answer, hintLevel, revealedIndices]);
+
+  const revealedRowIdx = status === 'revealed' ? Math.min(guesses.length, MAX_GUESSES - 1) : -1;
+
+  const outcomeLabel =
+    status === 'won'
+      ? `Solved in ${guesses.length}/${MAX_GUESSES}${hintLevel > 0 ? ` · ${hintLevel} hint${hintLevel > 1 ? 's' : ''}` : ''}`
+      : status === 'revealed'
+        ? guesses.length > 0
+          ? `Revealed after ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}`
+          : 'Answer revealed'
+        : 'Out of guesses';
+
+  const showUtilityButton = mode === 'daily' || status === 'playing';
 
   return (
-    <div className={`wordle-screen${colorblindMode ? ' is-colorblind' : ''}`}>
-      <header className="wordle-topbar">
-        <button type="button" className="icon-btn" onClick={onExitToMap} aria-label="Back to map">
-          <CandyIcon kind="map" size={24} />
-          <span className="icon-btn__label">Map</span>
-        </button>
-
-        <div className="wordle-mode-tabs" role="tablist" aria-label="Wordle mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'daily'}
-            className={`wordle-mode-tab${mode === 'daily' ? ' is-active' : ''}`}
-            onClick={() => switchMode('daily')}
-          >
-            Daily #{daily.dayNumber}
+    <div className={`wordle-screen${colorblindMode ? ' is-colorblind' : ''}${isFinished ? ' is-finished' : ''}`}>
+      <aside className="wordle-sidebar" aria-label="Wordle controls">
+        <nav className="wordle-nav" aria-label="Wordle navigation">
+          <button type="button" className="icon-btn" onClick={onExitToMap} aria-label="Back to map">
+            <CandyIcon kind="map" size={22} />
+            <span className="wordle-nav__label">Map</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'unlimited'}
-            className={`wordle-mode-tab${mode === 'unlimited' ? ' is-active' : ''}`}
-            onClick={() => switchMode('unlimited')}
-          >
-            Unlimited
-          </button>
-        </div>
 
-        <div className="wordle-topbar__right">
           <button
             type="button"
             className={`icon-btn music-switch-btn${musicEnabled ? '' : ' is-muted'}`}
             onClick={onCycleMusicTrack}
             aria-label={musicEnabled ? `Music: ${trackMeta.label}. Tap to switch` : 'Turn music on'}
           >
-            <CandyIcon kind="music" size={22} />
+            <CandyIcon kind="music" size={20} />
             <span className="music-switch-btn__name">{musicEnabled ? trackMeta.label : 'Music Off'}</span>
           </button>
+
           <button type="button" className="icon-btn" onClick={onOpenSettings} aria-label="Settings">
-            <CandyIcon kind="settings" size={24} />
+            <CandyIcon kind="settings" size={22} />
           </button>
-        </div>
-      </header>
+        </nav>
 
-      <main className="wordle-main">
-        <div className="wordle-controls-row">
-          <div className="wordle-stats-bar" aria-label="Wordle statistics">
-            {mode === 'daily' ? (
-              <>
-                <span><strong>{wordleSave.played}</strong> Played</span>
-                <span><strong>{winPct}%</strong> Win</span>
-                <span><strong>{wordleSave.currentStreak}</strong> Streak</span>
-                <span><strong>{wordleSave.maxStreak}</strong> Best</span>
-              </>
-            ) : (
-              <>
-                <span>Unlimited</span>
-                <span><strong>{unlimStreak}</strong> Run Streak</span>
-              </>
-            )}
+        <div className="wordle-header-card">
+          <div className="wordle-header-card__brand">
+            <span className="wordle-header-card__eyebrow">Sugar Snap</span>
+            <h1 className="wordle-header-card__title">Wordle</h1>
           </div>
-
-          <button
-            type="button"
-            className={`wordle-hint-btn${hintLevel > 0 ? ' is-used' : ''}`}
-            onClick={handleUseHint}
-            disabled={status !== 'playing' || hintLevel >= 3}
-            aria-label={`${hintButtonLabel} (${hintLevel} of 3 hints used)`}
-          >
-            <CandyIcon kind="lightbulb" size={20} />
-            <span>{hintButtonLabel}</span>
-          </button>
-
-          <button
-            type="button"
-            className="wordle-reset-btn"
-            onClick={handleResetBoard}
-            aria-label={mode === 'daily' ? 'Reset today’s Daily Wordle board' : 'Deal a new Unlimited word'}
-            title={mode === 'daily' ? 'Reset today’s board' : 'Get a brand-new word'}
-          >
-            <CandyIcon kind="retry" size={18} />
-            <span>{mode === 'daily' ? 'Reset' : 'New Word'}</span>
-          </button>
+          <div className="wordle-mode-tabs" role="tablist" aria-label="Wordle mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'daily'}
+              className={`wordle-mode-tab${mode === 'daily' ? ' is-active' : ''}`}
+              onClick={() => switchMode('daily')}
+            >
+              Daily #{daily.dayNumber}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'unlimited'}
+              className={`wordle-mode-tab${mode === 'unlimited' ? ' is-active' : ''}`}
+              onClick={() => switchMode('unlimited')}
+            >
+              Unlimited
+            </button>
+          </div>
         </div>
 
-        {hintLevel >= 1 && status === 'playing' ? (
-          <div className="wordle-clue-card" role="note" aria-label="Word clue">
-            <span className="wordle-clue-card__clue">{clueText}</span>
-            <span className="wordle-clue-card__meta">
-              {structureText}
-              {hintLevel >= 2 && dartLetters.length > 0 ? ` · Darted ${dartLetters.map((c) => c.toUpperCase()).join(' ')}` : ''}
-              {hintLevel >= 3 ? ' · Green letter locked' : ''}
-            </span>
+        <div className="wordle-stats-card" aria-label="Wordle statistics">
+          {mode === 'daily' ? (
+            <>
+              <div className="wordle-stat">
+                <strong className="wordle-stat__value">{wordleSave.played}</strong>
+                <span className="wordle-stat__label">Played</span>
+              </div>
+              <div className="wordle-stat">
+                <strong className="wordle-stat__value">{winPct}%</strong>
+                <span className="wordle-stat__label">Win</span>
+              </div>
+              <div className="wordle-stat">
+                <strong className="wordle-stat__value">{wordleSave.currentStreak}</strong>
+                <span className="wordle-stat__label">Streak</span>
+              </div>
+              <div className="wordle-stat">
+                <strong className="wordle-stat__value">{wordleSave.maxStreak}</strong>
+                <span className="wordle-stat__label">Best</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="wordle-stat wordle-stat--wide">
+                <strong className="wordle-stat__value">Unlimited</strong>
+                <span className="wordle-stat__label">Free Play</span>
+              </div>
+              <div className="wordle-stat wordle-stat--wide">
+                <strong className="wordle-stat__value">{unlimStreak}</strong>
+                <span className="wordle-stat__label">Run Streak</span>
+              </div>
+            </>
+          )}
+        </div>
+
+        {status === 'playing' ? (
+          <section className="wordle-hint-panel" aria-label="Hints">
+            <div className="wordle-hint-panel__head">
+              <span className="wordle-hint-panel__heading">Hint Ladder</span>
+              <div className="wordle-hint-steps" aria-label={`${Math.min(hintLevel, 3)} of 3 hints used`}>
+                {[1, 2, 3].map((step) => (
+                  <span
+                    key={step}
+                    className={`wordle-hint-dot${hintLevel >= step ? ' is-lit' : ''}`}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={`wordle-hint-btn${isRevealStep ? ' wordle-hint-btn--reveal' : hintLevel > 0 ? ' is-used' : ''}`}
+              onClick={handleUseHint}
+              aria-label={
+                isRevealStep
+                  ? 'Reveal the answer word in the puzzle grid'
+                  : `${hintButtonLabel} (${hintLevel} of 3 hints used)`
+              }
+            >
+              <CandyIcon kind={isRevealStep ? 'star' : 'lightbulb'} size={20} />
+              <span>{hintButtonLabel}</span>
+            </button>
+
+            <div
+              className={`wordle-clue-card${hintLevel >= 1 ? ' is-active' : ' is-idle'}`}
+              role="note"
+              aria-label="Word clue"
+            >
+              {hintLevel >= 1 ? (
+                <>
+                  <span className="wordle-clue-card__clue">{clueText}</span>
+                  <div className="wordle-clue-card__badges">
+                    <span className="wordle-clue-chip">{structureText}</span>
+                    {hintLevel >= 2 && dartLetters.length > 0 ? (
+                      <span className="wordle-clue-chip wordle-clue-chip--dart">
+                        Darted: {dartLetters.map((c) => c.toUpperCase()).join(' · ')}
+                      </span>
+                    ) : null}
+                    {hintLevel >= 3 ? (
+                      <span className="wordle-clue-chip wordle-clue-chip--green">
+                        Green {revealedLetterSummary ?? 'letter locked'}
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <span className="wordle-clue-card__placeholder">
+                  Clue · Dart (−3) · Letter · Reveal
+                </span>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="wordle-recap" aria-label="Round summary">
+            <div className="wordle-recap__top">
+              <div className="wordle-recap__wordblock">
+                <span className={`wordle-recap__badge wordle-recap__badge--${status}`}>
+                  {status === 'won' ? 'Solved' : status === 'revealed' ? 'Revealed' : 'Finished'}
+                </span>
+                <span className="wordle-recap__word">{answer.toUpperCase()}</span>
+              </div>
+              <span className="wordle-recap__status">{outcomeLabel}</span>
+            </div>
+
+            <p className="wordle-recap__def">{clueText}</p>
+
+            {mode === 'daily' ? (
+              <div className="wordle-dist" aria-label="Guess distribution">
+                {dist.map((count, idx) => {
+                  const isTodayWin = status === 'won' && guesses.length === idx + 1;
+                  const pct = Math.max(12, Math.round((count / maxDist) * 100));
+                  return (
+                    <div key={idx} className="wordle-dist__row">
+                      <span className="wordle-dist__num">{idx + 1}</span>
+                      <div className="wordle-dist__track">
+                        <div
+                          className={`wordle-dist__bar${isTodayWin ? ' is-current' : ''}`}
+                          style={{ width: `${count > 0 ? pct : 12}%` }}
+                        >
+                          {count}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            <div className="wordle-recap__actions">
+              {mode === 'daily' ? (
+                <button type="button" className="btn btn--primary wordle-next-btn" onClick={handlePlayUnlimitedFromDaily}>
+                  <CandyIcon kind="play" size={20} />
+                  Play Unlimited
+                </button>
+              ) : (
+                <button type="button" className="btn btn--primary wordle-next-btn" onClick={startNextUnlimited}>
+                  <CandyIcon kind="fast-forward" size={20} />
+                  Next Word
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
+        {showUtilityButton ? (
+          <div className="wordle-utility-bar">
+            <button
+              type="button"
+              className="wordle-reset-btn"
+              onClick={handleResetBoard}
+              aria-label={mode === 'daily' ? 'Reset today’s Daily Wordle board' : 'Deal a new Unlimited word'}
+              title={mode === 'daily' ? 'Reset today’s board' : 'Get a brand-new word'}
+            >
+              <CandyIcon kind="retry" size={16} />
+              <span>{mode === 'daily' ? 'Reset Daily' : 'New Word'}</span>
+            </button>
           </div>
         ) : null}
+      </aside>
 
+      <main className="wordle-stage" aria-label="Wordle board and keyboard">
         {toast ? (
           <div className="wordle-toast" role="status" aria-live="polite">
             {toast}
@@ -549,6 +734,7 @@ export function WordleScreen({
         <div className="wordle-grid" role="grid" aria-label="Wordle board">
           {Array.from({ length: MAX_GUESSES }, (_, rowIdx) => {
             const submitted = rowIdx < guesses.length;
+            const isRevealedRow = rowIdx === revealedRowIdx;
             const isCurrent = rowIdx === guesses.length && status === 'playing';
             const evals: TileState[] | null = submitted ? evaluateGuess(guesses[rowIdx], answer) : null;
             const activeCursor = isCurrent ? rowLetters.findIndex((ch) => ch === '') : -1;
@@ -556,27 +742,41 @@ export function WordleScreen({
               <div
                 key={rowIdx}
                 role="row"
-                className={`wordle-row${shakeRow === rowIdx ? ' is-shake' : ''}`}
+                className={`wordle-row${shakeRow === rowIdx ? ' is-shake' : ''}${isRevealedRow ? ' is-revealed-row' : ''}`}
               >
                 {Array.from({ length: WORD_LENGTH }, (_, colIdx) => {
-                  const ch = submitted ? (guesses[rowIdx][colIdx] ?? '') : isCurrent ? (rowLetters[colIdx] ?? '') : '';
+                  const ch = submitted
+                    ? (guesses[rowIdx][colIdx] ?? '')
+                    : isRevealedRow
+                      ? (answer[colIdx] ?? '')
+                      : isCurrent
+                        ? (rowLetters[colIdx] ?? '')
+                        : '';
                   const isCarried = isCurrent && carriedMask[colIdx] && ch !== '';
                   const isCursor = isCurrent && colIdx === activeCursor;
-                  const tileState: TileState = evals ? evals[colIdx] : ch ? 'tbd' : 'empty';
+                  const tileState: TileState = evals
+                    ? evals[colIdx]
+                    : isRevealedRow
+                      ? 'correct'
+                      : ch
+                        ? 'tbd'
+                        : 'empty';
                   return (
                     <div
                       key={colIdx}
                       role="gridcell"
-                      className={`wordle-tile wordle-tile--${tileState}${isCarried ? ' wordle-tile--carried' : ''}${isCursor ? ' wordle-tile--cursor' : ''}`}
-                      style={submitted ? { animationDelay: `${colIdx * 75}ms` } : undefined}
+                      className={`wordle-tile wordle-tile--${tileState}${isRevealedRow ? ' wordle-tile--revealed' : ''}${isCarried ? ' wordle-tile--carried' : ''}${isCursor ? ' wordle-tile--cursor' : ''}`}
+                      style={submitted || isRevealedRow ? { animationDelay: `${colIdx * 75}ms` } : undefined}
                       onClick={isCarried ? () => handleTapActiveTile(colIdx) : undefined}
                       title={isCarried ? 'Locked from previous match — tap to clear' : undefined}
                       aria-label={
-                        isCarried
-                          ? `${ch.toUpperCase()}, carried correct letter`
-                          : ch
-                            ? `${ch.toUpperCase()}, ${tileState}`
-                            : 'blank'
+                        isRevealedRow
+                          ? `${ch.toUpperCase()}, revealed answer letter`
+                          : isCarried
+                            ? `${ch.toUpperCase()}, carried correct letter`
+                            : ch
+                              ? `${ch.toUpperCase()}, ${tileState}`
+                              : 'blank'
                       }
                     >
                       {ch.toUpperCase()}
@@ -588,90 +788,41 @@ export function WordleScreen({
           })}
         </div>
 
-        {status !== 'playing' ? (
-          <section className="wordle-recap" aria-label="Round summary">
-            <div className="wordle-recap__top">
-              <div className="wordle-recap__wordblock">
-                <span className="wordle-recap__word">{answer.toUpperCase()}</span>
-                <span className="wordle-recap__status">
-                  {status === 'won'
-                    ? `Solved in ${guesses.length}/${MAX_GUESSES}${hintLevel > 0 ? ` · ${hintLevel} hint${hintLevel > 1 ? 's' : ''}` : ''}`
-                    : 'Better luck next round'}
-                </span>
-              </div>
-              <div className="wordle-end-bar__actions">
-                <button type="button" className="btn btn--secondary" onClick={handleShare}>
-                  <CandyIcon kind="share" size={20} />
-                  Share Grid
-                </button>
-                {mode === 'daily' ? (
-                  <button type="button" className="btn btn--primary" onClick={() => switchMode('unlimited')}>
-                    Play Unlimited
+        <div
+          className={`wordle-keyboard${isFinished ? ' is-finished' : ''}`}
+          role="group"
+          aria-label="Keyboard"
+        >
+          {KEYBOARD_ROWS.map((row, rIdx) => (
+            <div key={rIdx} className="wordle-kb-row">
+              {row.map((key) => {
+                const isAction = key === 'enter' || key === 'backspace';
+                const state = isAction ? 'empty' : keyStates[key] ?? 'empty';
+                const isDarted = !isAction && dartSet.has(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={isFinished}
+                    className={`wordle-key${isAction ? ' wordle-key--wide' : ''} wordle-key--${state}${isDarted ? ' wordle-key--darted' : ''}`}
+                    onClick={() => handleKey(key)}
+                    aria-label={
+                      key === 'backspace'
+                        ? 'Backspace'
+                        : key === 'enter'
+                          ? 'Enter'
+                          : isDarted
+                            ? `${key.toUpperCase()}, eliminated by hint`
+                            : key.toUpperCase()
+                    }
+                  >
+                    {key === 'backspace' ? '⌫' : key === 'enter' ? 'ENTER' : key.toUpperCase()}
                   </button>
-                ) : (
-                  <button type="button" className="btn btn--primary" onClick={startNextUnlimited}>
-                    Next Word
-                  </button>
-                )}
-              </div>
+                );
+              })}
             </div>
-
-            <p className="wordle-recap__def">{clueText}</p>
-
-            {mode === 'daily' ? (
-              <div className="wordle-dist" aria-label="Guess distribution">
-                {dist.map((count, idx) => {
-                  const isTodayWin = status === 'won' && guesses.length === idx + 1;
-                  const pct = Math.max(10, Math.round((count / maxDist) * 100));
-                  return (
-                    <div key={idx} className="wordle-dist__row">
-                      <span className="wordle-dist__num">{idx + 1}</span>
-                      <div className="wordle-dist__track">
-                        <div
-                          className={`wordle-dist__bar${isTodayWin ? ' is-current' : ''}`}
-                          style={{ width: `${count > 0 ? pct : 10}%` }}
-                        >
-                          {count}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-          </section>
-        ) : (
-          <div className="wordle-keyboard" role="group" aria-label="Keyboard">
-            {KEYBOARD_ROWS.map((row, rIdx) => (
-              <div key={rIdx} className="wordle-kb-row">
-                {row.map((key) => {
-                  const isAction = key === 'enter' || key === 'backspace';
-                  const state = isAction ? 'empty' : keyStates[key] ?? 'empty';
-                  const isDarted = !isAction && dartSet.has(key);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`wordle-key${isAction ? ' wordle-key--wide' : ''} wordle-key--${state}${isDarted ? ' wordle-key--darted' : ''}`}
-                      onClick={() => handleKey(key)}
-                      aria-label={
-                        key === 'backspace'
-                          ? 'Backspace'
-                          : key === 'enter'
-                            ? 'Enter'
-                            : isDarted
-                              ? `${key.toUpperCase()}, eliminated by hint`
-                              : key.toUpperCase()
-                      }
-                    >
-                      {key === 'backspace' ? '⌫' : key === 'enter' ? 'ENTER' : key.toUpperCase()}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        )}
+          ))}
+        </div>
       </main>
     </div>
   );

@@ -79,7 +79,19 @@ function volumeSetting(value: unknown, fallback: number): number {
     : fallback
 }
 
-const VALID_MUSIC_SELECTIONS: readonly MusicSelection[] = ['auto', 'funk', 'bossa', 'lounge', 'lofi', 'samba', 'synthwave']
+const VALID_MUSIC_SELECTIONS: readonly MusicSelection[] = [
+  'auto',
+  'bossa',
+  'samba',
+  'modern-samba',
+  'bossabossa',
+  'lounge',
+  'spring-jazz',
+  'lofi',
+  'bass-vibes',
+  'chill',
+  'synthwave',
+]
 
 function musicTrackSetting(value: unknown, fallback: MusicSelection): MusicSelection {
   return typeof value === 'string' && VALID_MUSIC_SELECTIONS.some((t) => t === value)
@@ -335,9 +347,14 @@ function parseWordleState(value: unknown): WordleSaveState {
     .slice(0, 6)
     .map((g) => g.toLowerCase())
   const dailyStatus =
-    w.dailyStatus === 'won' || w.dailyStatus === 'lost' || w.dailyStatus === 'playing' ? w.dailyStatus : 'playing'
+    w.dailyStatus === 'won' ||
+    w.dailyStatus === 'lost' ||
+    w.dailyStatus === 'revealed' ||
+    w.dailyStatus === 'playing'
+      ? w.dailyStatus
+      : 'playing'
   const rawHint = nonnegativeInteger(w.dailyHintLevel, 0)
-  const dailyHintLevel = Math.min(3, rawHint) as 0 | 1 | 2 | 3
+  const dailyHintLevel = Math.min(4, rawHint) as 0 | 1 | 2 | 3 | 4
   const rawDarts = Array.isArray(w.dailyDartLetters) ? w.dailyDartLetters : []
   const dailyDartLetters = rawDarts
     .filter((c): c is string => typeof c === 'string' && /^[a-zA-Z]$/.test(c))

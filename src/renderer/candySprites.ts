@@ -232,6 +232,431 @@ function drawGlow(ctx: Ctx, S: number, color: string): void {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Option B Locks & Blocker Clarity Grammar overlays (cached high-DPI)        */
+/* -------------------------------------------------------------------------- */
+
+export type RecessedWellTheme = 'deepIce' | 'cocoaBronze' | 'goldVault' | 'wallSocket' | 'chocoSocket';
+export type HitPipStyle = 'ice' | 'cocoa' | 'gold' | 'frosting';
+
+function drawMiniPadlock(ctx: Ctx, cx: number, cy: number, sz: number, palette: 'cocoa' | 'gold'): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const w = sz * 0.78;
+  const h = sz * 0.60;
+  const shackleR = w * 0.30;
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+  ctx.shadowBlur = sz * 0.16;
+  ctx.shadowOffsetY = sz * 0.06;
+
+  // Shackle
+  ctx.beginPath();
+  ctx.arc(0, -h * 0.28, shackleR, Math.PI, 0, false);
+  ctx.lineTo(shackleR, 0);
+  ctx.moveTo(-shackleR, -h * 0.28);
+  ctx.lineTo(-shackleR, 0);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(2, sz * 0.15);
+  ctx.strokeStyle = palette === 'cocoa' ? '#ffe0b5' : '#fff2b0';
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.2, sz * 0.09);
+  ctx.strokeStyle = palette === 'cocoa' ? '#d49a5a' : '#e6a825';
+  ctx.stroke();
+
+  // Body
+  const grad = ctx.createLinearGradient(0, -h * 0.2, 0, h * 0.8);
+  if (palette === 'cocoa') {
+    grad.addColorStop(0, '#ffdfab');
+    grad.addColorStop(0.5, '#c98038');
+    grad.addColorStop(1, '#6e3810');
+  } else {
+    grad.addColorStop(0, '#fff7c2');
+    grad.addColorStop(0.45, '#f5ba2e');
+    grad.addColorStop(1, '#a86408');
+  }
+  ctx.beginPath();
+  roundRectPath(ctx, -w / 2, -h * 0.14, w, h, sz * 0.14);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(1, sz * 0.055);
+  ctx.strokeStyle = '#4a2505';
+  ctx.stroke();
+
+  // Keyhole
+  ctx.fillStyle = '#3d1c02';
+  ctx.beginPath();
+  ctx.arc(0, h * 0.12, sz * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-sz * 0.05, h * 0.14);
+  ctx.lineTo(sz * 0.05, h * 0.14);
+  ctx.lineTo(sz * 0.075, h * 0.34);
+  ctx.lineTo(-sz * 0.075, h * 0.34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHitPips(ctx: Ctx, S: number, count: 1 | 2 | 3, style: HitPipStyle): void {
+  const pillH = S * 0.20;
+  const dotR = S * 0.043;
+  const gap = S * 0.115;
+  const pillW = Math.max(S * 0.25, count * gap + S * 0.13);
+  const px = S * 0.085;
+  const py = S * 0.085;
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(ctx, px, py, pillW, pillH, pillH / 2);
+  if (style === 'frosting') ctx.fillStyle = 'rgba(72, 34, 14, 0.88)';
+  else if (style === 'ice') ctx.fillStyle = 'rgba(13, 46, 78, 0.90)';
+  else if (style === 'cocoa') ctx.fillStyle = 'rgba(54, 24, 8, 0.92)';
+  else ctx.fillStyle = 'rgba(72, 42, 4, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, S * 0.018);
+  ctx.strokeStyle = style === 'gold' ? 'rgba(255, 224, 120, 0.92)' : 'rgba(255, 255, 255, 0.72)';
+  ctx.stroke();
+
+  const startX = px + pillW / 2 - ((count - 1) * gap) / 2;
+  const cy = py + pillH / 2;
+  const dotColor =
+    style === 'ice'
+      ? '#ffffff'
+      : style === 'gold'
+        ? '#ffe066'
+        : style === 'frosting'
+          ? '#ffdf85'
+          : '#ffcf88';
+  for (let i = 0; i < count; i++) {
+    ctx.beginPath();
+    ctx.arc(startX + i * gap, cy, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawRecessedWell(ctx: Ctx, S: number, theme: RecessedWellTheme): void {
+  const pad = S * 0.028;
+  const tx = pad;
+  const ty = pad;
+  const tw = S - pad * 2;
+  const tr = S * 0.17;
+
+  const palettes: Record<RecessedWellTheme, readonly [string, string, string, string]> = {
+    deepIce: ['#2d567c', '#1f4164', '#16304c', 'rgba(135, 230, 255, 0.72)'],
+    cocoaBronze: ['#5c3a28', '#462a1b', '#331d12', 'rgba(232, 168, 112, 0.55)'],
+    goldVault: ['#634318', '#4a300e', '#362107', 'rgba(255, 218, 110, 0.72)'],
+    wallSocket: ['#d5b89a', '#bfa082', '#a8896a', 'rgba(115, 74, 38, 0.44)'],
+    chocoSocket: ['#402418', '#30190f', '#221008', 'rgba(20, 8, 4, 0.68)'],
+  };
+  const [c0, c1, c2, rim] = palettes[theme];
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(ctx, tx, ty, tw, tw, tr);
+  const g = ctx.createLinearGradient(0, ty, 0, ty + tw);
+  g.addColorStop(0, c2);
+  g.addColorStop(0.25, c1);
+  g.addColorStop(1, c0);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // Deep recessed top-left inner shadow so locked/wall sockets visibly sink below free tiles.
+  ctx.save();
+  ctx.clip();
+  ctx.shadowColor = 'rgba(5, 14, 28, 0.78)';
+  ctx.shadowBlur = S * 0.14;
+  ctx.shadowOffsetX = S * 0.03;
+  ctx.shadowOffsetY = S * 0.05;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+  ctx.lineWidth = S * 0.10;
+  ctx.beginPath();
+  roundRectPath(ctx, tx - S * 0.04, ty - S * 0.04, tw + S * 0.08, tw + S * 0.08, tr);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.beginPath();
+  roundRectPath(ctx, tx + S * 0.012, ty + S * 0.012, tw - S * 0.024, tw - S * 0.024, Math.max(2, tr - S * 0.01));
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = Math.max(1.2, S * 0.025);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Option B: Full Crystal / Vault Encasement foreground overlay with dots-only hit pips. */
+function drawOptionBLockOverlay(ctx: Ctx, S: number, tier: 1 | 2 | 3): void {
+  const pad = S * 0.04;
+  const tx = pad;
+  const ty = pad;
+  const tw = S - pad * 2;
+  const tr = S * 0.16;
+
+  if (tier === 1) {
+    // Tier 1 · Ice: Thick 3D beveled crystal ice cube with frosty sheen & corner facets.
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, tx, ty, tw, tw, tr);
+    ctx.clip();
+
+    const iceFill = ctx.createLinearGradient(tx, ty, tx + tw, ty + tw);
+    iceFill.addColorStop(0, 'rgba(225, 250, 255, 0.46)');
+    iceFill.addColorStop(0.35, 'rgba(130, 218, 255, 0.20)');
+    iceFill.addColorStop(0.65, 'rgba(195, 240, 255, 0.32)');
+    iceFill.addColorStop(1, 'rgba(72, 178, 238, 0.42)');
+    ctx.fillStyle = iceFill;
+    ctx.fillRect(tx, ty, tw, tw);
+
+    // Refracted crystal corner facets + subtle diagonal frosty sheen
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx + tw * 0.46, ty);
+    ctx.lineTo(tx, ty + tw * 0.40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(tx + tw, ty + tw);
+    ctx.lineTo(tx + tw * 0.56, ty + tw);
+    ctx.lineTo(tx + tw, ty + tw * 0.56);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp hairline crystal cracks
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = Math.max(1, S * 0.017);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx + tw * 0.18, ty + tw * 0.12);
+    ctx.lineTo(tx + tw * 0.28, ty + tw * 0.24);
+    ctx.lineTo(tx + tw * 0.20, ty + tw * 0.32);
+    ctx.moveTo(tx + tw * 0.80, ty + tw * 0.15);
+    ctx.lineTo(tx + tw * 0.72, ty + tw * 0.26);
+    ctx.stroke();
+    ctx.restore();
+
+    // Thick beveled crystal outer rim
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, tx, ty, tw, tw, tr);
+    const bGrad = ctx.createLinearGradient(tx, ty, tx + tw, ty + tw);
+    bGrad.addColorStop(0, '#eefdff');
+    bGrad.addColorStop(0.4, '#7cdfff');
+    bGrad.addColorStop(0.8, '#2b9be0');
+    bGrad.addColorStop(1, '#bcefff');
+    ctx.lineWidth = S * 0.105;
+    ctx.strokeStyle = bGrad;
+    ctx.stroke();
+
+    ctx.beginPath();
+    roundRectPath(ctx, tx - S * 0.01, ty - S * 0.01, tw + S * 0.02, tw + S * 0.02, tr);
+    ctx.lineWidth = Math.max(1.2, S * 0.024);
+    ctx.strokeStyle = '#125382';
+    ctx.stroke();
+    ctx.restore();
+
+    drawHitPips(ctx, S, 1, 'ice');
+    return;
+  }
+
+  if (tier === 2) {
+    // Tier 2 · Cocoa: Bold 3D cast-shadow cocoa jail bars (wide center window for candy clarity).
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, tx, ty, tw, tw, tr);
+    ctx.clip();
+
+    const barW = S * 0.088;
+    const drawBar = (x1: number, y1: number, x2: number, y2: number) => {
+      ctx.save();
+      ctx.shadowColor = 'rgba(14, 4, 0, 0.72)';
+      ctx.shadowBlur = S * 0.07;
+      ctx.shadowOffsetX = S * 0.02;
+      ctx.shadowOffsetY = S * 0.04;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = barW;
+      ctx.strokeStyle = '#52250c';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = barW * 0.42;
+      ctx.strokeStyle = '#a85f2e';
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawBar(tx + tw * 0.21, ty, tx + tw * 0.21, ty + tw);
+    drawBar(tx + tw * 0.79, ty, tx + tw * 0.79, ty + tw);
+    drawBar(tx, ty + tw * 0.21, tx + tw, ty + tw * 0.21);
+    drawBar(tx, ty + tw * 0.79, tx + tw, ty + tw * 0.79);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, tx, ty, tw, tw, tr);
+    ctx.lineWidth = S * 0.095;
+    ctx.strokeStyle = '#6b3214';
+    ctx.stroke();
+    ctx.lineWidth = S * 0.026;
+    ctx.strokeStyle = '#c47942';
+    ctx.stroke();
+    ctx.restore();
+
+    drawMiniPadlock(ctx, S * 0.79, S * 0.78, S * 0.28, 'cocoa');
+    drawHitPips(ctx, S, 2, 'cocoa');
+    return;
+  }
+
+  // Tier 3 · Gold: Heavy gilded vault frame + diagonal straps + glowing gold padlock + 3 pips.
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(ctx, tx, ty, tw, tw, tr);
+  ctx.clip();
+  ctx.shadowColor = 'rgba(20, 10, 0, 0.72)';
+  ctx.shadowBlur = S * 0.08;
+  ctx.shadowOffsetY = S * 0.03;
+  const gStrap = ctx.createLinearGradient(tx, ty, tx + tw, ty + tw);
+  gStrap.addColorStop(0, '#fff5ba');
+  gStrap.addColorStop(0.5, '#e8a21e');
+  gStrap.addColorStop(1, '#995c06');
+  ctx.strokeStyle = gStrap;
+  ctx.lineWidth = S * 0.12;
+  ctx.beginPath();
+  ctx.moveTo(tx + tw * 0.35, ty);
+  ctx.lineTo(tx, ty + tw * 0.35);
+  ctx.moveTo(tx + tw * 0.65, ty);
+  ctx.lineTo(tx + tw, ty + tw * 0.35);
+  ctx.moveTo(tx, ty + tw * 0.65);
+  ctx.lineTo(tx + tw * 0.35, ty + tw);
+  ctx.moveTo(tx + tw, ty + tw * 0.65);
+  ctx.lineTo(tx + tw * 0.65, ty + tw);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(ctx, tx, ty, tw, tw, tr);
+  const vGrad = ctx.createLinearGradient(tx, ty, tx, ty + tw);
+  vGrad.addColorStop(0, '#fff4b8');
+  vGrad.addColorStop(0.25, '#f2b830');
+  vGrad.addColorStop(0.6, '#c47d0e');
+  vGrad.addColorStop(1, '#8a4e04');
+  ctx.lineWidth = S * 0.11;
+  ctx.strokeStyle = vGrad;
+  ctx.stroke();
+  ctx.lineWidth = S * 0.022;
+  ctx.strokeStyle = '#5c3302';
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = '#ffd54f';
+  ctx.shadowBlur = S * 0.16;
+  drawMiniPadlock(ctx, S * 0.76, S * 0.74, S * 0.37, 'gold');
+  ctx.restore();
+  drawHitPips(ctx, S, 3, 'gold');
+}
+
+/** Rich deeper rose-magenta double-rimmed glossy cushion for 2-layer Double Jelly. */
+function drawDoubleJellyCushion(ctx: Ctx, S: number): void {
+  const pad = S * 0.032;
+  const tx = pad;
+  const ty = pad;
+  const tw = S - pad * 2;
+  const tr = S * 0.22;
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(ctx, tx, ty, tw, tw, tr);
+  const g = ctx.createRadialGradient(S * 0.5, S * 0.45, S * 0.05, S * 0.5, S * 0.5, S * 0.55);
+  g.addColorStop(0, 'rgba(255, 198, 228, 0.88)');
+  g.addColorStop(0.68, 'rgba(240, 88, 162, 0.88)');
+  g.addColorStop(1, 'rgba(182, 22, 108, 0.95)');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, S * 0.055);
+  ctx.strokeStyle = '#b51468';
+  ctx.stroke();
+
+  // Inner second pale-pink bevel ring visibly telegraphing 2 layers.
+  const inPad = S * 0.115;
+  ctx.beginPath();
+  roundRectPath(ctx, inPad, inPad, S - inPad * 2, S - inPad * 2, S * 0.16);
+  ctx.lineWidth = Math.max(1.6, S * 0.036);
+  ctx.strokeStyle = 'rgba(255, 226, 242, 0.95)';
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Two crisp white dots (••) in a deep-magenta pill drawn above the candy for Double Jelly. */
+function drawDoubleJellyPips(ctx: Ctx, S: number): void {
+  const pillH = S * 0.20;
+  const dotR = S * 0.043;
+  const gap = S * 0.115;
+  const pillW = S * 0.34;
+  const px = S - pillW - S * 0.075;
+  const py = S * 0.075;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(82, 6, 46, 0.55)';
+  ctx.shadowBlur = S * 0.06;
+  ctx.beginPath();
+  roundRectPath(ctx, px, py, pillW, pillH, pillH / 2);
+  ctx.fillStyle = '#a30e5d';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.4, S * 0.022);
+  ctx.strokeStyle = '#ffe3f2';
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const cy = py + pillH / 2;
+  const cx = px + pillW / 2;
+  for (const dx of [-gap / 2, gap / 2]) {
+    ctx.beginPath();
+    ctx.arc(cx + dx, cy, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Crisp dashed steel-silver beam-stopper ring around movable Licorice Swirls. */
+function drawLicoriceStopperRing(ctx: Ctx, S: number): void {
+  ctx.save();
+  const c = S * 0.5;
+  ctx.beginPath();
+  ctx.arc(c, c, S * 0.42, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(66, 88, 122, 0.72)';
+  ctx.lineWidth = Math.max(2.2, S * 0.048);
+  ctx.setLineDash([S * 0.10, S * 0.06]);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.lineWidth = Math.max(1.0, S * 0.018);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Warm golden goal halo & rim behind movable Donuts so they never blend with Frosting 3. */
+function drawDonutGoalHalo(ctx: Ctx, S: number): void {
+  ctx.save();
+  const c = S * 0.5;
+  const g = ctx.createRadialGradient(c, c, S * 0.14, c, c, S * 0.49);
+  g.addColorStop(0, 'rgba(255, 214, 70, 0.48)');
+  g.addColorStop(0.7, 'rgba(255, 190, 40, 0.20)');
+  g.addColorStop(1, 'rgba(255, 190, 40, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+
+  ctx.beginPath();
+  roundRectPath(ctx, S * 0.055, S * 0.055, S * 0.89, S * 0.89, S * 0.165);
+  ctx.strokeStyle = 'rgba(240, 178, 36, 0.82)';
+  ctx.lineWidth = Math.max(1.8, S * 0.032);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* -------------------------------------------------------------------------- */
 /* Atlas                                                                       */
 /* -------------------------------------------------------------------------- */
 
@@ -326,7 +751,6 @@ const SPRITE_FILES: Record<string, string> = {
   'blk:locked-2': 'lock-2.png',
   'blk:locked-3': 'lock-3.png',
   'jelly:1': 'jelly-1.png',
-  'jelly:2': 'jelly-1.png',
   'exit-arrow': 'exit-arrow.png',
 };
 
@@ -534,11 +958,34 @@ export class CandySpriteAtlas {
   }
 
   getLock(layers: 1 | 2 | 3 = 1): HTMLCanvasElement {
-    return this.getBlocker(`locked-${layers}` as BlockerSpriteKind);
+    return this.bake(`optb:lock:${layers}`, (ctx, S) => drawOptionBLockOverlay(ctx, S, layers));
   }
 
   getJelly(layers: 1 | 2): HTMLCanvasElement {
-    return this.bakePbr(`jelly:${layers}`, { kind: 'jelly', layers: 1 });
+    if (layers === 2) {
+      return this.bake('jelly:double', (ctx, S) => drawDoubleJellyCushion(ctx, S));
+    }
+    return this.bakePbr('jelly:1', { kind: 'jelly', layers: 1 });
+  }
+
+  getRecessedWell(theme: RecessedWellTheme): HTMLCanvasElement {
+    return this.bake(`well:${theme}`, (ctx, S) => drawRecessedWell(ctx, S, theme));
+  }
+
+  getHitPips(count: 1 | 2 | 3, style: HitPipStyle): HTMLCanvasElement {
+    return this.bake(`pips:${style}:${count}`, (ctx, S) => drawHitPips(ctx, S, count, style));
+  }
+
+  getDoubleJellyPips(): HTMLCanvasElement {
+    return this.bake('jelly:double-pips', (ctx, S) => drawDoubleJellyPips(ctx, S));
+  }
+
+  getLicoriceStopperRing(): HTMLCanvasElement {
+    return this.bake('licorice:stopper-ring', (ctx, S) => drawLicoriceStopperRing(ctx, S));
+  }
+
+  getDonutGoalHalo(): HTMLCanvasElement {
+    return this.bake('donut:goal-halo', (ctx, S) => drawDonutGoalHalo(ctx, S));
   }
 
   getExitArrow(): HTMLCanvasElement | null {

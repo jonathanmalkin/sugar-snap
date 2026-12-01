@@ -32,11 +32,13 @@ export interface ZenSaveState {
   ingredientsRemainingToSpawn?: IngredientType[];
 }
 
+export type WordleStatus = 'playing' | 'won' | 'lost' | 'revealed';
+
 export interface WordleSaveState {
   dailyDateKey: string;
   dailyGuesses: string[];
-  dailyStatus: 'playing' | 'won' | 'lost';
-  dailyHintLevel?: 0 | 1 | 2 | 3;
+  dailyStatus: WordleStatus;
+  dailyHintLevel?: 0 | 1 | 2 | 3 | 4;
   dailyDartLetters?: string[];
   dailyRevealedIndices?: number[];
   played: number;
