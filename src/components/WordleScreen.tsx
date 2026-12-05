@@ -11,13 +11,16 @@ import {
   getCarriedLetters,
   getDailyWord,
   getKeyboardStates,
-  getStructureHint,
+  HINT_STEPS,
+  WORDLE_DIFFICULTIES,
+  WORDLE_RULES,
+  checkWordleGuess,
+  getWordCategory,
   getWordClue,
-  isValidWordleGuess,
-  pickDartLetters,
-  pickRevealIndex,
+  getWordDefinition,
   pickUnlimitedWord,
   type TileState,
+  type WordleDifficulty,
 } from '../wordle/wordleEngine';
 import { CandyIcon } from './CandyIcon';
 
@@ -73,7 +76,12 @@ export function WordleScreen({
   const dailyRevealedIndices = isSameDay ? (wordleSave.dailyRevealedIndices ?? EMPTY_NUMS) : EMPTY_NUMS;
 
   // Unlimited state lives in session memory with instant fresh words.
-  const [unlimAnswer, setUnlimAnswer] = useState<string>(() => pickUnlimitedWord(daily.answer));
+  const [unlimDifficulty, setUnlimDifficulty] = useState<WordleDifficulty>(
+    () => wordleSave.unlimitedDifficulty ?? 'medium',
+  );
+  const [unlimAnswer, setUnlimAnswer] = useState<string>(() =>
+    pickUnlimitedWord(daily.answer, Math.random, wordleSave.unlimitedDifficulty ?? 'medium'),
+  );
   const [unlimGuesses, setUnlimGuesses] = useState<string[]>([]);
   const [unlimStatus, setUnlimStatus] = useState<WordleStatus>('playing');
   const [unlimStreak, setUnlimStreak] = useState<number>(0);
@@ -152,7 +160,7 @@ export function WordleScreen({
   );
 
   const startNextUnlimited = useCallback(() => {
-    setUnlimAnswer((prev) => pickUnlimitedWord(prev));
+    setUnlimAnswer((prev) => pickUnlimitedWord(prev, Math.random, unlimDifficulty));
     setUnlimGuesses([]);
     setUnlimStatus('playing');
     setUnlimHintLevel(0);
@@ -161,11 +169,31 @@ export function WordleScreen({
     setShakeRow(null);
     setToast(null);
     sound.playSelect();
-  }, [sound]);
+  }, [sound, unlimDifficulty]);
+
+  /** Unlimited difficulty picker: switching tiers deals a fresh word from that tier. */
+  const changeDifficulty = useCallback(
+    (next: WordleDifficulty) => {
+      if (next === unlimDifficulty) return;
+      setUnlimDifficulty(next);
+      setUnlimAnswer((prev) => pickUnlimitedWord(prev, Math.random, next));
+      setUnlimGuesses([]);
+      setUnlimStatus('playing');
+      setUnlimHintLevel(0);
+      setUnlimDartLetters([]);
+      setUnlimRevealedIndices([]);
+      setShakeRow(null);
+      sound.playSelect();
+      showToast(`${next[0].toUpperCase()}${next.slice(1)} word dealt`, 1500);
+      trackEvent('wordle_difficulty', { difficulty: next });
+      onSaveWordle({ ...wordleSave, unlimitedDifficulty: next });
+    },
+    [onSaveWordle, showToast, sound, unlimDifficulty, wordleSave],
+  );
 
   const handlePlayUnlimitedFromDaily = useCallback(() => {
     if (unlimStatus !== 'playing') {
-      setUnlimAnswer((prev) => pickUnlimitedWord(prev));
+      setUnlimAnswer((prev) => pickUnlimitedWord(prev, Math.random, unlimDifficulty));
       setUnlimGuesses([]);
       setUnlimStatus('playing');
       setUnlimHintLevel(0);
@@ -173,7 +201,7 @@ export function WordleScreen({
       setUnlimRevealedIndices([]);
     }
     switchMode('unlimited');
-  }, [switchMode, unlimStatus]);
+  }, [switchMode, unlimStatus, unlimDifficulty]);
 
   const handleResetBoard = useCallback(() => {
     if (mode === 'daily') {
@@ -203,8 +231,8 @@ export function WordleScreen({
   }, []);
 
   /**
-   * Progressive 4-step Hint Ladder:
-   * (1) Meaning Clue -> (2) Keyboard Dart (-3) -> (3) Reveal 1 Green Letter -> (4) Reveal full answer in the grid.
+   * Crossword hint sequence:
+   * (1) Category -> (2) Crossword clue -> (3) First letter locked green -> (4) Reveal full answer in the grid.
    */
   const handleUseHint = useCallback(() => {
     if (status !== 'playing' || hintLevel >= 4) return;
@@ -237,6 +265,7 @@ export function WordleScreen({
         }
 
         onSaveWordle({
+          ...wordleSave,
           dailyDateKey: daily.dateKey,
           dailyGuesses: [...dailyGuesses],
           dailyStatus: 'revealed',
@@ -259,30 +288,25 @@ export function WordleScreen({
     }
 
     const nextLevel = (hintLevel + 1) as 1 | 2 | 3;
-    let nextDarts = [...dartLetters];
+    const nextDarts = [...dartLetters];
     let nextRevealed = [...revealedIndices];
 
     if (nextLevel === 1) {
       sound.playBooster();
-      showToast('Clue revealed!', 1600);
+      showToast(`Category: ${getWordCategory(answer)}`, 2000);
     } else if (nextLevel === 2) {
-      const picked = pickDartLetters(answer, guesses, dartLetters, 3);
-      nextDarts = [...dartLetters, ...picked];
+      sound.playBooster();
+      showToast('Clue revealed!', 1600);
+    } else if (nextLevel === 3) {
+      const firstAlreadyGreen = getCarriedLetters(guesses, answer, revealedIndices)[0] !== null;
+      if (!firstAlreadyGreen) nextRevealed = [...revealedIndices, 0];
       sound.playBooster();
       showToast(
-        picked.length > 0 ? `Dart removed: ${picked.map((c) => c.toUpperCase()).join(', ')}` : 'No extra letters left to dart',
+        firstAlreadyGreen
+          ? `First letter is already green: ${answer[0].toUpperCase()}`
+          : `First letter: ${answer[0].toUpperCase()}`,
         2000,
       );
-    } else if (nextLevel === 3) {
-      const idx = pickRevealIndex(answer, guesses, revealedIndices);
-      if (idx !== null) {
-        nextRevealed = [...revealedIndices, idx];
-        sound.playBooster();
-        showToast(`Letter #${idx + 1} revealed: ${answer[idx].toUpperCase()}`, 2000);
-      } else {
-        sound.playSelect();
-        showToast('Every letter is already revealed!', 1600);
-      }
     }
 
     trackEvent('wordle_hint', { mode, hint_step: nextLevel });
@@ -328,10 +352,12 @@ export function WordleScreen({
       return;
     }
     const guess = rowLetters.join('').toLowerCase();
-    if (!isValidWordleGuess(guess)) {
+    const check = checkWordleGuess(guess);
+    if (!check.ok) {
       sound.playInvalidSwap();
       triggerShake(guesses.length);
-      showToast('Not in word list');
+      showToast(check.message, check.rule === 'unknown' ? 1800 : 3000);
+      if (check.rule !== 'unknown') trackEvent('wordle_rule_reject', { mode, rule: check.rule });
       return;
     }
 
@@ -476,29 +502,16 @@ export function WordleScreen({
     return base;
   }, [guesses, answer, dartLetters]);
 
+  const categoryText = useMemo(() => getWordCategory(answer), [answer]);
   const clueText = useMemo(() => getWordClue(answer), [answer]);
-  const structureText = useMemo(() => getStructureHint(answer), [answer]);
+  const definitionText = useMemo(() => getWordDefinition(answer), [answer]);
 
   const winPct = wordleSave.played > 0 ? Math.round((wordleSave.won / wordleSave.played) * 100) : 0;
   const dist = wordleSave.guessDistribution ?? EMPTY_DIST;
   const maxDist = Math.max(1, ...dist);
 
   const isRevealStep = status === 'playing' && hintLevel === 3;
-  const hintButtonLabel =
-    hintLevel === 0
-      ? 'Hint · Clue'
-      : hintLevel === 1
-        ? 'Hint · Dart (−3)'
-        : hintLevel === 2
-          ? 'Hint · Letter'
-          : 'Reveal';
-
-  const revealedLetterSummary = useMemo(() => {
-    if (hintLevel < 3 || revealedIndices.length === 0) return null;
-    const idx = revealedIndices[revealedIndices.length - 1];
-    const ch = answer[idx]?.toUpperCase();
-    return ch ? `#${idx + 1} is ${ch}` : 'Green letter locked';
-  }, [answer, hintLevel, revealedIndices]);
+  const hintButtonLabel = hintLevel >= 3 ? 'Reveal' : `Hint · ${HINT_STEPS[Math.min(hintLevel, 2)]}`;
 
   const revealedRowIdx = status === 'revealed' ? Math.min(guesses.length, MAX_GUESSES - 1) : -1;
 
@@ -586,9 +599,19 @@ export function WordleScreen({
             </>
           ) : (
             <>
-              <div className="wordle-stat wordle-stat--wide">
-                <strong className="wordle-stat__value">Unlimited</strong>
-                <span className="wordle-stat__label">Free Play</span>
+              <div className="wordle-difficulty" role="radiogroup" aria-label="Unlimited difficulty">
+                {WORDLE_DIFFICULTIES.map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    role="radio"
+                    aria-checked={unlimDifficulty === tier}
+                    className={`wordle-difficulty__btn${unlimDifficulty === tier ? ' is-active' : ''}`}
+                    onClick={() => changeDifficulty(tier)}
+                  >
+                    {tier === 'easy' ? 'Easy' : tier === 'medium' ? 'Medium' : 'Hard'}
+                  </button>
+                ))}
               </div>
               <div className="wordle-stat wordle-stat--wide">
                 <strong className="wordle-stat__value">{unlimStreak}</strong>
@@ -634,26 +657,30 @@ export function WordleScreen({
             >
               {hintLevel >= 1 ? (
                 <>
-                  <span className="wordle-clue-card__clue">{clueText}</span>
+                  {hintLevel >= 2 ? <span className="wordle-clue-card__clue">{clueText}</span> : null}
                   <div className="wordle-clue-card__badges">
-                    <span className="wordle-clue-chip">{structureText}</span>
-                    {hintLevel >= 2 && dartLetters.length > 0 ? (
-                      <span className="wordle-clue-chip wordle-clue-chip--dart">
-                        Darted: {dartLetters.map((c) => c.toUpperCase()).join(' · ')}
-                      </span>
-                    ) : null}
+                    <span className="wordle-clue-chip">{categoryText}</span>
                     {hintLevel >= 3 ? (
                       <span className="wordle-clue-chip wordle-clue-chip--green">
-                        Green {revealedLetterSummary ?? 'letter locked'}
+                        Starts with {answer[0].toUpperCase()}
                       </span>
                     ) : null}
                   </div>
                 </>
               ) : (
                 <span className="wordle-clue-card__placeholder">
-                  Clue · Dart (−3) · Letter · Reveal
+                  {HINT_STEPS.join(' · ')}
                 </span>
               )}
+            </div>
+
+            <div className="wordle-rules" role="note" aria-label="Rules">
+              <span className="wordle-rules__heading">Rules</span>
+              <ul className="wordle-rules__list">
+                {WORDLE_RULES.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
             </div>
           </section>
         ) : (
@@ -668,7 +695,7 @@ export function WordleScreen({
               <span className="wordle-recap__status">{outcomeLabel}</span>
             </div>
 
-            <p className="wordle-recap__def">{clueText}</p>
+            <p className="wordle-recap__def">{definitionText}</p>
 
             {mode === 'daily' ? (
               <div className="wordle-dist" aria-label="Guess distribution">

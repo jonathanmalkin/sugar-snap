@@ -1,0 +1,240 @@
+frock|W|Old-fashioned dress|A dress, especially an old-fashioned one.
+frond|N|Fern leaf|A large leaf of a fern or palm.
+front|O|Forward side|The part that faces forward.
+frost|N|Icy morning coating|A thin layer of ice on surfaces when it's cold.
+froth|F|Latte foam|A mass of small bubbles on a liquid.
+frown|B|Upside-down smile|A face you make when unhappy or puzzled.
+fruit|F|Apple or orange, say|The sweet part of a plant that holds seeds.
+fudge|F|Rich chocolate square|A soft, rich chocolate candy; also, to fake slightly.
+fugue|M|Bach-style piece|A piece of music where one tune is repeated in layers.
+fully|Y|Completely|Totally; in every way.
+fungi|N|Mushrooms and molds|Living things like mushrooms, mold and yeast.
+funky|D|Groovy, or a bit off|Having a cool, soulful style; also, smelling odd.
+funny|D|Hilarious|Making you laugh.
+furor|E|Uproar|A wave of public anger or excitement.
+furry|D|Fuzzy, like a kitten|Covered with fur.
+fussy|D|Picky|Hard to please.
+fuzzy|D|Blurry, or fluffy|Soft and fluffy; also, not clear.
+gaffe|O|Social blunder|An embarrassing mistake.
+gaily|Y|Cheerfully|In a happy, cheerful way.
+gamer|P|Video game fan|A person who plays video games.
+gamma|X|Greek G, or a ray type|The third Greek letter; a powerful type of radiation.
+gamut|O|Full range|The complete range of something.
+gassy|B|Bloated|Full of gas.
+gaudy|D|Tacky and flashy|Too bright and showy.
+gauge|X|Fuel meter|A device that measures something.
+gaunt|D|Thin and bony|Very thin, especially in the face.
+gauze|B|Bandage fabric|Thin cloth used for bandages.
+gavel|O|Judge's hammer|A small hammer a judge or chair uses.
+gawky|D|Awkward and lanky|Tall, thin and clumsy.
+gazer|-|-|-
+gecko|A|Lizard on the wall|A small lizard that can climb walls.
+geeky|D|Nerdy|Very into tech or niche hobbies.
+geese|A|Honking flock|More than one goose.
+genie|P|Lamp wish-granter|A magic spirit that grants wishes.
+genre|M|Type of story or music|A category of art, like mystery or jazz.
+ghost|P|Spooky spirit|The spirit of a dead person.
+ghoul|P|Graveyard monster|An evil spirit or monster.
+giant|D|Huge|Very big; also, a huge creature.
+giddy|E|Dizzy with joy|Excited and silly.
+gipsy|-|-|-
+girly|D|Frilly and pink|Very feminine in style.
+girth|O|Waistline measure|The distance around something.
+given|O|A sure thing|Something taken as true; also, past form of give.
+giver|P|Gift bringer|Someone who gives.
+glade|N|Forest clearing|An open space in a forest.
+gland|B|Hormone maker|An organ that makes substances in your body.
+glare|V|Angry stare|To stare angrily; also, harsh light.
+glass|H|Window material|A hard see-through material; also, a drinking cup.
+glaze|F|Donut coating|A shiny coating on food or pottery.
+gleam|O|Shine|A soft, steady shine.
+glean|V|Gather bit by bit|To collect information little by little.
+glide|V|Soar smoothly|To move smoothly and quietly.
+glint|O|Twinkle|A small flash of light.
+gloat|V|Brag about a win|To show pleasure at someone else's loss.
+globe|O|World map ball|A round model of the Earth.
+gloom|E|Darkness, sadness|Darkness; a feeling of sadness.
+glory|O|Fame and honor|Great honor and praise.
+gloss|O|Shine|A shiny surface; also, lip gloss.
+glove|W|Mitten with fingers|A covering for your hand.
+glyph|O|Carved symbol|A symbol or picture used as writing.
+gnash|V|Grind your teeth|To grind your teeth in anger.
+gnome|P|Garden statue figure|A tiny bearded fairy-tale man.
+godly|D|Devout|Very religious.
+going|V|On the way|Moving or leaving.
+golem|P|Clay monster of legend|A clay creature from Jewish folklore.
+golly|O|Gee whiz!|A mild exclamation of surprise.
+goner|P|Doomed person|Someone who is sure to fail or die.
+goody|F|Treat|A tasty treat; also, "goody!"
+gooey|D|Sticky and melty|Soft and sticky.
+goofy|D|Silly|Silly in a fun way.
+goose|A|Honking bird|A large bird that honks.
+gorge|N|Deep canyon|A narrow valley; also, to eat a lot.
+gouge|V|Scoop out, or overcharge|To dig out; to charge too much.
+gourd|N|Hard-shelled squash|A hard-shelled fruit like a squash.
+grace|O|Elegance|Smooth elegance; also, a prayer before meals.
+grade|O|Report card letter|A mark on schoolwork; a level.
+graft|N|Plant splice|A piece of plant or skin attached to another.
+grail|O|Holy cup quest|A sacred cup; something greatly sought.
+grain|F|Wheat or rice|Seeds of cereal plants; also, wood texture.
+grand|D|Splendid|Large and impressive; slang for $1,000.
+grant|$|Research funding|Money given for a purpose; also, to allow.
+grape|F|Wine fruit|A small round fruit that grows in bunches.
+graph|X|Chart|A drawing that shows data.
+grasp|V|Grip, understand|To hold tightly; to understand.
+grass|N|Lawn plant|Green plants covering lawns and fields.
+grate|V|Shred cheese|To shred food; also, to annoy.
+grave|L|Burial site|A place where someone is buried; also, serious.
+gravy|F|Thanksgiving sauce|A sauce made from meat juices.
+graze|A|Nibble grass|To eat grass in a field; to scrape lightly.
+great|D|Terrific|Very good; very large.
+greed|E|Wanting too much|Wanting more than you need.
+green|D|Grass color|The color of grass.
+greet|V|Say hi|To welcome someone.
+grief|E|Deep sorrow|Deep sadness after a loss.
+grill|H|Barbecue|A metal frame for cooking over heat.
+grime|O|Built-up dirt|Dirt stuck on a surface.
+grimy|D|Covered in dirt|Very dirty.
+grind|V|Crush to powder|To crush into small bits; also, hard work.
+gripe|V|Complain|To complain.
+groan|O|Moan|A low sound of pain or annoyance.
+groin|B|Hip area|The area where the legs meet the body.
+groom|P|Man at the altar|A man on his wedding day; also, to clean.
+grope|-|-|-
+gross|D|Yuck!|Disgusting; also, total before costs.
+group|O|Bunch|A number of people or things together.
+grout|H|Tile gap filler|Paste that fills gaps between tiles.
+grove|N|Small orchard|A small group of trees.
+growl|A|Dog's warning sound|A low, rough sound of anger.
+gruel|F|Thin porridge|A thin, watery porridge.
+gruff|D|Rough and grumpy|Rough or unfriendly in manner.
+grunt|O|Low, short sound|A short, deep sound.
+guard|P|Sentry|Someone who protects.
+guava|F|Tropical pink fruit|A tropical fruit with pink or white flesh.
+guess|V|Take a stab|To give an answer without being sure.
+guest|P|Visitor|A person invited to visit.
+guide|P|Tour leader|Someone who shows the way.
+guild|O|Craft union|A group of craftspeople.
+guile|O|Cunning|Clever trickery.
+guilt|E|Remorse|A feeling of having done wrong.
+guise|O|Disguise|An outward appearance.
+gulch|N|Ravine|A narrow, deep valley.
+gully|N|Small ravine|A narrow channel worn by water.
+gumbo|F|Louisiana stew|A thick stew from Louisiana.
+gummy|F|Like a candy bear|Sticky and chewy.
+guppy|A|Tiny aquarium fish|A small colorful fish.
+gusto|E|Zest|Great enjoyment.
+gusty|N|Windy|With strong bursts of wind.
+habit|O|Routine|Something you do often.
+hairy|D|Furry, or scary|Covered with hair; also, risky.
+halve|V|Cut in two|To divide into two equal parts.
+handy|D|Useful|Useful; good with tools.
+happy|E|Glad|Feeling good.
+hardy|D|Tough|Strong and able to survive.
+harem|-|-|-
+harpy|P|Winged monster|A mythical bird-woman monster.
+harry|-|-|-
+harsh|D|Severe|Rough and unkind.
+haste|T|Hurry|Speed in doing something.
+hasty|D|Rushed|Done too quickly.
+hatch|A|Chick's exit|To break out of an egg; also, a small door.
+hater|P|Critic, online|A person who criticizes.
+haunt|V|Spook|To visit as a ghost.
+haute|-|-|-
+haven|L|Safe place|A safe place.
+havoc|O|Chaos|Widespread damage and confusion.
+hazel|D|Green-brown eye color|A light brown-green color; also, a nut tree.
+heady|D|Intoxicating|Exciting.
+heard|V|Listened|Past form of hear.
+heart|B|Pump in your chest|The organ that pumps blood.
+heath|N|Open moor|Open wild land.
+heave|V|Lift with effort|To lift or throw with effort.
+heavy|D|Weighty|Weighing a lot.
+hedge|N|Shrub wall|A row of shrubs.
+hefty|D|Big and heavy|Large and heavy.
+heist|O|Big robbery|A robbery.
+helix|X|Spiral shape|A spiral shape, like DNA.
+hello|O|Greeting|A greeting.
+hence|Y|Therefore|For this reason.
+heron|A|Long-legged wader|A tall wading bird.
+hilly|N|Full of slopes|Having many hills.
+hinge|H|Door pivot|A joint that lets a door swing.
+hippo|A|River horse|A large African animal that lives near rivers.
+hippy|P|1960s free spirit|A 1960s free spirit; also spelled hippie.
+hitch|O|Snag|A small problem; also, to hook up.
+hoard|V|Stockpile|To collect and hide a lot of something.
+hobby|O|Pastime|An activity you do for fun.
+hoist|V|Lift up|To lift with ropes.
+holly|N|Christmas shrub|A shrub with spiky leaves and red berries.
+homer|S|Home run|A home run in baseball.
+honey|F|Bee-made sweetener|A sweet sticky food made by bees.
+honor|O|Respect|Respect and pride.
+horde|O|Huge crowd|A large crowd.
+horse|A|Stallion or mare|A large animal people ride.
+hotel|L|Place to stay|A building with rooms for travelers.
+hotly|Y|Fiercely|In an intense way.
+hound|A|Hunting dog|A dog used for hunting; also, to pester.
+house|L|Home|A building where people live.
+hovel|L|Shack|A small, dirty house.
+hover|V|Float in the air|To stay in one place in the air.
+howdy|O|Cowboy greeting|An informal hello.
+human|P|Person|A person.
+humid|N|Muggy|Damp and warm.
+humor|O|Comedy|The quality of being funny.
+humph|O|Grumpy grunt|A sound of doubt or annoyance.
+humus|N|Rich soil matter|Dark, rich material in soil.
+hunch|O|Gut feeling|A feeling without proof.
+hunky|-|-|-
+hurry|V|Rush|To move fast.
+husky|A|Sled dog|A sled dog; also, a deep voice.
+hutch|A|Rabbit cage|A cage for rabbits.
+hydro|X|Water power|Water-powered electricity.
+hyena|A|Laughing animal|A wild African animal with a laughing call.
+hymen|-|-|-
+hyper|D|Overexcited|Very energetic.
+icing|F|Cake frosting|Sweet coating on cakes.
+ideal|D|Perfect|Perfect.
+idiom|O|Saying|A phrase with a special meaning.
+idiot|P|Fool|A foolish person.
+idler|P|Loafer|A lazy person.
+idyll|O|Peaceful scene|A happy, peaceful time or place.
+igloo|L|Snow house|A dome-shaped house made of snow blocks.
+iliac|-|-|-
+image|O|Picture|A picture.
+imbue|V|Fill with a quality|To fill with a feeling or quality.
+impel|V|Drive forward|To force someone to do something.
+imply|V|Hint at|To suggest without saying directly.
+inane|D|Silly, pointless|Silly and senseless.
+inbox|X|Where mail arrives|Where new emails arrive.
+incur|V|Bring on yourself|To cause something bad to happen to you.
+index|O|Back-of-book list|An alphabetical list at the back of a book.
+inept|D|Clumsy|Lacking skill.
+inert|D|Still|Not moving.
+infer|V|Deduce|To figure out from clues.
+ingot|$|Gold bar|A block of metal.
+inlay|M|Decorative insert|A design set into a surface.
+inlet|N|Small bay|A narrow body of water.
+inner|D|Inside|Inside.
+input|X|What goes in|Data or ideas put in.
+inter|-|-|-
+intro|M|Song opening|An introduction.
+ionic|X|Charged, like an atom|Related to ions; also, a Greek column style.
+irate|E|Furious|Very angry.
+irony|O|Opposite of what you'd expect|When the opposite of what you expect happens.
+islet|N|Little island|A small island.
+issue|O|Problem|A problem or topic; also, an edition.
+itchy|B|Scratchy|Making you want to scratch.
+ivory|D|Creamy white|A creamy white color; tusk material.
+jaunt|K|Short trip|A short pleasure trip.
+jazzy|D|Snazzy|Bright and showy.
+jelly|F|PB&J spread|Sweet fruit spread.
+jerky|F|Dried meat snack|Dried strips of meat.
+jetty|N|Pier|A pier.
+jewel|W|Gem|A precious stone.
+jiffy|T|Moment|A very short time.
+joint|B|Knee or elbow|Where two bones meet.
+joist|H|Floor beam|A beam that supports a floor.
+joker|P|Prankster|Someone who jokes; a wild card.
+jolly|E|Cheerful|Happy.
+joust|S|Knight's contest|A fight on horseback with lances.
+judge|P|Court official|A person who decides cases in court.

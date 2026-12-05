@@ -1,0 +1,240 @@
+deter|V|Discourage|To stop someone from doing something, often through fear.
+detox|B|Cleanse|A period of removing harmful things from your body or life.
+deuce|S|Tied at 40 in tennis|A tie score in tennis; also, a two in cards.
+diary|O|Private journal|A book where you write about your days.
+dicey|D|Risky|Uncertain and a bit dangerous.
+digit|X|Any number 0 to 9|A single number from 0 to 9; also, a finger or toe.
+diner|L|Retro roadside restaurant|A casual restaurant; also, someone eating.
+dingo|A|Wild dog of Australia|A wild dog that lives in Australia.
+diode|X|One-way electronic part|An electronic part that lets current flow one way, like an LED.
+dirge|M|Funeral song|A slow, sad song for the dead.
+dirty|D|Muddy, grimy|Not clean.
+disco|M|1970s dance music|A style of dance music, or a club for dancing.
+ditch|N|Roadside trench|A long narrow trench; also, to get rid of.
+ditto|O|Same here|The same again; used to agree.
+ditty|M|Short catchy song|A short, simple song.
+diver|P|Scuba fan|A person who swims underwater or dives into water.
+dizzy|B|Spinning-head feeling|Feeling like everything is spinning.
+dodge|V|Duck out of the way|To move quickly to avoid something.
+dogma|O|Rigid belief|A set of beliefs people are told not to question.
+doing|V|Up to, as in "What are you ___?"|Carrying out an action.
+dolly|H|Hand truck, or toy doll|A small cart for moving heavy things; also, a doll.
+donor|P|Blood or charity giver|A person who gives something, like money or blood.
+donut|F|Ring-shaped pastry|A sweet fried ring of dough.
+doubt|E|Uncertainty|A feeling of not being sure.
+dough|F|Pizza base before baking|A mix of flour and water before baking; slang for money.
+dowdy|D|Frumpy|Dull and unfashionable.
+dowel|H|Wooden peg|A round wooden peg that joins two pieces.
+dozen|O|Twelve|A group of twelve.
+draft|O|First version|An early version of writing; also, a cool breeze.
+drain|H|Sink hole|A pipe or hole that carries water away.
+drake|A|Male duck|A male duck.
+drama|M|Theater or turmoil|A play or show; also, exciting conflict.
+drape|H|Long curtain|A heavy curtain; also, to hang cloth loosely.
+drawl|O|Slow Southern speech|A slow way of speaking with long vowels.
+dread|E|Deep fear|A strong fear of something coming.
+dream|O|Sleep story|Pictures and stories in your mind while you sleep; also, a hope.
+dress|W|Gown|A one-piece garment; also, to put on clothes.
+drier|D|Less wet|More dry; also, a clothes dryer.
+drift|V|Float along|To be carried slowly by water or air.
+drill|H|Hole-maker tool|A tool that makes holes; also, a practice exercise.
+drink|F|Beverage|A liquid to swallow; also, to swallow liquid.
+drive|K|Steer a car|To operate a car; also, motivation.
+droll|D|Dryly funny|Funny in an odd or dry way.
+drone|X|Flying camera gadget|A remote-controlled flying device; also, a low hum.
+drool|B|Slobber|To let saliva drip from your mouth.
+droop|V|Sag, like wilted flowers|To hang down limply.
+dross|O|Junk, rubbish|Worthless stuff.
+drown|V|Go under water|To die from being under water; to soak completely.
+druid|P|Ancient Celtic priest|A priest in ancient Celtic religion.
+drunk|D|Tipsy and then some|Having had too much alcohol.
+dryer|H|Laundry machine|A machine that dries clothes or hair.
+dryly|Y|With dry humor|In a dry, matter-of-fact way.
+duchy|L|Duke's land|An area ruled by a duke or duchess.
+dummy|O|Mannequin|A model of a person; also, a silly person.
+dumpy|D|Short and stout|Short and plump; also, shabby.
+dunce|P|Slow learner, in old schools|A person thought to be slow to learn.
+dusky|D|Dim, shadowy|Dark or dim, like twilight.
+dusty|D|Covered in dust|Covered with fine dirt.
+dutch|D|From the Netherlands|From the Netherlands; "go ___" means split the bill.
+duvet|H|Fluffy comforter|A thick quilt for a bed.
+dwarf|D|Tiny, like some planets|Much smaller than usual; a mythical small being.
+dwell|V|Live, reside|To live in a place; to keep thinking about.
+dying|D|Fading away|Close to death; also, eager to.
+eager|E|Raring to go|Very keen to do something.
+eagle|A|Bald bird of prey|A large, powerful bird of prey.
+early|T|Ahead of time|Before the usual or expected time.
+earth|N|Our planet|The planet we live on; also, soil.
+easel|M|Painter's stand|A stand that holds a canvas while painting.
+eater|P|Picky ___|Someone who eats.
+ebony|D|Deep black|A very dark black wood or color.
+edict|O|Royal order|An official order from an authority.
+edify|V|Teach, improve|To teach someone in a way that improves them.
+eerie|D|Creepy|Strange and a little scary.
+egret|A|White wading bird|A white bird with long legs that wades in water.
+eight|O|Number of octopus arms|The number after seven.
+eject|V|Pop out, like a disc|To push or throw out with force.
+elbow|B|Arm joint|The joint in the middle of your arm.
+elder|P|Older person|An older person, often respected.
+elect|V|Vote in|To choose someone by voting.
+elegy|M|Poem of mourning|A sad poem for someone who died.
+elfin|D|Small and impish|Small and delicate, like an elf.
+elite|D|Top-tier|The best of a group.
+elope|V|Run off to marry|To run away secretly to get married.
+elude|V|Escape from|To escape or avoid someone or something.
+email|X|Inbox message|A message sent over the internet.
+embed|V|Set firmly in|To fix something firmly inside something else.
+ember|N|Glowing coal|A small glowing piece of wood in a dying fire.
+emcee|P|Host of a show|The host of an event; from M.C.
+empty|D|Nothing inside|Containing nothing.
+enact|V|Make into law|To make a law; to act out.
+endow|V|Fund, give to|To give money or a quality to someone or something.
+enemy|P|Foe|Someone who opposes you.
+enjoy|V|Like a lot|To take pleasure in something.
+ennui|E|Bored listlessness|A feeling of boredom and lack of interest.
+ensue|V|Follow as a result|To happen afterward as a result.
+enter|V|Go in|To come or go into a place.
+entry|O|Way in|A way in; also, an item in a list or contest.
+envoy|P|Diplomat|A messenger sent to represent a government.
+epoch|T|Era|A long, important period of time.
+epoxy|H|Strong glue|A very strong glue that hardens.
+equal|D|The same amount|The same in size, number or value.
+equip|V|Outfit, supply|To give someone the tools they need.
+erase|V|Rub out|To remove writing or data.
+erect|D|Upright|Standing straight up; also, to build.
+erode|N|Wear away|To slowly wear away, like rock by water.
+error|O|Mistake|Something done wrong.
+erupt|N|Blow, like a volcano|To burst out suddenly.
+essay|O|School paper|A short piece of writing on one topic.
+ester|X|Fruity-smelling compound|A chemical compound that often smells fruity.
+ether|X|Old anesthetic, or the sky|A chemical once used to put people to sleep; also, the upper sky.
+ethic|O|Moral principle|A belief about what is right and wrong.
+ethos|O|Guiding spirit|The core beliefs of a group or culture.
+etude|M|Music practice piece|A short piece of music for practicing skill.
+evade|V|Dodge|To avoid or escape something.
+event|O|Happening|Something that takes place, like a party or race.
+every|C|Each and all|Each one of a group.
+evict|V|Kick out of a home|To legally force someone to leave their home.
+evoke|V|Bring to mind|To bring a memory or feeling to mind.
+exact|D|Precise|Completely correct in every detail.
+exalt|V|Praise highly|To praise or raise up.
+excel|V|Shine, do great|To be very good at something.
+exert|V|Use effort|To use strength or effort.
+exile|O|Banishment|Being forced to live away from your country.
+exist|V|Be real|To be real; to be alive.
+expel|V|Kick out of school|To force someone to leave.
+extol|V|Praise to the skies|To praise very highly.
+extra|D|Additional|More than needed; also, a background actor.
+fable|M|Tale with a moral|A short story, often with animals, that teaches a lesson.
+facet|O|Side of a gem|One side of a cut gem; one part of something.
+faint|D|Barely there|Hard to see or hear; also, to pass out.
+fairy|P|Tinker Bell, for one|A tiny magical being with wings.
+faith|E|Belief, trust|Strong trust or belief.
+false|D|Not true|Not true.
+fancy|D|Fancy-pants, posh|Elaborate and expensive.
+farce|M|Silly comedy|A comedy with ridiculous situations; a joke of a situation.
+fatal|D|Deadly|Causing death.
+fatty|D|Greasy, rich|Containing a lot of fat.
+fault|O|Who's to blame|Responsibility for a mistake; also, a crack in the earth.
+fauna|A|Wildlife|All the animals of a place.
+favor|O|Good deed|Something kind you do for someone.
+feast|F|Banquet|A large, special meal.
+feign|V|Fake|To pretend.
+fella|P|Guy|A casual word for a man.
+felon|P|Convict|Someone who has committed a serious crime.
+femur|B|Thigh bone|The long bone in your thigh.
+fence|H|Picket barrier|A barrier around a yard or field.
+feral|D|Gone wild|Wild, especially an animal that was once tame.
+ferry|K|Passenger boat|A boat that carries people across water.
+fetal|B|Curled-up position|Related to a baby before birth.
+fetch|V|Go get|To go and bring back.
+fetid|D|Smelly, stinky|Smelling very bad.
+fever|B|High temperature|A body temperature higher than normal.
+fewer|O|Not as many|A smaller number of.
+fiber|F|Bran is full of it|Plant material that helps digestion; also, a thread.
+fibre|-|-|-
+ficus|N|Popular houseplant|A type of fig plant often grown indoors.
+field|N|Meadow|An open area of land; also, an area of study.
+fiend|P|Demon, or fanatic|An evil spirit; also, a big fan.
+fiery|D|Flaming|Like fire; full of strong feeling.
+fifth|O|After fourth|Number five in order.
+fifty|O|Half a hundred|The number 50.
+fight|V|Battle|To struggle against someone.
+filer|$|Tax return sender|Someone who files documents.
+filet|F|Boneless cut of meat|A boneless piece of meat or fish.
+filly|A|Young female horse|A young female horse.
+filmy|D|Thin and see-through|Very thin, like a film.
+filth|O|Grime|Disgusting dirt.
+final|T|Last|Coming at the end.
+finch|A|Small songbird|A small bird with a short, thick beak.
+finer|D|Better quality|Of better quality; thinner.
+first|T|Number one|Coming before all others.
+fishy|D|Suspicious|Seeming dishonest; also, smelling like fish.
+fixer|P|Problem solver|A person who fixes problems.
+fizzy|D|Bubbly, like soda|Full of bubbles.
+fjord|N|Norwegian inlet|A long, narrow sea inlet between cliffs.
+flack|P|Press agent|A publicist; also, criticism.
+flail|V|Wave wildly|To swing arms around wildly.
+flair|O|Knack, style|A natural talent or stylish touch.
+flake|O|Snow bit|A small thin piece, like a snowflake; also, an unreliable person.
+flaky|D|Unreliable, or like good pastry|Breaking into flakes; not dependable.
+flame|N|Candle's glow|The burning, glowing part of a fire.
+flank|B|Side|The side of something, like an animal or army.
+flare|O|Emergency signal|A bright light used as a signal; to flame up.
+flash|O|Camera burst|A sudden burst of light.
+flask|H|Hip bottle|A small bottle for carrying drinks.
+fleck|O|Speck|A small spot of color.
+fleet|K|Group of ships|A group of ships or vehicles.
+flesh|B|Skin and muscle|The soft part of a body or fruit.
+flick|V|Quick snap of the finger|To hit or move with a quick motion; slang for a movie.
+flier|O|Handbill|A printed ad; also, someone who flies.
+fling|V|Toss|To throw hard; also, a short romance.
+flint|N|Spark-making stone|A hard stone that makes sparks.
+flirt|V|Make eyes at|To act playfully to show you like someone.
+float|V|Bob on water|To stay on the surface of water.
+flock|A|Group of sheep|A group of birds or sheep.
+flood|N|Overflow|A lot of water covering dry land.
+floor|H|What you walk on|The ground surface of a room.
+flora|N|Plant life|All the plants of a place.
+floss|B|Dental string|Thread for cleaning between teeth.
+flour|F|Baking powder from wheat|Powder made from ground grain.
+flout|V|Openly ignore|To openly disobey a rule.
+flown|V|Gone by air|Past form of fly.
+fluff|O|Soft fuzz|Light, soft material.
+fluid|X|Liquid|A substance that flows.
+fluke|O|Lucky break|A lucky chance.
+flume|S|Water-park slide|A water slide or water channel.
+flunk|V|Fail a test|To fail.
+flush|V|Turn red, or empty a toilet|To turn red in the face; to empty with water.
+flute|M|Woodwind instrument|A thin instrument you play by blowing across a hole.
+flyer|O|Promo handout|A printed ad handed out.
+foamy|D|Bubbly on top|Covered in bubbles.
+focal|D|Central|At the center of attention.
+focus|O|Concentration|Concentration; the clearest point.
+foggy|N|Misty|Full of fog; confused.
+foist|V|Force on someone|To force something unwanted onto someone.
+folio|O|Book page or size|A sheet of paper; a large book.
+folly|O|Foolishness|A foolish act.
+foray|O|Attempt, raid|A brief attempt at something new.
+force|X|Power, push|Strength or power.
+forge|V|Fake a signature|To fake documents; to shape metal with heat.
+forgo|V|Do without|To give up something.
+forte|O|Strong suit|Something you are good at.
+forth|Y|Forward|Onward; "back and ___".
+forty|O|Four tens|The number 40.
+forum|L|Discussion spot|A place for discussion.
+found|V|Establish|To start a company or group.
+foyer|L|Entry hall|An entrance hall.
+frail|D|Weak|Weak and delicate.
+frame|H|Picture border|A border around a picture.
+frank|D|Blunt, honest|Honest and direct; also, a hot dog.
+fraud|O|Scam|Dishonest trickery.
+freak|O|Fanatic|An odd person or thing; a fan.
+freer|-|-|-
+fresh|D|New|New or clean.
+friar|P|Monk|A member of a religious order.
+frill|W|Ruffle|A decorative ruffle.
+frisk|V|Pat down|To search someone by patting.
+fritz|O|On the ___ (broken)|Used in "on the fritz," meaning broken.
+fanny|-|-|-
+eying|-|-|-

@@ -1,0 +1,240 @@
+snore|B|Sleep sound|To breathe noisily while asleep.
+snort|A|Pig noise|A loud sound through the nose.
+snout|A|Pig's nose|An animal's long nose.
+snowy|N|Wintry white|Covered with snow.
+snuck|-|-|-
+snuff|V|Put out a candle|To put out a flame.
+soapy|D|Sudsy|Full of soap.
+sober|D|Clear-headed|Not drunk; serious.
+soggy|D|Waterlogged|Wet and soft.
+solar|X|Sun-powered|Related to the sun.
+solid|D|Firm|Firm and hard; not liquid.
+solve|V|Crack a puzzle|To find the answer.
+sonar|X|Sub's sound radar|A system that finds things with sound waves.
+sonic|X|Of sound|Related to sound.
+sooth|-|-|-
+sooty|D|Black with ash|Covered with soot.
+sorry|E|Apologetic|Feeling regret.
+sound|O|Noise|Something you hear.
+south|N|Compass bottom|The direction toward the South Pole.
+sower|-|-|-
+space|X|Outer ___|The universe beyond Earth; room.
+spade|H|Shovel|A digging tool; also, a card suit.
+spank|-|-|-
+spare|D|Extra|Extra; also, to save from harm.
+spark|N|Tiny flash of fire|A tiny bit of fire.
+spasm|B|Twitch|A sudden muscle movement.
+spawn|A|Fish eggs|To lay eggs; to create.
+speak|V|Talk|To say words.
+spear|O|Long weapon|A long pointed weapon.
+speck|O|Tiny spot|A tiny spot.
+speed|K|Velocity|How fast something moves.
+spell|M|Magic words|A magic charm; also, to write letters of a word.
+spend|$|Pay out|To use money.
+spent|D|Exhausted|Very tired; also, past form of spend.
+spice|F|Cinnamon or cumin|A dried seasoning.
+spicy|F|Hot|Hot and full of flavor.
+spiel|O|Sales pitch|A long, rehearsed speech.
+spike|O|Sharp point|A sharp point; a sudden rise.
+spiky|D|Pointy|Having spikes.
+spill|V|Knock over|To let liquid fall.
+spine|B|Backbone|The backbone.
+spiny|D|Prickly|Covered with spines.
+spire|L|Church steeple|A pointed tower top.
+spite|E|Malice|Desire to hurt someone.
+splat|O|Wet smack sound|The sound of something wet hitting a surface.
+split|V|Divide|To divide.
+spoil|V|Ruin|To ruin; to treat too kindly.
+spoke|K|Wheel rod|A rod in a wheel; also, past form of speak.
+spoof|M|Parody|A funny copy.
+spook|P|Ghost, or spy|A ghost; to scare.
+spool|H|Thread reel|A cylinder for thread.
+spoon|H|Soup utensil|A utensil for eating soup.
+spore|N|Fungus seed|A tiny seed-like cell.
+sport|S|Game|A physical game.
+spout|H|Teapot nose|The opening for pouring.
+spray|O|Mist|A fine mist.
+spree|O|Binge|A burst of activity.
+sprig|N|Small stem|A small stem with leaves.
+spunk|E|Pluck|Courage.
+spurn|V|Reject|To reject.
+spurt|V|Gush|To shoot out suddenly.
+squad|P|Team|A small group.
+squat|S|Gym exercise|To crouch.
+squib|-|-|-
+stack|O|Pile|A pile.
+staff|P|Employees|The workers; a stick.
+stage|M|Platform for actors|A platform for performance; a step.
+staid|D|Stuffy|Serious and dull.
+stain|O|Spot|A mark.
+stair|H|Step|One step.
+stake|O|Pointed post|A post; also, a share.
+stale|D|Not fresh|Not fresh.
+stalk|N|Plant stem|A plant stem; also, to follow secretly.
+stall|L|Booth|A small booth; to stop working.
+stamp|O|Postage square|A small sticker for mail.
+stand|V|Get up|To be upright.
+stare|V|Gaze|To look for a long time.
+stark|D|Bare|Bare and plain.
+start|V|Begin|To begin.
+stash|O|Hidden supply|A hidden supply.
+state|L|Ohio or Texas|A part of a country; a condition.
+stave|V|Ward off|To keep away.
+stead|-|-|-
+steak|F|Ribeye|A slice of beef.
+steal|V|Rob|To take without permission.
+steam|N|Water vapor|Hot water vapor.
+steed|A|Knight's horse|A horse.
+steel|X|Strong metal|A strong metal from iron.
+steep|D|Sheer|Sloping sharply.
+steer|K|Guide a car|To control direction.
+stein|H|Beer mug|A large beer mug.
+stern|D|Strict|Strict; also, the back of a ship.
+stick|N|Twig|A thin piece of wood.
+stiff|D|Rigid|Not bending.
+still|D|Motionless|Not moving.
+stilt|O|Tall pole for walking|A pole for walking high.
+sting|A|Bee's jab|A sharp prick.
+stink|O|Bad smell|A bad smell.
+stint|T|Stretch of work|A period of work.
+stock|$|Share|A share in a company; a supply.
+stoic|D|Unflappable|Calm in hardship.
+stoke|V|Fuel a fire|To feed a fire.
+stole|W|Fur wrap|A wrap; also, past form of steal.
+stomp|V|Stamp|To step heavily.
+stone|N|Rock|A rock.
+stony|D|Rocky|Full of stones.
+stool|H|Bar seat|A seat without a back.
+stoop|L|Front steps|Front steps; to bend.
+store|L|Shop|A shop.
+stork|A|Baby-delivering bird|A tall bird.
+storm|N|Tempest|Bad weather.
+story|M|Tale|An account of events.
+stout|D|Sturdy|Thick; also, a dark beer.
+stove|H|Cooktop|A cooking appliance.
+strap|H|Band|A strip for fastening.
+straw|F|Sipping tube|A tube for drinking; dried stalks.
+stray|A|Lost dog|A lost animal.
+strip|O|Narrow piece|A long piece.
+strut|V|Swagger|To walk proudly.
+stuck|D|Jammed|Unable to move; also, past form of stick.
+study|V|Hit the books|To learn.
+stuff|O|Things|Things.
+stump|N|Tree remnant|What's left of a tree.
+stunk|-|-|-
+stunt|M|Daredevil feat|A daring act.
+style|W|Fashion|A way of dressing.
+suave|D|Smooth|Charming.
+sugar|F|Sweetener|A sweet substance.
+suing|-|-|-
+suite|L|Hotel rooms|A set of rooms.
+sulky|E|Moody|Silent from annoyance.
+sully|V|Tarnish|To make dirty.
+sumac|N|Shrub|A shrub with red berries; also, a tangy spice.
+sunny|N|Bright|Full of sunshine.
+super|D|Great|Excellent.
+surer|D|More certain|More sure.
+surge|O|Rush|A sudden rise.
+surly|D|Grumpy|Rude.
+sushi|F|Raw fish dish|Japanese rice dish.
+swami|P|Hindu teacher|A Hindu teacher.
+swamp|N|Bog|Wet land.
+swarm|A|Bee crowd|A large group of insects.
+swash|-|-|-
+swath|O|Wide strip|A wide strip.
+swear|V|Promise|To promise; to curse.
+sweat|B|Perspire|To give off moisture.
+sweep|V|Use a broom|To clean with a broom.
+sweet|F|Sugary|Tasting of sugar.
+swell|V|Grow bigger|To grow larger.
+swift|D|Fast|Fast.
+swill|O|Pig feed|Food for pigs.
+swine|A|Pigs|Pigs.
+swing|S|Playground seat|To move back and forth.
+swirl|V|Spin|To move in circles.
+swish|O|Basketball nothing but net|A soft sound.
+swoon|E|Faint|To faint with emotion.
+swoop|V|Dive down|To dive quickly.
+sword|O|Blade weapon|A long blade.
+synod|-|-|-
+syrup|F|Pancake topper|A thick, sweet liquid.
+tabby|A|Striped cat|A striped cat.
+table|H|Dining surface|A piece of furniture.
+taboo|O|Off-limits|Forbidden.
+tacit|D|Unspoken|Understood without being said.
+tacky|D|Tasteless|Cheap-looking.
+taffy|F|Chewy candy|A chewy candy.
+taint|V|Spoil|To spoil.
+taker|P|One who takes|Someone who takes.
+tally|O|Count|A count.
+talon|A|Claw|A claw.
+tamer|P|Lion handler|Someone who tames animals.
+tango|M|Argentine dance|A dance from Argentina.
+tangy|F|Zesty|Sharp in flavor.
+taper|O|Narrow candle|A slender candle; to narrow.
+tapir|A|Snouted jungle mammal|A pig-like animal with a long snout.
+tardy|T|Late|Late.
+tarot|O|Fortune cards|Cards used for fortune telling.
+taste|B|Flavor|A flavor.
+tasty|F|Delicious|Delicious.
+tatty|-|-|-
+taunt|V|Tease|To mock.
+tawny|D|Tan|Orange-brown.
+teach|V|Instruct|To show how.
+teary|E|Weepy|Full of tears.
+tease|V|Kid|To mock playfully.
+teddy|O|Stuffed bear|A stuffed bear.
+teeth|B|Chompers|Parts of the mouth for biting.
+tempo|M|Beat|The speed of music.
+tenet|O|Principle|A belief.
+tenor|M|High male voice|A high male singing voice.
+tense|E|Stressed|Anxious.
+tenth|O|After ninth|Number ten in order.
+tepee|-|-|-
+tepid|D|Lukewarm|Slightly warm.
+terra|-|-|-
+terse|D|Curt|Brief and blunt.
+testy|E|Irritable|Easily annoyed.
+thank|V|Express gratitude|To express gratitude.
+theft|O|Stealing|The act of stealing.
+their|C|Belonging to them|Belonging to them.
+theme|O|Topic|A main idea.
+there|C|In that place|In that place.
+these|C|Plural of this|The ones here.
+theta|O|Greek Th|The Greek letter theta.
+thick|D|Wide|Wide; dense.
+thief|P|Robber|Someone who steals.
+thigh|B|Upper leg|The upper leg.
+thing|O|Object|An object.
+think|V|Ponder|To use your mind.
+third|O|After second|Number three in order.
+thong|W|Flip-flop|A sandal.
+thorn|N|Rose prickle|A sharp point on a plant.
+those|C|Them there|The ones there.
+three|O|Trio|The number 3.
+throb|V|Pulse|To beat strongly.
+throw|V|Toss|To toss.
+thrum|-|-|-
+thumb|B|Hitchhiker's digit|The short thick finger.
+thump|O|Thud|A dull sound.
+thyme|F|Herb|An herb.
+tiara|W|Small crown|A jeweled headband.
+tibia|B|Shin bone|The shin bone.
+tidal|N|Of the tides|Related to tides.
+tiger|A|Striped big cat|A large striped cat.
+tight|D|Snug|Close-fitting.
+tilde|O|Squiggle over an n|The "~" mark.
+timer|H|Kitchen clock|A device that counts down.
+timid|D|Shy|Lacking confidence.
+tipsy|D|Slightly drunk|A bit drunk.
+titan|P|Giant|A giant.
+tithe|$|Tenth to the church|A tenth given to the church.
+title|O|Name|A name of a book; a rank.
+toast|F|Browned bread|Browned bread; a speech with a drink.
+today|T|This day|This day.
+toddy|-|-|-
+token|O|Symbol|A symbol; a coin.
+tonal|M|Of tone|Related to tone.
+tonga|-|-|-
+tonic|F|Mixer|A drink mixer; a medicine.
+tooth|B|Molar|A hard white part of the mouth.

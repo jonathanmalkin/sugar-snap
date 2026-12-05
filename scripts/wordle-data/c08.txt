@@ -1,0 +1,223 @@
+topaz|W|Golden gemstone|A yellow or blue gemstone.
+topic|O|Subject|What something is about.
+torch|O|Flaming stick|A burning stick for light; a flashlight in the UK.
+torso|B|Trunk of the body|The body without the head, arms and legs.
+torus|-|-|-
+total|X|Sum|The whole amount.
+totem|O|Carved pole symbol|A sacred symbol of a family or tribe.
+touch|B|Feel|To feel with your hand.
+tough|D|Strong, or hard|Strong and hard to break; also, difficult.
+towel|H|Bath drier|A cloth for drying yourself.
+tower|L|Tall building|A tall, narrow building.
+toxic|D|Poisonous|Poisonous or harmful.
+toxin|X|Poison|A poisonous substance.
+trace|V|Copy over lines|To copy by drawing over; also, a tiny amount.
+track|S|Running oval|A path or course; also, to follow.
+tract|L|Plot of land|A large area of land; also, a pamphlet.
+trade|$|Swap|To exchange; also, a job skill.
+trail|N|Hiking path|A path through the woods.
+train|K|Railway ride|A line of railway cars; also, to practice.
+trait|O|Characteristic|A quality that makes someone who they are.
+tramp|P|Drifter|A wandering homeless person; also, to walk heavily.
+trash|H|Garbage|Things thrown away.
+trawl|V|Fish with a net, or search through|To fish with a big net; to search through lots of stuff.
+tread|O|Tire grooves|The grooved surface of a tire; also, to walk.
+treat|F|Goody|Something special, like candy.
+trend|O|Fad|A general direction or popular style.
+triad|O|Group of three|A group of three.
+trial|O|Court case|A court case; also, a test run.
+tribe|P|Clan|A group of families with shared culture.
+trice|-|-|-
+trick|M|Magic act|A clever act to fool or entertain.
+tripe|F|Stomach meat, or nonsense|Cow stomach as food; also, nonsense.
+trite|D|Overused|Used so much it is no longer interesting.
+troll|P|Bridge monster, or online pest|A myth creature; someone who posts to provoke.
+troop|P|Scout group|A group of soldiers or scouts.
+trope|M|Common story device|A common theme or idea in stories.
+trout|A|Freshwater fish|A freshwater fish.
+trove|O|Treasure stash|A collection of valuable things.
+truce|O|Ceasefire|An agreement to stop fighting.
+truck|K|Big rig|A large vehicle for hauling.
+truer|D|More accurate|More true.
+truly|Y|Sincerely|Really; honestly.
+trump|S|Winning card suit|A card suit that beats the others.
+trunk|N|Tree base, or elephant nose|The main stem of a tree; an elephant's nose; a car's storage.
+truss|H|Roof support|A frame that supports a roof or bridge.
+trust|E|Faith in someone|Belief that someone is honest.
+truth|O|Fact|What is true.
+tryst|O|Secret date|A secret meeting between lovers.
+tubal|-|-|-
+tuber|F|Potato, botanically|A thick underground stem, like a potato.
+tulip|N|Dutch spring flower|A cup-shaped spring flower.
+tulle|W|Tutu netting|A fine net fabric used in tutus and veils.
+tumor|B|Abnormal growth|An abnormal lump of cells.
+tunic|W|Long loose top|A loose garment reaching the hips or knees.
+turbo|K|Engine boost|A device that gives an engine more power.
+tutor|P|Private teacher|A private teacher.
+twang|M|Guitar string sound|A sharp ringing sound; a nasal accent.
+tweak|V|Fine-tune|To make a small change.
+tweed|W|Rough wool fabric|A rough wool cloth.
+tweet|A|Bird chirp|A bird's chirp; also, a post on X.
+twice|Y|Two times|Two times.
+twine|H|Strong string|Strong string made of twisted threads.
+twirl|V|Spin around|To spin quickly.
+twist|V|Turn and wind|To turn or wind.
+twixt|-|-|-
+tying|-|-|-
+udder|A|Cow's milk bag|The part of a cow that makes milk.
+ulcer|B|Painful sore|A painful sore inside or on the body.
+ultra|D|Extreme|Extreme; beyond normal.
+umbra|-|-|-
+uncle|P|Parent's brother|Your parent's brother.
+uncut|D|Not trimmed or edited|Not cut or shortened.
+under|Y|Beneath|Below.
+undid|-|-|-
+undue|D|Excessive|More than is fair or needed.
+unfit|D|Out of shape|Not fit or suitable.
+unify|V|Bring together|To join into one.
+union|O|Joining, or labor group|Joining together; a workers' group.
+unite|V|Join forces|To come together.
+unity|O|Togetherness|Being together as one.
+unlit|D|Dark|Not lit.
+unmet|D|Not satisfied|Not met or fulfilled.
+untie|V|Undo a knot|To undo a knot.
+until|T|Up to the time of|Up to a point in time.
+unwed|D|Single|Not married.
+unzip|W|Open a zipper|To open a zipper; to decompress a file.
+upper|D|Higher|Higher up.
+upset|E|Distressed|Unhappy or worried; also, a surprise loss.
+urban|L|City-like|Related to a city.
+usage|O|Use|How something is used.
+usher|P|Theater seater|Someone who shows people to their seats.
+using|-|-|-
+usual|D|Normal|Normal; as always.
+usurp|V|Seize power|To take power wrongfully.
+utter|V|Say|To speak; also, complete.
+vague|D|Unclear|Not clear or exact.
+valet|P|Car parker|A person who parks cars.
+valid|D|Legit|Officially acceptable; reasonable.
+valor|O|Bravery|Great courage.
+value|$|Worth|How much something is worth.
+valve|X|Flow control|A device that controls flow.
+vapid|D|Dull|Boring and empty.
+vapor|N|Mist|Gas from a liquid.
+vault|L|Bank safe|A secure room for valuables; also, to jump.
+vegan|F|No animal products|Someone who eats no animal products.
+venom|A|Snake poison|Poison from snakes or spiders.
+venue|L|Concert spot|The place an event happens.
+verge|O|Brink|The edge.
+verse|M|Poem part|A section of a poem or song.
+verso|-|-|-
+verve|E|Pizzazz|Energy and enthusiasm.
+vicar|P|Parish priest|A church minister.
+video|M|Clip|A recording of moving images.
+vigil|O|Night watch|Staying awake to watch or pray.
+vigor|O|Energy|Physical strength and energy.
+villa|L|Vacation home|A large country house.
+vinyl|M|Record material|Plastic used for records.
+viola|M|Big violin|A string instrument larger than a violin.
+viper|A|Venomous snake|A poisonous snake.
+viral|X|Spread fast online|Spreading quickly online; caused by a virus.
+virus|B|Flu cause|A tiny germ that causes illness; also, harmful software.
+visit|V|Drop by|To go see someone.
+visor|W|Sun shade cap|A shade on a cap or helmet.
+vista|N|View|A beautiful view.
+vital|D|Essential|Absolutely necessary.
+vivid|D|Bright, lifelike|Bright and clear.
+vixen|A|Female fox|A female fox.
+vocal|M|Of the voice|Related to the voice; outspoken.
+vodka|F|Clear spirit|A clear alcoholic drink.
+vogue|W|Fashion|A popular style.
+voice|B|Sound of speech|The sound you make when speaking.
+voila|O|Ta-da!|Exclamation: there it is!
+voter|P|Ballot caster|Someone who votes.
+vouch|V|Back up|To say someone is trustworthy.
+vowel|O|A, E, I, O or U|A letter like A, E, I, O or U.
+vying|-|-|-
+wacky|D|Zany|Funny and odd.
+wafer|F|Thin cookie|A thin, crisp cookie.
+wager|$|Bet|A bet.
+wagon|K|Covered cart|A four-wheeled cart.
+waist|B|Belt line|The middle of the body.
+waive|V|Give up|To give up a right.
+waltz|M|Ballroom dance|A ballroom dance in three-quarter time.
+warty|D|Bumpy, like a toad|Covered in warts.
+waste|O|Garbage|Something thrown away; also, to use badly.
+watch|W|Wrist clock|A small clock worn on the wrist; also, to look.
+water|N|H2O|The clear liquid in rain and rivers.
+waver|V|Hesitate|To be unsure.
+weary|E|Tired|Very tired.
+weave|V|Knit|To make cloth by crossing threads.
+wedge|O|Doorstop shape|A triangle-shaped block.
+weedy|N|Overgrown|Full of weeds.
+weigh|V|Measure heaviness|To measure how heavy.
+weird|D|Odd|Strange.
+welch|-|-|-
+welsh|-|-|-
+whack|V|Hit|To hit hard.
+whale|A|Giant sea mammal|A huge ocean mammal.
+wharf|L|Dock|A platform for ships.
+wheat|F|Bread grain|A grain for flour.
+wheel|K|Round car part|A round frame that turns.
+whelp|A|Puppy|A young dog.
+where|C|In what place|In what place.
+which|C|What one|Which one.
+whiff|O|Faint smell|A slight smell.
+while|T|During|During; also, a period of time.
+whine|V|Complain|To complain in a high voice.
+whiny|D|Complaining|Complaining a lot.
+whirl|V|Spin|To spin quickly.
+whisk|F|Egg beater|A kitchen tool for beating; also, to whip.
+white|D|Snowy color|The color of snow.
+whole|D|Complete|Complete.
+whoop|O|Cheer|A loud cry of joy.
+whose|C|Belonging to who|Belonging to which person.
+widen|V|Broaden|To make wider.
+wider|D|Broader|More wide.
+widow|P|Bereaved wife|A woman whose spouse has died.
+width|O|Breadth|How wide.
+wield|V|Handle a sword|To hold and use.
+wight|-|-|-
+willy|-|-|-
+wimpy|D|Weak|Weak and timid.
+wince|B|Flinch|To flinch in pain.
+winch|X|Crank lifter|A machine for lifting with a rope.
+windy|N|Breezy|With a lot of wind.
+wiser|D|More sensible|More wise.
+wispy|D|Thin and fine|Thin and light.
+witch|P|Broom rider|A woman who uses magic.
+witty|D|Clever, funny|Clever and funny.
+woman|P|Lady|An adult female person.
+women|-|-|-
+woody|N|Like wood|Covered with trees; like wood.
+wooly|-|-|-
+woozy|B|Dizzy|Dizzy.
+wordy|D|Long-winded|Using too many words.
+world|N|Earth|The Earth and everyone on it.
+worry|E|Fret|To feel anxious.
+worse|D|More bad|More bad.
+worst|D|Most bad|Most bad.
+worth|$|Value|Value.
+would|C|Conditional verb|Used to talk about what might happen.
+wound|B|Injury|An injury; also, wrapped around.
+woven|-|-|-
+wrack|-|-|-
+wrath|E|Fury|Great anger.
+wreak|V|Cause, as havoc|To cause damage.
+wreck|O|Crash|A crashed ship or car.
+wrest|V|Wrench away|To pull away forcefully.
+wring|V|Twist out water|To squeeze by twisting.
+wrist|B|Hand joint|The joint between arm and hand.
+write|V|Pen|To put words on paper.
+wrong|D|Incorrect|Not right.
+wrung|-|-|-
+wryly|Y|With dry humor|In a dry, mocking way.
+yacht|K|Luxury boat|A fancy boat for pleasure.
+yearn|E|Long for|To want strongly.
+yeast|F|Bread riser|A tiny fungus that makes dough rise.
+yield|V|Give way|To give way; also, an amount produced.
+young|D|Youthful|Not old.
+youth|P|Young person|The time of being young; a young person.
+zebra|A|Striped horse|An African animal with black and white stripes.
+zesty|F|Tangy|Full of flavor.
+zonal|D|Of zones|Related to zones.

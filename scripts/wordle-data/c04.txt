@@ -1,0 +1,240 @@
+juice|F|Orange or apple drink|The liquid squeezed from fruit.
+juicy|D|Full of juice|Full of juice; also, exciting gossip.
+jumbo|D|Extra large|Very large.
+jumpy|E|On edge|Nervous and easily startled.
+junta|P|Military ruling group|A military group that takes power.
+junto|-|-|-
+juror|P|Courtroom panelist|A member of a jury.
+kappa|O|Greek K|The tenth letter of the Greek alphabet.
+karma|O|What goes around comes around|The idea that your actions come back to you.
+kayak|K|Paddle boat for one|A narrow boat you paddle.
+kebab|F|Meat on a skewer|Pieces of meat grilled on a stick.
+khaki|W|Tan pants fabric|A tan color; tan cotton pants.
+kiosk|L|Small booth|A small stand or touch-screen booth.
+kitty|A|Kitten|A cat; also, a pool of money.
+knack|O|Talent|A special skill.
+knave|P|Rascal, or jack in cards|A dishonest man; the jack card.
+knead|F|Work bread dough|To press and fold dough.
+kneel|V|Get down on one knee|To rest on your knees.
+knife|H|Cutting utensil|A tool with a sharp blade.
+knock|V|Rap on a door|To hit a door to get attention.
+knoll|N|Small hill|A small round hill.
+known|D|Familiar|Familiar to people.
+koala|A|Eucalyptus-eating marsupial|A furry Australian animal that lives in trees.
+krill|A|Whale food|Tiny shrimp-like sea creatures.
+label|O|Tag|A tag with information.
+labor|$|Work|Hard work; also, giving birth.
+laden|D|Loaded|Heavily loaded.
+ladle|H|Soup spoon|A large spoon for serving soup.
+lager|F|Light beer|A light, crisp beer.
+lance|O|Knight's spear|A long spear.
+lanky|D|Tall and thin|Tall, thin and awkward.
+lapel|W|Jacket fold|The folded flap on a jacket front.
+lapse|O|Slip|A brief failure.
+large|D|Big|Big.
+larva|A|Grub|A young insect before it changes form.
+lasso|O|Cowboy's rope|A rope with a loop for catching animals.
+latch|H|Gate lock|A simple lock on a door or gate.
+later|T|Afterward|After now.
+lathe|X|Woodturning machine|A machine that spins wood or metal to shape it.
+latte|F|Milky coffee|Espresso with steamed milk.
+laugh|V|Chuckle|To make sounds when something is funny.
+layer|O|Cake tier|One level of several.
+leach|N|Seep out|To drain out slowly through soil.
+leafy|N|Full of leaves|Having many leaves.
+leaky|D|Dripping|Letting liquid escape.
+leant|-|-|-
+leapt|-|-|-
+learn|V|Study|To get knowledge or a skill.
+lease|$|Rental contract|An agreement to rent something.
+leash|A|Dog's lead|A strap for walking a dog.
+least|O|Smallest amount|The smallest amount.
+leave|V|Go away|To go away.
+ledge|N|Narrow shelf|A narrow flat surface.
+leech|A|Bloodsucker|A worm that sucks blood.
+leery|E|Wary|Suspicious.
+lefty|P|Southpaw|A left-handed person.
+legal|D|Lawful|Allowed by law.
+leggy|D|Long-legged|Having long legs.
+lemon|F|Sour yellow fruit|A sour yellow citrus fruit.
+lemur|A|Madagascar primate|A primate with a long tail from Madagascar.
+level|O|Stage in a game|A stage; also, flat.
+lever|X|Pry bar|A bar used to lift things.
+libel|O|Written defamation|Printed lies that hurt someone's reputation.
+liege|P|Feudal lord|A lord in medieval times.
+light|N|Lamp glow|Brightness from the sun or a lamp.
+liken|V|Compare|To compare.
+lilac|N|Purple spring bloom|A shrub with purple flowers.
+limbo|S|Bend-under-the-bar dance|A dance under a low bar; a waiting state.
+limit|O|Cap|A maximum.
+linen|H|Bed sheets|Cloth from flax; sheets and towels.
+liner|O|Ocean ship, or eye makeup|A big passenger ship; also, eyeliner.
+lingo|O|Jargon|Special language.
+lipid|X|Fat molecule|A fat.
+lithe|D|Graceful|Flexible and graceful.
+liver|B|Organ that filters|An organ that cleans your blood.
+livid|E|Furious|Very angry.
+llama|A|Andean pack animal|A woolly South American animal.
+loamy|N|Rich, like soil|Rich and crumbly soil.
+loath|D|Unwilling|Reluctant.
+lobby|L|Hotel entrance hall|An entrance hall.
+local|D|Nearby|From the area.
+locus|O|Center point|A central point.
+lodge|L|Ski cabin|A cabin; also, to stay.
+lofty|D|High|Very high.
+logic|O|Reasoning|Sound reasoning.
+login|X|Sign-in|A way to sign into an account.
+loopy|D|Goofy, dazed|Silly or confused.
+loose|D|Not tight|Not tight.
+lorry|-|-|-
+loser|P|Not the winner|Someone who loses.
+louse|A|Tiny pest|A small insect that lives on hair.
+lousy|D|Terrible|Very bad.
+lover|P|Romantic partner|Someone who loves.
+lower|D|Further down|Further down; also, to bring down.
+lowly|D|Humble|Low in rank.
+loyal|D|Faithful|Faithful.
+lucid|D|Clear-headed|Clear.
+lucky|D|Fortunate|Having good luck.
+lumen|X|Unit of light|A unit measuring light.
+lumpy|D|Bumpy|Full of lumps.
+lunar|X|Of the moon|Related to the moon.
+lunch|F|Midday meal|The meal in the middle of the day.
+lunge|V|Lurch forward|To move forward suddenly.
+lupus|-|-|-
+lurch|V|Jerk suddenly|To move suddenly.
+lurid|D|Shocking|Vivid and shocking.
+lusty|-|-|-
+lying|V|Fibbing|Telling lies; also, resting flat.
+lymph|B|Body fluid|A clear body fluid.
+lyric|M|Song words|Words of a song.
+macaw|A|Colorful parrot|A large colorful parrot.
+macho|D|Tough-guy|Showing off toughness.
+macro|X|Big-picture|Large-scale; also, a shortcut command.
+madam|P|Ma'am|A polite way to address a woman.
+madly|Y|Wildly|Wildly.
+magic|M|Wand work|Tricks or spells.
+magma|N|Molten rock|Molten rock under the Earth.
+maize|F|Corn|Corn.
+major|D|Big, important|Important.
+maker|P|Creator|Someone who makes things.
+mambo|M|Latin dance|A Latin dance.
+mamma|-|-|-
+manga|M|Japanese comic|A Japanese comic.
+mange|A|Pet skin disease|A skin disease in animals.
+mango|F|Tropical stone fruit|A sweet tropical fruit.
+mangy|D|Scruffy|Shabby.
+mania|E|Frenzy|Wild enthusiasm.
+manic|E|Frantic|Very excited.
+manly|D|Masculine|Masculine.
+manor|L|Estate house|A large country house.
+maple|N|Syrup tree|A tree with syrup sap.
+march|V|Walk in step|To walk in step.
+marry|V|Wed|To become husband or wife.
+marsh|N|Wetland|Wet, low land.
+mason|P|Bricklayer|Someone who builds with stone.
+masse|-|-|-
+match|O|Fire starter|A small stick that lights; also, a game.
+matey|-|-|-
+mauve|D|Pale purple|A pale purple.
+maxim|O|Saying|A short saying.
+maybe|Y|Perhaps|Possibly.
+mayor|P|City leader|The head of a city.
+mealy|D|Powdery, like old apples|Dry and powdery.
+meaty|D|Substantial|Full of meat; also, substantial.
+mecca|-|-|-
+medal|O|Olympic prize|A metal award.
+media|M|News outlets|TV, radio and news.
+medic|P|Medical helper|A medical worker.
+melee|O|Brawl|A confused fight.
+melon|F|Cantaloupe, say|A large sweet fruit.
+mercy|O|Compassion|Kindness to someone you could punish.
+merge|V|Combine|To join together.
+merit|O|Worth|Value.
+merry|E|Jolly|Cheerful.
+metal|N|Iron or steel|A hard, shiny material.
+meter|X|Measure|A unit of length; also, a measuring device.
+metro|K|Subway|A subway.
+micro|D|Tiny|Very small.
+midge|A|Tiny fly|A tiny fly.
+midst|O|Middle|The middle.
+might|O|Strength|Power; also, possibly.
+milky|D|Like milk|Like milk.
+mimic|V|Copy|To copy.
+mince|F|Chop fine|To chop finely.
+miner|P|Coal digger|Someone who works in a mine.
+minim|-|-|-
+minor|D|Small|Small; also, a child.
+minty|F|Like peppermint|Tasting of mint.
+minus|X|Subtract|Less.
+mirth|E|Laughter|Laughter.
+miser|P|Scrooge|A stingy person.
+missy|-|-|-
+mocha|F|Chocolate coffee|Coffee with chocolate.
+modal|-|-|-
+model|P|Runway walker|Someone who poses; a copy.
+modem|X|Internet box|A device for internet connection.
+mogul|P|Tycoon|A powerful businessperson.
+moist|D|Damp|Slightly wet.
+molar|B|Back tooth|A back tooth.
+moldy|D|Fuzzy and old|Covered with mold.
+money|$|Cash|Coins and bills.
+month|T|About four weeks|About 30 days.
+moody|E|Up and down|Changing moods.
+moose|A|Antlered giant|A large deer.
+moral|O|Lesson|A lesson.
+morph|V|Transform|To change shape.
+mossy|N|Covered in moss|Covered in moss.
+motel|L|Roadside inn|A roadside hotel.
+motif|M|Theme|A repeated design.
+motor|X|Engine|An engine.
+motto|O|Slogan|A short saying.
+moult|-|-|-
+mound|N|Small hill|A heap.
+mount|V|Climb on|To climb on.
+mourn|E|Grieve|To feel sad after a death.
+mouse|A|Cheese lover|A small rodent; also, a computer device.
+mouth|B|Lips' home|The opening for eating.
+mover|P|Furniture hauler|Someone who moves things.
+movie|M|Film|A film.
+mower|H|Lawn cutter|A machine for cutting grass.
+mucky|D|Muddy|Dirty.
+mucus|B|Snot|Slimy body fluid.
+muddy|D|Covered in mud|Covered in mud.
+mulch|N|Garden cover|Material spread around plants.
+mummy|P|Wrapped Egyptian|A preserved dead body.
+munch|V|Chomp|To chew noisily.
+mural|M|Wall painting|A wall painting.
+murky|D|Cloudy|Dark and unclear.
+mushy|D|Soft|Soft and squishy.
+music|M|Tunes|Sounds arranged in tunes.
+musky|D|Earthy-scented|Having a strong earthy smell.
+musty|D|Stale|Smelling old and damp.
+myrrh|O|Wise men's gift|A sweet-smelling resin.
+nadir|O|Lowest point|The lowest point.
+naive|D|Innocent|Lacking experience.
+nanny|P|Babysitter|A child caregiver.
+nasal|B|Of the nose|Related to the nose.
+nasty|D|Mean|Unpleasant.
+natal|-|-|-
+naval|K|Of the navy|Related to the navy.
+navel|B|Belly button|The belly button.
+needy|D|Clingy|Needing a lot.
+neigh|A|Horse sound|The sound a horse makes.
+nerdy|D|Bookish|Geeky.
+nerve|B|Signal pathway|A fiber carrying signals; also, courage.
+never|T|Not ever|At no time.
+newer|D|More recent|More recent.
+newly|Y|Recently|Recently.
+nicer|D|Kinder|Kinder.
+niche|O|Specialty|A special area.
+niece|P|Sibling's daughter|Your brother's or sister's daughter.
+night|T|Dark hours|When it is dark.
+ninja|P|Stealthy warrior|A Japanese warrior.
+ninny|P|Fool|A silly person.
+ninth|O|After eighth|Number nine in order.
+noble|D|Honorable|Honorable; also, an aristocrat.
+nobly|Y|Honorably|In a noble way.
+noise|O|Racket|Loud sound.
+noisy|D|Loud|Making noise.
+nomad|P|Wanderer|Someone who moves around.

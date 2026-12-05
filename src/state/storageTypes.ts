@@ -48,6 +48,8 @@ export interface WordleSaveState {
   lastCompletedDateKey: string;
   /** Wins by attempt count (index 0 = solved in 1 try ... index 5 = solved in 6 tries). */
   guessDistribution?: [number, number, number, number, number, number];
+  /** Unlimited mode difficulty picker (Daily is always the full mixed list). */
+  unlimitedDifficulty?: 'easy' | 'medium' | 'hard';
 }
 
 export interface PlayerSave {

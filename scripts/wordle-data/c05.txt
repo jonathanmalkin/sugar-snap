@@ -1,0 +1,241 @@
+north|N|Compass top|The direction toward the North Pole.
+nosey|-|-|-
+notch|O|Small cut|A small V-shaped cut; a level.
+novel|M|Long book|A long made-up story; also, new.
+nudge|V|Gentle push|To push gently with your elbow.
+nurse|P|Hospital caregiver|A person who cares for patients.
+nutty|D|Crazy, or tasting of nuts|Tasting like nuts; also, a bit crazy.
+nylon|W|Stocking material|A strong man-made fabric.
+nymph|P|Forest spirit|A nature spirit in myths.
+oaken|-|-|-
+occur|V|Happen|To happen.
+ocean|N|The deep blue|A huge body of salt water.
+octal|-|-|-
+octet|M|Group of eight|A group of eight, often musicians.
+odder|-|-|-
+oddly|Y|Strangely|In a strange way.
+offal|F|Organ meats|Animal organs used as food.
+offer|V|Put forward|To present something for someone to take.
+often|T|Frequently|Many times.
+olden|T|Days of yore|From long ago.
+older|D|More aged|Having lived longer.
+olive|F|Martini garnish|A small oily fruit, green or black.
+ombre|M|Color fade style|A color that fades from light to dark.
+omega|O|Last Greek letter|The last letter of the Greek alphabet.
+onion|F|Tear-jerking veggie|A layered vegetable with a strong taste.
+onset|T|Beginning|The start of something.
+opera|M|Sung drama|A play where the words are sung.
+opine|V|Give your view|To state an opinion.
+optic|B|Of the eye|Related to the eye or sight.
+orbit|X|Path around a planet|The path of something circling a planet or star.
+order|O|Neatness, or a request|An arrangement; also, a request for food or goods.
+organ|B|Heart or lung|A body part with a job; also, a keyboard instrument.
+other|C|Different one|Different or additional.
+otter|A|Playful river swimmer|A furry animal that swims and plays in rivers.
+ought|C|Should|Should.
+ounce|O|Sixteenth of a pound|A small unit of weight.
+outdo|V|Top, beat|To do better than.
+outer|D|Exterior|On the outside.
+ovary|B|Egg-producing organ|The organ that makes eggs.
+ovate|-|-|-
+overt|D|Out in the open|Done openly.
+ovoid|-|-|-
+owing|$|Unpaid|Still to be paid.
+owner|P|Possessor|Someone who owns something.
+oxide|X|Rust is one|A compound of oxygen with another element.
+ozone|N|Protective layer gas|A gas that protects Earth from the sun's rays.
+paint|M|Brush stuff|Colored liquid for walls or art.
+paler|D|More washed out|Lighter in color.
+palsy|-|-|-
+panel|O|Group of experts|A flat board; also, a group of experts.
+panic|E|Sudden alarm|Sudden strong fear.
+pansy|-|-|-
+papal|D|Of the pope|Related to the pope.
+paper|H|Printer sheet|Thin material for writing or printing.
+parka|W|Hooded winter coat|A warm hooded jacket.
+parry|S|Block a sword strike|To block an attack.
+parse|V|Break down, analyze|To break a sentence or data into parts.
+party|O|Bash|A social gathering for fun.
+pasta|F|Spaghetti, e.g.|Italian noodles.
+paste|H|Glue for crafts|A thick soft mix; also, to insert copied text.
+pasty|D|Pale and pallid|Pale and unhealthy-looking; also, a meat pie.
+patch|O|Repair piece|A piece of material covering a hole.
+patio|L|Backyard deck|A paved outdoor area next to a house.
+patsy|P|Fall guy|A person who is easily blamed or tricked.
+patty|F|Burger disk|A flat round piece of ground meat.
+pause|V|Hold on a sec|To stop for a short time.
+payee|$|Check recipient|The person who gets paid.
+payer|$|Bill settler|The person who pays.
+peace|O|Calm, no war|Freedom from war or conflict.
+peach|F|Fuzzy stone fruit|A soft, fuzzy fruit with a pit.
+pearl|W|Oyster gem|A shiny gem formed inside an oyster.
+pecan|F|Pie nut|A sweet nut, often baked into pie.
+pedal|K|Bike foot lever|A lever you push with your foot.
+penal|D|Of punishment|Related to punishment.
+pence|-|-|-
+penne|F|Tube pasta|Short pasta tubes.
+penny|$|One cent|A one-cent coin.
+perch|A|Bird's rest spot|A place where a bird sits; also, a fish.
+peril|O|Danger|Serious danger.
+perky|D|Bubbly, upbeat|Cheerful and lively.
+pesky|D|Annoying|Bothersome.
+pesto|F|Basil sauce|A green sauce of basil, garlic and pine nuts.
+petal|N|Flower part|One of the colored parts of a flower.
+petty|D|Small-minded|Trivial; mean over small things.
+phase|T|Stage|A stage in a process.
+phone|X|Mobile|A device for calling people.
+phony|D|Fake|Not real.
+photo|M|Snapshot|A picture taken with a camera.
+piano|M|88-key instrument|A large keyboard instrument.
+picky|D|Choosy|Hard to please.
+piece|O|Part|A part of something.
+piety|O|Devoutness|Deep religious devotion.
+piggy|A|Little pig|A small pig; "___ bank".
+pilot|P|Flier|A person who flies a plane.
+pinch|V|Squeeze with fingers|To squeeze between finger and thumb.
+piney|-|-|-
+pinky|B|Little finger|The smallest finger.
+pinto|A|Spotted horse, or bean|A spotted horse; also, a bean.
+piper|M|Bagpipe player|A person who plays a pipe or bagpipes.
+pique|E|Irritation, or to spark interest|A feeling of hurt pride; to spark curiosity.
+pitch|S|Throw a baseball|To throw; also, how high or low a sound is.
+pithy|D|Brief and meaningful|Short and full of meaning.
+pivot|V|Turn on a point|To turn around a center point.
+pixel|X|Screen dot|A tiny dot on a screen.
+pixie|P|Mischievous fairy|A small playful fairy.
+pizza|F|Pie with toppings|A flat bread with sauce, cheese and toppings.
+place|L|Spot|A location.
+plaid|W|Tartan pattern|A pattern of crossing stripes.
+plain|D|Simple|Simple, not fancy.
+plait|W|Braid|A braid of hair.
+plane|K|Jet|An aircraft.
+plank|H|Board|A long flat piece of wood.
+plant|N|Growing thing|A living thing with roots and leaves.
+plate|H|Dinner dish|A flat dish for food.
+plaza|L|Town square|An open public square.
+plead|V|Beg|To beg or ask urgently.
+pleat|W|Skirt fold|A fold in fabric.
+pluck|V|Pick, as a guitar string|To pull quickly.
+plumb|X|Perfectly vertical|Exactly vertical; to measure depth.
+plume|N|Big feather|A large feather; a column of smoke.
+plump|D|Chubby|Round and full.
+plunk|V|Drop heavily|To set down heavily.
+plush|D|Luxurious|Soft and fancy; a soft fabric.
+point|O|Sharp tip|A sharp end; also, a score.
+poise|O|Composure|Calm confidence.
+poker|S|Card game with bluffing|A card game involving bets.
+polar|N|Of the poles|Near the North or South Pole.
+polka|M|Oompah dance|A lively dance.
+polyp|B|Small growth|A small growth inside the body.
+pooch|A|Dog|A dog.
+poppy|N|Red flower|A red flower.
+porch|L|Front deck|A covered entrance area.
+poser|P|Wannabe|Someone who pretends to be something.
+posit|V|Propose|To suggest as true.
+posse|P|Crew|A group of friends or deputies.
+pouch|O|Small bag|A small bag.
+pound|$|Unit of weight, or British money|A unit of weight; also, British money.
+pouty|E|Sulky|Showing displeasure.
+power|X|Electricity|Energy; strength.
+prank|O|Practical joke|A playful trick.
+prawn|F|Big shrimp|A large shrimp.
+preen|V|Primp|To make yourself look nice.
+press|O|Reporters|Newspapers and reporters; to push.
+price|$|Cost|The amount something costs.
+pride|E|Self-respect|A feeling of satisfaction; also, a group of lions.
+prime|D|Top quality|The best; a number divisible only by 1 and itself.
+primo|D|First-rate|Top quality.
+print|O|Hard copy|To put words on paper.
+prior|T|Earlier|Before.
+prism|X|Rainbow-maker|A glass shape that splits light into colors.
+privy|O|In on a secret|Allowed to know; an outhouse.
+prize|O|Award|Something you win.
+probe|V|Investigate|To explore closely.
+prone|D|Likely, or face down|Likely to; lying face down.
+prong|H|Fork tine|A pointed part of a fork.
+proof|O|Evidence|Evidence that something is true.
+prose|M|Not poetry|Ordinary writing.
+proud|E|Pleased with yourself|Feeling pleased about something.
+prove|V|Show to be true|To show that something is true.
+prowl|V|Sneak around|To move quietly, looking for prey.
+proxy|P|Stand-in|Someone acting for another.
+prude|P|Prig|A person easily shocked.
+prune|F|Dried plum|A dried plum; also, to trim.
+psalm|M|Sacred song|A sacred song or poem.
+pudgy|D|Chubby|A bit fat.
+puffy|D|Swollen|Swollen.
+pulpy|D|Mushy|Soft and wet.
+pulse|B|Heartbeat|Your heartbeat.
+punch|V|Hit|To hit with a fist; also, fruit drink.
+pupal|-|-|-
+pupil|P|Student|A student; also, the center of the eye.
+puppy|A|Young dog|A young dog.
+puree|F|Blend smooth|A smooth paste of blended food.
+purer|D|Cleaner|Cleaner.
+purge|V|Get rid of|To remove.
+purse|W|Handbag|A handbag.
+pushy|D|Forceful|Too forceful.
+putty|H|Window filler|A soft paste used to fill holes.
+pygmy|-|-|-
+quack|A|Duck sound|The sound a duck makes; also, a fake doctor.
+quail|A|Small game bird|A small bird.
+quake|N|Earthquake|A shaking of the ground.
+qualm|E|Doubt|A feeling of doubt.
+quark|X|Particle|A tiny particle.
+quart|O|Two pints|A unit of liquid volume.
+quash|V|Squash|To put an end to.
+quasi|D|Sort of|Partly.
+queen|P|Royal woman|A female ruler.
+quell|V|Calm|To put down.
+query|O|Question|A question.
+quest|O|Mission|A long search.
+queue|O|Line|A line of people.
+quick|D|Fast|Fast.
+quiet|D|Silent|Making little noise.
+quill|O|Feather pen|A feather used as a pen.
+quilt|H|Patchwork blanket|A blanket made of stitched layers.
+quirk|O|Oddity|An odd habit.
+quite|Y|Fairly|Very; somewhat.
+quota|O|Limit|A fixed amount.
+quote|O|Words cited|Words repeated from someone.
+quoth|-|-|-
+rabbi|P|Jewish leader|A Jewish religious leader.
+rabid|D|Foaming at the mouth|Having rabies; very extreme.
+racer|P|Speedster|Someone who races.
+radar|X|Blip detector|A system that finds objects with radio waves.
+radii|X|Circle lines, plural|More than one radius.
+radio|X|Station tuner|A device for hearing broadcasts.
+rainy|N|Wet|Having lots of rain.
+raise|V|Lift|To lift up; also, a pay increase.
+rajah|-|-|-
+rally|O|Gathering|A large meeting.
+ralph|-|-|-
+ramen|F|Noodle soup|Japanese noodle soup.
+ranch|L|Cattle farm|A large farm for animals.
+randy|-|-|-
+range|O|Span|A spread; also, a stove.
+rapid|D|Fast|Very fast.
+rarer|D|Less common|Less common.
+raspy|D|Hoarse|Rough-sounding.
+ratio|X|Proportion|A comparison of two numbers.
+ratty|D|Shabby|Worn out.
+raven|A|Big black bird|A large black bird.
+rayon|W|Silky fabric|A man-made fabric.
+razor|H|Shaver|A blade for shaving.
+reach|V|Stretch for|To stretch out to touch.
+react|V|Respond|To respond.
+ready|D|Prepared|Prepared.
+realm|L|Kingdom|A kingdom.
+rearm|-|-|-
+rebar|H|Steel rod in concrete|Steel bars that reinforce concrete.
+rebel|P|Rule breaker|Someone who fights authority.
+rebus|O|Picture puzzle|A puzzle using pictures for words.
+rebut|V|Counter|To argue against.
+recap|O|Summary|A quick summary.
+recur|V|Happen again|To happen again.
+recut|-|-|-
+reedy|D|High and thin, like a voice|Thin and high-pitched.
+refer|V|Mention|To mention or point to.
+refit|V|Re-equip|To fix up again.
+regal|D|Royal|Like a king or queen.
+prick|V|Jab with a needle|To make a tiny hole with something sharp, like pricking your finger.

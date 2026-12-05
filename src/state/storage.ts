@@ -386,6 +386,8 @@ function parseWordleState(value: unknown): WordleSaveState {
     maxStreak: nonnegativeInteger(w.maxStreak),
     lastCompletedDateKey: typeof w.lastCompletedDateKey === 'string' ? w.lastCompletedDateKey : '',
     guessDistribution,
+    unlimitedDifficulty:
+      w.unlimitedDifficulty === 'easy' || w.unlimitedDifficulty === 'hard' ? w.unlimitedDifficulty : 'medium',
   }
 }
 

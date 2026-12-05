@@ -1,0 +1,220 @@
+C|chick|Baby hen
+C|fancy|Posh, upscale
+C|guise|Outward look, often false
+C|medic|Army first-aid worker
+C|quake|Ground shaker
+C|quash|Stamp out
+C|shake|Milk drink, thick and cold
+dirty|Covered in dirt or mud; not clean.
+dross|Worthless leftover stuff; rubbish.
+empty|With nothing inside, like an empty box.
+false|Not true or not real.
+fatal|Causing death, or leading to total failure.
+feign|To pretend to feel or have something, like feigning sleep.
+filth|Thick, disgusting dirt.
+flunk|To fail a test or class.
+fraud|A scam to cheat people out of money or trust.
+godly|Deeply religious and devoted to God.
+grimy|Covered in dirt that is hard to clean off.
+gripe|To complain, often about small things.
+guile|Sly, clever trickery.
+gusto|Great enjoyment and energy, as in eating with gusto.
+happy|Feeling or showing joy.
+heady|Exciting in a way that makes you a little dizzy.
+heist|A big, planned robbery.
+hello|A word you say to greet someone.
+human|A person; also, relating to people.
+hydro|Electricity made from flowing water.
+hyper|Bursting with energy; overexcited.
+ideal|Perfect; exactly what you want.
+image|A picture, or the way someone is seen by others.
+inept|Clumsy and without skill.
+inert|Not moving or reacting.
+inner|On the inside, near the center.
+intro|The opening part of a song, show or talk.
+irate|Very angry.
+jetty|A pier built out into the water.
+jolly|Cheerful and full of fun.
+jumbo|Extra large, like a jumbo jet.
+laden|Weighed down with a heavy load.
+large|Big in size or amount.
+later|At a time after now.
+leery|Suspicious and cautious.
+liken|To compare one thing to another.
+limit|The furthest point or the most allowed.
+lingo|Special words a group uses.
+lipid|A fat or oil in living things.
+livid|Furious; also, a dark purple-blue color.
+loath|Unwilling or reluctant to do something.
+lofty|Very high; also, grand or noble.
+logic|Clear, sound reasoning.
+loose|Not tight or firmly fixed.
+lousy|Very bad or poor quality.
+loyal|Faithful and true to someone.
+lucid|Clear and easy to understand; thinking clearly.
+madly|In a wild way; extremely, as in madly in love.
+maize|Corn, the grain.
+major|Big and important; also, a field of study.
+mangy|Shabby and worn, like a patchy old rug.
+mania|Wild, extreme enthusiasm or excitement.
+manic|Wildly excited and full of energy.
+manly|Having qualities linked with men.
+maybe|Perhaps; possibly.
+merit|Worth or quality that deserves praise.
+merry|Happy and cheerful, as in Merry Christmas.
+metro|A city subway or train system.
+micro|Very small.
+midst|The middle of something.
+milky|White and cloudy, like milk.
+mimic|To copy someone's voice or actions.
+minus|Less; take away, as in 5 minus 2.
+mirth|Laughter and cheerful fun.
+moist|Slightly wet, like a good cake.
+moody|Having moods that change often.
+moral|The lesson in a story; also, about right and wrong.
+motor|An engine that makes something move.
+mound|A small pile or hill.
+movie|A film shown at a cinema or on a screen.
+mucky|Dirty and muddy.
+naive|Trusting and lacking experience.
+nasty|Very unpleasant or mean.
+nerdy|Very into books, tech or niche hobbies.
+newer|More recent or less used.
+newly|Recently, as in newly painted.
+nicer|More kind or pleasant.
+noise|Sound, especially loud or unwanted sound.
+noisy|Making a lot of noise.
+occur|To happen.
+often|Many times; frequently.
+ought|Should, as in you ought to rest.
+overt|Done openly, not hidden.
+pasta|Italian noodles made from flour and water.
+peril|Serious danger.
+pesky|Annoying in a small, nagging way.
+phony|Fake; not genuine.
+place|A particular spot or area.
+plane|An airplane; also, a flat surface.
+poise|Calm, graceful confidence.
+pooch|A dog, said fondly.
+pouty|Sulking with pushed-out lips.
+power|Strength or energy; also, control over others.
+primo|First-rate; the best.
+prior|Earlier; coming before.
+prose|Everyday writing, not poetry.
+puffy|Swollen or puffed up.
+pulse|The beat of your heart you can feel in your wrist.
+purer|More pure; cleaner.
+purge|To get rid of unwanted things or people.
+purse|A small bag for money and personal items.
+pushy|Too forceful in getting your way.
+quasi|Partly; seeming like but not fully.
+query|A question.
+quick|Fast; done in a short time.
+quite|Very, or fairly.
+rapid|Very fast.
+rarer|Less common.
+raspy|Rough and scratchy, like a sore-throat voice.
+ratty|Shabby and worn out.
+react|To respond to something.
+ready|Prepared and set to go.
+realm|A kingdom, or an area of interest.
+reply|To answer.
+rigid|Stiff and unable to bend.
+riper|More ripe.
+risky|Full of danger or chance of loss.
+roach|A cockroach.
+ruddy|Red and healthy-looking, like rosy cheeks.
+ruder|More rude.
+safer|Less dangerous.
+saner|More sane or sensible.
+scant|Barely enough; very little.
+scare|To frighten.
+scary|Causing fear, like a horror movie.
+scent|A smell, often pleasant.
+shaky|Trembling or unsteady.
+showy|Flashy and meant to impress.
+silly|Goofy and not serious.
+sinew|A tough cord that connects muscle to bone.
+slang|Very informal words, like "cool" or "dude".
+slant|A slope; also, a biased angle on a story.
+sleet|Rain mixed with ice.
+slick|Smooth and slippery; also, clever and polished.
+small|Little in size.
+smart|Clever and quick to learn; also, stylish.
+snide|Mocking in a sly, mean way.
+sorry|Feeling sad about something you did.
+spiky|Covered with sharp points.
+spine|The backbone; also, the edge of a book.
+split|To divide into parts.
+spunk|Courage and spirit.
+spurn|To reject with scorn.
+squat|To crouch with knees bent.
+stack|A neat pile.
+stain|A mark that is hard to remove.
+stair|One step in a staircase.
+stale|No longer fresh, like old bread.
+start|To begin.
+steed|A horse, especially one ridden by a knight.
+steep|Rising or falling sharply, like a steep hill.
+stiff|Hard to bend or move.
+still|Not moving; also, even now.
+stone|A small piece of rock.
+store|A shop; also, to keep for later.
+storm|Bad weather with strong wind and rain.
+study|To learn about something by reading or practice.
+stuff|Things; also, to fill tightly.
+suave|Smoothly charming and confident.
+super|Excellent; also, very.
+surer|More sure.
+surly|Grumpy and rude.
+swamp|Wet, spongy land full of plants.
+swift|Fast; quick.
+swine|Pigs; also, a nasty person.
+taboo|Not allowed by custom; off-limits.
+tacky|Cheap-looking and tasteless; also, a little sticky.
+taint|To spoil or contaminate.
+tally|A running count or score.
+talon|A sharp claw of a bird of prey.
+tardy|Late, especially for school or work.
+taste|The flavor of food; also, a sense of style.
+tasty|Delicious and full of flavor.
+taunt|To mock or tease to upset someone.
+tawny|Orange-brown, like a lion's coat.
+tenet|A core belief or principle.
+tense|Nervous and on edge; also, a verb's time form.
+tepid|Lukewarm; also, unenthusiastic.
+testy|Easily annoyed.
+thick|Wide from side to side; dense.
+thing|An object, or something you can't name.
+thong|A flip-flop sandal.
+throw|To send through the air with your hand.
+thyme|A small-leafed herb used in cooking.
+tight|Fitting closely; firmly fixed.
+timid|Shy and easily scared.
+titan|A giant; someone very powerful.
+today|This day.
+truer|More true or accurate.
+truly|Really; sincerely.
+twice|Two times.
+under|Below or beneath.
+unlit|Without light; not lit.
+unwed|Not married.
+upper|Higher up or on top.
+valor|Great bravery, especially in battle.
+verge|The edge; on the verge of means about to.
+vital|Absolutely necessary; also, full of life.
+wager|A bet.
+weary|Very tired.
+weird|Strange and unusual.
+which|Asking what one, as in which one?
+whole|Complete; all of it.
+wider|Broader; more wide.
+width|How wide something is.
+wiser|Having more wisdom.
+woozy|Dizzy and a bit faint.
+worse|More bad.
+worst|The most bad.
+worth|Value; also, deserving of.
+wrath|Fierce anger.
+wrong|Incorrect or not right.
+young|Not old; early in life.

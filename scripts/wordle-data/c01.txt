@@ -1,0 +1,240 @@
+about|Y|Roughly, give or take|Close to a number or amount; also, on the subject of.
+above|Y|Higher up than|In or to a higher place than something else.
+actor|P|Stage or screen performer|A person who plays a role in a play, film or show.
+acute|D|Sharp, like some angles|Severe or sharp; an angle smaller than 90 degrees.
+admit|V|Own up to|To confess something is true, or let someone in.
+adopt|V|Take in as your own|To legally take a child or pet into your family, or take up an idea.
+adult|P|Grown-up|A fully grown person.
+after|T|Following|Later than something else in time or order.
+again|Y|One more time|Once more; another time.
+agent|P|Secret ___, or talent rep|A person who acts for someone else, like a spy or a sports agent.
+agree|V|See eye to eye|To have the same opinion as someone.
+ahead|Y|In front|In front of or further forward than others.
+alarm|H|Clock that wakes you|A loud signal that warns or wakes you.
+album|M|Collection of songs or photos|A set of music tracks, or a book for photos.
+alert|D|Wide awake and watchful|Quick to notice things; also, a warning message.
+alike|D|Similar, like twins|Very much the same.
+alive|D|Living and breathing|Living; not dead.
+allow|V|Give the go-ahead|To let someone do something.
+alone|D|By yourself|With no one else around.
+along|Y|From one end toward the other|Moving forward on a path; together with someone.
+alter|V|Change, as a hem|To make something different, often slightly.
+among|C|In the middle of|Surrounded by or part of a group.
+anger|E|Rage or fury|A strong feeling of being upset or mad.
+angle|X|Corner measure in degrees|The space between two lines that meet, measured in degrees.
+angry|E|Mad, cross|Feeling or showing anger.
+apart|Y|Separated|Away from each other; in pieces.
+apple|F|Teacher's gift fruit|A round crunchy fruit, often red or green.
+apply|V|Put in for a job|To formally ask for something, or put something on a surface.
+arena|L|Big stadium for shows|A large place for sports, concerts or events.
+argue|V|Bicker or debate|To disagree with someone using words.
+arise|V|Come up, like a problem|To come up or happen; to get up.
+array|O|Impressive display|A large, ordered group or range of things.
+aside|Y|To one side|Out of the way; also, a quiet remark in a play.
+asset|$|Something of value|Something useful or valuable that you own.
+audio|X|Sound part of a video|Recorded or played sound.
+audit|$|Check of the books|An official check of financial records.
+avoid|V|Steer clear of|To stay away from something.
+award|O|Trophy or prize|A prize given for doing something well.
+aware|D|In the know|Knowing or noticing something.
+badge|W|Pin on a uniform|A small sign worn to show rank, membership or an achievement.
+baker|P|Bread maker|A person who makes bread, cakes and pastries.
+basic|D|Simple, no frills|Simple and essential; the starting level.
+basis|O|Foundation|The main idea or fact something is built on.
+beach|N|Sandy shore|A strip of sand or pebbles by the sea or a lake.
+begin|V|Start|To start doing something.
+being|O|Living thing|A living creature; also, existing.
+below|Y|Underneath|Lower than something else.
+bench|H|Park seat|A long seat for two or more people.
+berry|F|Straw- or blue- fruit|A small juicy fruit, like a strawberry or blueberry.
+birth|B|Start of life|The moment a baby is born.
+black|D|Color of night|The darkest color, like coal or a night sky.
+blade|H|Sharp edge of a knife|The flat cutting part of a knife or tool; also, a blade of grass.
+blame|V|Point the finger at|To say someone is responsible for something bad.
+blank|D|Empty, like a page|Empty, with nothing written on it.
+blast|O|Explosion, or a great time|A strong explosion or gust; also, a really fun time.
+blaze|N|Big fire|A large, bright fire.
+bleed|B|Lose blood|To lose blood from a cut or wound.
+blend|V|Mix smoothly|To mix things together completely.
+bless|V|Say after a sneeze|To ask for good things for someone; to make holy.
+blind|D|Unable to see|Not able to see; also, a window shade.
+blink|V|Quick eye close|To shut and open your eyes quickly.
+block|O|Toy cube, or city section|A solid piece of something; also, a city street section.
+blond|D|Light-haired|Having pale yellow or golden hair.
+blood|B|Red stuff in veins|The red liquid your heart pumps through your body.
+bloom|N|Flower opening|A flower, or the time when flowers open.
+board|O|Plank, or game base|A flat piece of wood; also, what you play chess on.
+boast|V|Brag|To talk proudly about yourself.
+bonus|$|Extra on a paycheck|Something extra, especially extra pay.
+boost|V|Lift up, give a lift|To increase or help something go higher.
+booth|L|Photo or voting spot|A small enclosed space, like a phone or voting booth.
+bound|D|Certain, or headed somewhere|Sure to happen; on the way to; also, tied up.
+brain|B|Thinking organ|The organ in your head that thinks and controls your body.
+brake|K|Car stopper|The part that slows or stops a vehicle.
+brand|$|Company name, like Nike|A company's name and identity for its products.
+brass|M|Trumpets and tubas, as a group|A yellow metal; also, horn instruments.
+brave|D|Fearless|Willing to face danger or fear.
+bread|F|Loaf for sandwiches|A baked food made from flour, water and yeast.
+break|V|Smash, or take a rest|To split into pieces; also, a short rest.
+breed|A|Poodle or beagle, say|A type of animal, like a dog breed; also, to raise animals.
+brick|H|Red building block|A rectangular block of baked clay used to build walls.
+bride|P|Woman in a white gown|A woman on her wedding day.
+brief|D|Short and to the point|Lasting a short time; using few words.
+bring|V|Carry over|To take something or someone with you.
+brisk|D|Quick and lively, like a walk|Fast and energetic; also, cool and fresh.
+broad|D|Wide|Wide from side to side.
+broke|D|Out of money|Having no money; also, past form of break.
+brook|N|Small stream|A small stream of water.
+broom|H|Sweeping tool|A brush with a long handle for sweeping floors.
+brown|D|Color of chocolate|The color of chocolate, coffee or soil.
+brush|H|Hair or paint tool|A tool with bristles for hair, teeth or painting.
+buddy|P|Pal|A close friend.
+build|V|Construct|To make something by putting parts together.
+bunch|O|Bananas come in one|A group of things together, like grapes or flowers.
+bunny|A|Easter rabbit|A rabbit, especially a young or cute one.
+burst|V|Pop like a balloon|To break open suddenly.
+buyer|$|Shopper|A person who buys something.
+cabin|L|Log house in the woods|A small wooden house; also, a room on a ship or plane.
+cable|X|TV or charging cord|A thick wire or cord for power, data or TV.
+cacao|F|Chocolate's bean|The tree and bean that chocolate is made from.
+cache|X|Hidden stash|A hidden store of things; also, saved data on a computer.
+camel|A|Desert animal with humps|A large desert animal with one or two humps.
+candy|F|Sweet treat|A sweet food made mostly of sugar.
+canoe|K|Paddle boat|A narrow boat you move with paddles.
+caper|O|Heist or prank|A playful trick or a daring crime; also, a pickled flower bud.
+cargo|K|Ship's load|Goods carried by a ship, plane or truck.
+carol|M|Holiday song|A song sung at Christmas.
+carry|V|Hold and take|To hold something while moving it.
+carve|V|Slice, as a turkey|To cut wood, stone or meat into a shape or slices.
+catch|V|Grab a ball|To grab something moving through the air.
+cater|V|Supply food for an event|To provide food and drink for a party or event.
+cause|O|Reason why|What makes something happen.
+cedar|N|Fragrant evergreen|An evergreen tree with sweet-smelling wood.
+chain|H|Linked metal loops|A row of connected metal rings.
+chair|H|Seat with a back|A seat for one person, with a back.
+chalk|H|Blackboard stick|A soft white stick for writing on boards or sidewalks.
+champ|P|Title holder|A champion; the winner.
+chant|V|Repeat at a rally|To say or sing words over and over.
+chaos|O|Total disorder|Complete confusion and mess.
+charm|O|Bracelet trinket, or appeal|The power to please people; also, a small lucky trinket.
+chart|O|Graph|A drawing that shows information, like a graph or map.
+chase|V|Run after|To run after someone to catch them.
+cheap|D|Inexpensive|Low in price.
+cheat|V|Break the rules to win|To act dishonestly to get an advantage.
+check|V|Look over|To look at something to make sure it's right.
+cheek|B|Side of the face|The side of your face below each eye.
+cheer|V|Root for|To shout to support someone.
+chess|S|Game with knights and bishops|A board game where you try to trap the other king.
+chest|B|Treasure box, or torso|The front of your body below the neck; also, a big box.
+chick|A|Baby chicken|A young bird, especially a baby chicken.
+chief|P|Boss, head|The leader or person in charge.
+child|P|Kid|A young person.
+chili|F|Spicy pepper or stew|A hot pepper, or a spicy stew with beans or meat.
+chill|N|Slight cold|A cold feeling; also, to relax.
+chime|M|Doorbell sound|A ringing bell-like sound.
+china|H|Fine dishes|Fine porcelain plates and cups.
+chirp|A|Bird's tweet|A short, high sound a bird or cricket makes.
+chive|F|Thin green herb|A thin green herb that tastes like mild onion.
+choir|M|Singing group|A group of people who sing together.
+choke|V|Gag, or fail under pressure|To have trouble breathing from something stuck; also, to fail under pressure.
+chord|M|Notes played together|Several musical notes played at the same time.
+chore|H|Household task|A regular job around the house, like dishes.
+cider|F|Apple drink|A drink made from pressed apples.
+cigar|O|Thick smoke|A thick roll of tobacco leaves for smoking.
+cinch|O|Easy task|Something very easy to do.
+circa|T|Around, with a date|About; used before an approximate date.
+civic|D|Of a city or citizens|Related to a town or the duties of citizens.
+civil|D|Polite|Polite; also, related to citizens.
+claim|V|State as true|To say something is true, or ask for what's yours.
+clamp|H|Gripping tool|A tool that holds things tightly together.
+clang|O|Metal crash sound|A loud ringing sound of metal hitting metal.
+clash|O|Conflict, or mismatched colors|A fight or disagreement; colors that don't go together.
+clasp|W|Necklace fastener|A small fastener on jewelry or a bag; also, to grip.
+class|O|School period|A group of students taught together.
+clean|D|Spotless|Free from dirt.
+clear|D|See-through|Easy to see through or understand.
+clerk|P|Store worker|A person who works in an office or at a store counter.
+click|X|Mouse action|To press a computer mouse button; a short sharp sound.
+cliff|N|Steep rock face|A high, steep rock wall, often by the sea.
+climb|V|Go up|To go up something using your hands and feet.
+cling|V|Hold on tight|To hold on tightly to something.
+clink|O|Glass-toast sound|A light ringing sound, like glasses touching.
+cloak|W|Hooded cape|A loose cape worn over clothes.
+clock|H|Time teller|A device that shows the time.
+clone|X|Exact copy|An exact copy of something or someone.
+close|D|Near|Near; also, to shut.
+cloth|W|Fabric|Material made by weaving threads, used for clothes.
+cloud|N|Sky puff|A white or gray mass floating in the sky.
+clout|O|Influence|Power or influence over others.
+clove|F|Garlic piece, or spice|A segment of garlic; also, a strong-smelling spice.
+clown|P|Circus funnyman|A circus performer with face paint and big shoes.
+clump|O|Lump or cluster|A small group or lump of things stuck together.
+coach|P|Team trainer|A person who trains a team or athlete.
+coast|N|Shore|The land next to the sea.
+cocoa|F|Hot chocolate|A powder from cacao beans, or a hot chocolate drink.
+comet|X|Space ball with a tail|An icy object in space with a glowing tail.
+comic|M|Funny strip|A cartoon story, or a comedian.
+coral|N|Reef builder|A hard sea structure made by tiny animals.
+couch|H|Sofa|A long, soft seat for several people.
+cough|B|Hack|To push air out of your lungs with a sharp sound.
+could|C|Was able to|Past form of can; used for possibility.
+count|V|Number off|To find how many there are.
+court|L|Tennis or judge's place|A place for sports, or where legal trials happen.
+cover|V|Put a lid on|To put something over something else.
+covet|V|Want what others have|To strongly want something that belongs to someone else.
+craft|M|Handmade art project|An activity making things by hand; skill.
+cramp|B|Muscle knot|A sudden painful tightening of a muscle.
+crane|N|Tall bird, or lifting machine|A long-legged bird; also, a tall lifting machine.
+crank|H|Turn handle|A handle you turn; also, a grumpy person.
+crash|O|Collision|A loud collision; also, when a computer stops working.
+crate|H|Wooden box|A big box for shipping or storing things.
+crave|V|Hunger for|To want something very badly.
+crawl|V|Move on all fours|To move on hands and knees.
+craze|O|Fad|A short-lived popular trend.
+crazy|D|Wild, nuts|Wild or not sensible; very excited.
+creak|O|Old-door sound|A squeaky sound, like an old door or floor.
+cream|F|Coffee add-in|The rich fatty part of milk.
+crest|N|Top of a wave|The top of a hill or wave; also, a family emblem.
+crisp|D|Crunchy, like fresh lettuce|Firm and crunchy; also, cool and fresh air.
+croak|A|Frog sound|A deep, rough sound like a frog makes.
+crock|H|Clay pot|A clay pot or jar.
+crone|P|Old witch type|An old woman, often in fairy tales.
+crook|P|Criminal|A dishonest person; also, a bend.
+cross|O|Plus-sign shape|A shape with two crossing lines; also, to go across.
+crowd|P|Big group|A large group of people together.
+crown|W|King's headwear|A ring of gold worn by a king or queen.
+crude|D|Rough, unrefined|Rough or simple; also, raw oil.
+cruel|D|Mean, heartless|Causing pain on purpose.
+crumb|F|Tiny bread bit|A tiny piece of bread or cake.
+crush|V|Squash|To press hard until flattened; also, a secret love.
+crust|F|Pie edge|The hard outer layer of bread or pie.
+crypt|L|Underground tomb|A room under a church used for burials.
+cubic|X|Like a cube|Shaped like a cube; used for volume measures.
+cumin|F|Taco spice|A warm, earthy spice used in many cuisines.
+curry|F|Spiced Indian dish|A dish cooked in a spiced sauce.
+curve|O|Bend|A line or path that bends smoothly.
+curvy|D|Full of bends|Having many curves.
+cycle|K|Bike, or loop|A repeating series; also, to ride a bike.
+daddy|P|Pop|A child's word for father.
+daily|T|Every day|Happening every day.
+dairy|F|Milk products|Milk and foods made from it, like cheese.
+daisy|N|White-petaled flower|A flower with white petals and a yellow center.
+dance|M|Move to music|To move your body to music.
+dandy|D|Just fine|Excellent; also, a man who dresses fancily.
+debit|$|Bank card type|Money taken out of an account.
+debut|M|First appearance|A first public appearance.
+decal|O|Sticker|A sticker design you put on a surface.
+decay|N|Rot|To break down and rot over time.
+decor|H|Home styling|The furnishing and decoration of a room.
+decoy|O|Fake duck for hunters|Something used to lure or mislead.
+decry|V|Publicly criticize|To speak out against something.
+defer|V|Postpone|To put off until later; to let someone else decide.
+deity|P|God or goddess|A god or goddess.
+delay|T|Hold-up|A wait that makes something late.
+delta|N|River mouth|Land where a river splits before the sea; the Greek letter D.
+delve|V|Dig into|To search deeply into something.
+denim|W|Jeans fabric|Strong cotton cloth used for jeans.
+dense|D|Thick, packed|Closely packed; hard to get through.
+depot|L|Bus station|A station or storage building.
+depth|O|How deep|How far down something goes.
+derby|S|Horse race|A famous horse race; also, a bowler hat.

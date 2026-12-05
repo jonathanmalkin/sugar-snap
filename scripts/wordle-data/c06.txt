@@ -1,0 +1,250 @@
+rehab|B|Recovery program|Treatment to recover from an injury or addiction.
+reign|T|Royal rule|The time a king or queen rules.
+relax|V|Chill out|To rest and stop worrying.
+relay|S|Baton race|A race where teammates take turns; also, to pass on.
+relic|O|Ancient artifact|An object from the distant past.
+remit|$|Send payment|To send money; also, an area of responsibility.
+renal|B|Of the kidneys|Related to the kidneys.
+renew|V|Extend, like a library book|To make valid again or start again.
+repay|$|Pay back|To give back money you owe.
+repel|V|Push away|To push or drive away.
+reply|V|Answer|To answer.
+rerun|M|TV repeat|A show broadcast again.
+reset|X|Start over button|To set back to the start.
+resin|N|Sticky tree sap|A sticky substance from trees.
+retch|B|Dry heave|To gag as if about to throw up.
+retro|D|Old-school stylish|In a style from the past.
+retry|V|Have another go|To try again.
+reuse|V|Use again|To use something again.
+revel|V|Party, delight in|To enjoy greatly; to celebrate.
+revue|M|Variety show|A show of songs, dances and skits.
+rhino|A|Horned beast|A big animal with a horn on its nose.
+rhyme|M|Cat and hat do it|Words that end with the same sound.
+rider|P|Horse or bike user|Someone who rides.
+ridge|N|Mountain crest|A long, narrow high strip of land.
+rifle|O|Long gun|A long gun; also, to search through.
+right|D|Correct|Correct; also, the opposite of left.
+rigid|D|Stiff|Not bending.
+rigor|O|Thoroughness|Careful, strict accuracy.
+rinse|V|Wash off|To wash with clean water.
+ripen|N|Get ready to eat|To become ripe.
+riper|D|More ready to eat|More ripe.
+riser|P|Early ___|Someone who gets up; also, a stair step.
+risky|D|Dicey|Involving danger.
+rival|P|Competitor|Someone you compete against.
+river|N|Mississippi, e.g.|A large natural stream of water.
+rivet|X|Metal fastener on jeans|A metal pin used to join pieces.
+roach|A|Kitchen pest|A cockroach.
+roast|F|Sunday dinner|Meat cooked in an oven; also, a teasing tribute.
+robin|A|Red-breasted bird|A bird with a red-orange chest.
+robot|X|Android|A machine that does tasks automatically.
+rocky|D|Stony, or unstable|Full of rocks; unsteady.
+rodeo|S|Bronco-riding show|A show of cowboy skills.
+roger|O|Copy that|Radio talk for "message received".
+rogue|P|Scoundrel|A dishonest or unpredictable person.
+roomy|D|Spacious|Having lots of space.
+roost|A|Hen's perch|A place where birds rest.
+rotor|X|Helicopter blade part|The spinning part of a machine.
+rouge|W|Blush makeup|Red makeup for cheeks.
+rough|D|Not smooth|Bumpy; also, difficult.
+round|D|Circular|Shaped like a circle; also, one stage.
+rouse|V|Wake up|To wake or stir up.
+route|K|Path|The way from one place to another.
+rover|K|Mars vehicle|A vehicle for exploring; someone who wanders.
+rowdy|D|Unruly|Loud and rough.
+rower|S|Oar puller|Someone who rows a boat.
+royal|D|Kingly|Related to a king or queen.
+ruddy|D|Rosy-cheeked|Reddish, healthy-looking.
+ruder|D|More impolite|More rude.
+rugby|S|Scrum sport|A sport with an oval ball and tackling.
+ruler|H|Measuring stick|A strip for measuring; also, a leader.
+rumba|M|Cuban dance|A Cuban ballroom dance.
+rumor|O|Gossip|A story that may not be true.
+rupee|$|Indian money|The currency of India.
+rural|D|Countryside|In the country, not the city.
+rusty|D|Out of practice|Covered with rust; also, out of practice.
+sadly|Y|Unfortunately|In a sad way.
+safer|D|Less risky|More safe.
+saint|P|Holy person|A very good or holy person.
+salad|F|Leafy dish|A dish of mixed raw vegetables.
+sally|-|-|-
+salon|L|Hair place|A place for haircuts or beauty care.
+salsa|F|Chip dip|A spicy tomato sauce; also, a dance.
+salty|F|Like chips|Tasting of salt.
+salve|B|Healing ointment|A soothing cream.
+salvo|O|Volley|A burst of fire or a series of statements.
+sandy|N|Like a beach|Covered with sand.
+saner|D|More sensible|More sane.
+sappy|D|Overly sentimental|Too sweet and emotional.
+sassy|D|Cheeky|Bold and a bit rude.
+satin|W|Glossy fabric|A smooth, shiny fabric.
+satyr|P|Goat-legged myth figure|A half-man, half-goat creature from myth.
+sauce|F|Pasta topper|A liquid served with food.
+saucy|D|Cheeky|Bold and playful.
+sauna|L|Steam room|A hot room for sweating.
+saute|F|Pan-fry|To fry quickly in a little oil.
+savor|V|Relish|To enjoy slowly.
+savoy|-|-|-
+savvy|D|Shrewd|Smart and practical.
+scald|B|Burn with hot liquid|To burn with hot water or steam.
+scale|O|Weighing device|A device for weighing; also, a fish's plate.
+scalp|B|Head skin|The skin on top of your head.
+scaly|D|Like a lizard|Covered with scales.
+scamp|P|Rascal|A playful troublemaker.
+scant|D|Barely enough|Barely enough.
+scare|V|Frighten|To frighten.
+scarf|W|Neck warmer|A cloth worn around the neck.
+scary|D|Frightening|Causing fear.
+scene|M|Part of a play|A part of a play or film; a view.
+scent|O|Aroma|A smell.
+scion|P|Heir|A descendant of a famous family.
+scoff|V|Mock|To laugh at with scorn.
+scold|V|Tell off|To speak angrily to someone.
+scone|F|Teatime pastry|A small baked bread, often with cream.
+scoop|H|Ice cream tool|A spoon for scooping; a news exclusive.
+scope|O|Range|The range of something.
+score|S|Points tally|The number of points; to get a point.
+scorn|E|Contempt|Strong dislike and disrespect.
+scour|V|Scrub hard|To scrub; to search thoroughly.
+scout|P|Lookout|Someone sent to explore.
+scowl|B|Angry look|An angry frown.
+scram|V|Get lost!|To leave quickly.
+scrap|O|Leftover bit|A small piece; also, to throw away.
+scree|N|Loose rocks on a slope|Loose stones on a mountainside.
+screw|H|Twist-in fastener|A metal fastener that twists in.
+scrub|V|Scour|To clean by rubbing hard.
+scrum|S|Rugby huddle|A rugby huddle; also, a crowd.
+scuba|S|Diving gear|Equipment for breathing underwater.
+sedan|K|Four-door car|A car with four doors.
+seedy|D|Shady, run-down|Run-down and a bit dodgy.
+segue|O|Smooth transition|A smooth move from one topic to another.
+seize|V|Grab|To take hold of suddenly.
+sense|B|Sight or touch|One of the ways you perceive; good judgment.
+sepia|D|Old-photo brown|A reddish-brown color seen in old photos.
+serif|O|Font flourish|A small line at the end of a letter stroke.
+serum|B|Skin care liquid|A clear liquid; a skin care product.
+serve|S|Tennis opener|To give food; to start play in tennis.
+setup|O|Arrangement|How things are arranged.
+seven|O|Days in a week|The number 7.
+sever|V|Cut off|To cut apart.
+sewer|L|Underground drain|An underground pipe for waste.
+shack|L|Hut|A small, rough house.
+shade|N|Shadow|Shadow; also, a color tone.
+shady|D|Suspicious|Not trustworthy; shaded.
+shaft|O|Elevator passage|A long passage; a pole.
+shake|F|Milkshake|To move back and forth; also, a milkshake.
+shaky|D|Unsteady|Trembling.
+shale|N|Layered rock|A soft, layered rock.
+shall|C|Will|Will; used for offers.
+shalt|-|-|-
+shame|E|Embarrassment|A painful feeling of having done wrong.
+shank|B|Lower leg|The lower leg; a cut of meat.
+shape|O|Form|The outline of something.
+shard|O|Broken piece|A sharp broken piece.
+share|V|Split|To divide or give part of.
+shark|A|Jaws, for one|A large fish with sharp teeth.
+sharp|D|Pointed|Having a fine edge.
+shave|V|Remove whiskers|To cut hair close to the skin.
+shawl|W|Wrap|A cloth worn over the shoulders.
+shear|V|Clip a sheep|To cut wool or hair.
+sheen|O|Shine|A soft shine.
+sheep|A|Woolly animal|An animal raised for wool.
+sheer|D|See-through|Very thin; very steep.
+sheet|H|Bed linen|A large piece of cloth for a bed.
+sheik|-|-|-
+shelf|H|Bookcase board|A flat board for holding things.
+shell|N|Beach find|A hard outer covering.
+shift|O|Work period|A period of work; also, to move.
+shine|V|Gleam|To give off light.
+shiny|D|Glossy|Bright and reflective.
+shire|L|English county|A county in England.
+shirk|V|Avoid duty|To avoid work.
+shirt|W|Top with buttons|A piece of clothing for the upper body.
+shoal|N|Shallow area|A sandbank; a group of fish.
+shock|E|Surprise|A sudden upset.
+shoot|V|Fire|To fire a gun; to take photos.
+shore|N|Beach edge|The land beside water.
+short|D|Not tall|Not tall or long.
+shout|V|Yell|To call loudly.
+shove|V|Push|To push hard.
+shown|-|-|-
+showy|D|Flashy|Showing off.
+shrew|A|Tiny mammal|A tiny mouse-like animal.
+shrub|N|Bush|A small bush.
+shrug|B|Shoulder lift|To lift your shoulders to show you don't know.
+shuck|F|Remove husks|To remove husks or shells.
+shunt|V|Push aside|To move aside.
+shush|V|Hush!|To tell someone to be quiet.
+shyly|Y|Timidly|In a shy way.
+siege|O|Blockade|Surrounding a place to capture it.
+sieve|H|Strainer|A tool for straining.
+sight|B|Vision|The ability to see.
+sigma|O|Greek S|The Greek letter S.
+silky|D|Smooth|Smooth and soft.
+silly|D|Goofy|Foolish.
+since|T|From then on|From a past time until now.
+sinew|B|Tendon|A tendon.
+singe|V|Scorch|To burn lightly.
+siren|O|Ambulance wail|A loud warning sound.
+sissy|-|-|-
+sixth|O|After fifth|Number six in order.
+sixty|O|Five dozen|The number 60.
+skate|S|Ice blade shoe|A boot with a blade or wheels.
+skier|P|Slope rider|Someone who skis.
+skiff|K|Small boat|A small boat.
+skill|O|Ability|The ability to do something well.
+skimp|V|Cut corners|To use too little.
+skirt|W|Below-the-waist garment|A garment hanging from the waist.
+skulk|V|Lurk|To hide or move secretly.
+skull|B|Head bone|The bones of the head.
+skunk|A|Smelly critter|A black-and-white animal that sprays.
+slack|D|Loose|Loose; not tight.
+slang|O|Informal language|Informal words.
+slant|O|Tilt|A slope.
+slash|O|Slanted line|A cut; also, the "/" symbol.
+slate|N|Rock for roofs|A gray rock; a list of candidates.
+slave|-|-|-
+sleek|D|Smooth|Smooth and stylish.
+sleep|B|Snooze|To rest with eyes closed.
+sleet|N|Icy rain|Freezing rain.
+slice|F|Piece of pizza|A thin piece.
+slick|D|Slippery|Smooth; clever.
+slide|S|Playground fixture|To glide; a playground slide.
+slime|O|Goo|Thick, slippery stuff.
+slimy|D|Gooey|Covered in slime.
+sling|B|Arm support|A strap for an injured arm.
+slink|V|Sneak away|To move quietly.
+sloop|K|Sailboat|A single-masted sailboat.
+slope|N|Incline|A slanted surface.
+slosh|V|Splash|To splash around.
+sloth|A|Slow tree-hanger|A slow tree-dwelling animal.
+slump|O|Downturn|A fall; a period of failure.
+slunk|-|-|-
+slurp|V|Noisy sip|To drink noisily.
+slush|N|Melting snow|Partly melted snow.
+slyly|Y|Sneakily|In a sly way.
+smack|V|Slap|To hit with your hand.
+small|D|Little|Not big.
+smart|D|Clever|Intelligent.
+smash|V|Shatter|To break into pieces.
+smear|V|Smudge|To spread messily.
+smell|B|Sniff|To sense odors.
+smelt|A|Small silvery fish|A small fish; also, to melt ore.
+smile|B|Grin|A happy expression.
+smirk|B|Smug grin|A self-satisfied smile.
+smite|V|Strike down|To hit hard.
+smith|P|Metal worker|A person who works metal.
+smock|W|Artist's coat|A loose overgarment.
+smoke|N|Fire's cloud|Gray cloud from a fire.
+smoky|D|Hazy|Full of smoke.
+snack|F|Small bite|A small meal.
+snail|A|Shelled slowpoke|A slow animal with a shell.
+snake|A|Slithering reptile|A long legless reptile.
+snare|O|Trap|A trap; also, a drum.
+snarl|V|Growl|To growl; to tangle.
+sneak|V|Creep|To move secretly.
+sneer|B|Mocking look|A scornful look.
+snide|D|Snarky|Sneering.
+sniff|V|Smell|To breathe in through the nose.
+snipe|V|Take potshots|To criticize; a bird.
+snoop|V|Pry|To look around secretly.
